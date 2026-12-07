@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>OurApps — Discover Apps, Games &amp; Free Downloads</title>
+<meta name="description" content="Discover apps, games, entertainment, education, health and design tools on OurApps. Browse app categories, top charts, ratings and download information in one place."/>
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/>
+<meta name="googlebot" content="index,follow"/>
+<link rel="canonical" href="https://our-apps.pages.dev/"/>
+<meta name="theme-color" content="#1A73E8"/>
+<meta name="application-name" content="OurApps"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="OurApps"/>
+<meta property="og:title" content="OurApps — Discover Apps, Games &amp; Free Downloads"/>
+<meta property="og:description" content="Browse apps, games and useful tools by category, ratings and charts on OurApps."/>
+<meta property="og:url" content="https://our-apps.pages.dev/"/>
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="OurApps — Discover Apps, Games &amp; Free Downloads"/>
+<meta name="twitter:description" content="Browse apps, games and useful tools by category, ratings and charts on OurApps."/>
+<script type="application/ld+json" id="site-schema">{"@context":"https://schema.org","@type":"WebSite","name":"OurApps","url":"https://our-apps.pages.dev/","description":"Discover apps, games and useful tools on OurApps."}</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ── BASE ── */
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{
+  height:100%;
+  overflow:hidden;
+}
+body{
+  background:#F8FAFF;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  display:flex;align-items:center;justify-content:center;
+  position:fixed;inset:0;width:100%;
+}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:#D1D5DB;border-radius:99px;}
+button:active{transform:scale(0.96);transition:transform 0.1s;}
+input::placeholder{color:#9CA3AF;}
+select{appearance:none;}
+
+/* ── KEYFRAMES ── */
+@keyframes floatBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.88)}to{opacity:1;transform:scale(1)}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideLeft{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes glowPulse{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+@keyframes orbFloat{0%{transform:translate(0,0)}33%{transform:translate(10px,-16px)}66%{transform:translate(-8px,8px)}100%{transform:translate(0,0)}}
+@keyframes navPop{0%{transform:translateY(0)}50%{transform:translateY(-4px)}100%{transform:translateY(0)}}
+@keyframes dotBlink{0%,80%,100%{opacity:0}40%{opacity:1}}
+@keyframes heroFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes ripple{0%{transform:scale(0);opacity:.6}100%{transform:scale(3);opacity:0}}
+@keyframes barGrow{from{width:0}to{width:var(--w)}}
+@keyframes gradMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes shimmerMove{0%{background-position:-400px 0}100%{background-position:400px 0}}
+@keyframes pullBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SKELETON LOADING ── */
+.skeleton{background:linear-gradient(90deg,#E8EDF5 25%,#F1F5FB 50%,#E8EDF5 75%);background-size:400px 100%;animation:shimmerMove 1.4s ease infinite;border-radius:8px;}
+.skel-icon{width:54px;height:54px;border-radius:16px;}
+.skel-line{height:12px;border-radius:6px;margin-bottom:6px;}
+.skel-line.short{width:55%;}
+.skel-line.med{width:75%;}
+.skel-line.full{width:90%;}
+.skel-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #F1F5F9;}
+.skel-hero{height:160px;border-radius:24px;margin:2px 16px 12px;}
+.skel-rec{width:68px;height:68px;border-radius:20px;margin:0 auto 6px;}
+.skel-rec-row{display:flex;gap:14px;padding:0 16px 18px;overflow:hidden;}
+.skel-rec-item{min-width:76px;text-align:center;}
+
+/* ── EMPTY STATE ── */
+.empty-state-box{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 24px;text-align:center;animation:fadeInUp .4s ease;
+}
+.empty-state-icon{font-size:52px;margin-bottom:14px;filter:grayscale(.2);}
+.empty-state-title{font-size:16px;font-weight:800;color:#0F172A;margin-bottom:6px;}
+.empty-state-sub{font-size:13px;color:#94A3B8;line-height:1.6;font-weight:500;}
+.empty-state-btn{margin-top:16px;padding:11px 24px;border-radius:12px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(26,115,232,.3);}
+
+/* ════════════════════════════════════════════════════════
+   توجہ — یہ ویب سائٹ ورژن ہے
+   اس فائل میں "Force Update" کا پورا سسٹم (overlay، ورژن چیک،
+   اپڈیٹ کارڈ وغیرہ) جان بوجھ کر شامل نہیں کیا گیا۔
+
+   وجہ: یہ فیچر صرف موبائل ایپ (APK) کے لیے بنایا گیا تھا، کیونکہ
+   ایپ والے ورژن میں صارف کے فون میں پرانی فائل instal رہتی ہے
+   جب تک وہ خود اپڈیٹ نہ کرے۔ ویب سائٹ پر ایسا نہیں ہوتا — جب
+   آپ سرور پر نئی فائل اپلوڈ کرتے ہیں تو ہر صارف کو خودبخود نیا
+   ورژن ملتا ہے (نیکسٹ ری لوڈ پر)، اس لیے یہاں الگ سے کسی
+   "اپڈیٹ بٹن" یا ورژن میچنگ سسٹم کی ضرورت نہیں ہے۔
+
+   ⚠️ آئندہ جب بھی اس ویب سائٹ فائل میں نیا اپڈیٹ لائیں:
+   - یہ سیکشن دوبارہ شامل نہ کریں۔
+   - صرف نئی فیچرز/تبدیلیاں اس فائل میں براہ راست کر کے
+     سرور پر مکمل فائل دوبارہ اپلوڈ کر دیں، بس۔
+   - "Pull to Refresh" (بینر پر "Refreshing..." والا کسٹم سیٹ اپ)
+     بھی شامل نہ کریں — براؤزر کا اپنا ریفریش پہلے سے موجود ہے۔
+   ════════════════════════════════════════════════════════ */
+
+/* ── APP SHELL ──
+   یہ ویب سائٹ ورژن ہے: App ہمیشہ پوری اسکرین (full-screen) پر
+   پھیلا ہوا نظر آئے گا — کسی "phone frame/card" یا اردگرد کسی
+   background کے بغیر۔ یہ desktop اور mobile دونوں پر یکساں لاگو
+   ہوتا ہے (mobile پر ویسے بھی پوری اسکرین فون کی ہوتی ہے، تو
+   فرق نظر نہیں آتا — لیکن desktop پر یہ ایک مکمل ویب سائٹ کی
+   طرح لگے گا، نہ کہ بیچ میں ایک چھوٹا موبائل کارڈ)۔
+   ⚠️ آئندہ اپڈیٹ میں یہاں دوبارہ phone-frame/border/shadow
+   شامل نہ کریں۔ */
+#phone{
+  width:100%;height:100%;
+  background:#F8FAFF;
+  overflow:hidden;
+  position:relative;display:flex;flex-direction:column;
+  flex-shrink:0;
+}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.screen.active{display:flex;}
+.scroll-area{flex:1;overflow-y:auto;padding-bottom:4px;}
+
+/* ── STATUS BAR ── */
+.status-bar{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 4px;flex-shrink:0;}
+.sbar-time{font-size:13px;font-weight:800;color:#0F172A;letter-spacing:.2px;}
+.sbar-icons{display:flex;gap:5px;align-items:center;}
+
+/* Share menu must always sit above ad iframes and other detail content */
+#dot-menu-popup{z-index:10000!important;isolation:isolate;}
+.dot-menu-item{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;font-size:13px;font-weight:800;transition:background .18s ease;}
+.dot-menu-share{color:#0F172A;border-bottom:1px solid rgba(226,232,240,.65);}
+.dot-menu-share:hover{background:rgba(239,246,255,.85);}
+.dot-menu-close{color:#64748B;font-weight:700;}
+.dot-menu-close:hover{background:rgba(248,250,252,.9);}
+#screen-detail > div:first-child{position:relative;z-index:900;}
+#detail-top-ad-wrap{position:relative;z-index:1;}
+
+/* ── TOAST ── */
+#toast{
+  position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:300;
+  background:#111827;color:#fff;padding:9px 20px;border-radius:99px;
+  font-size:12px;font-weight:700;white-space:nowrap;
+  box-shadow:0 6px 24px rgba(0,0,0,.22);
+  animation:toastIn .3s cubic-bezier(.34,1.56,.64,1);display:none;
+}
+
+/* ── BRAND LOGO ── */
+.brand{display:flex;align-items:center;gap:1px;line-height:1;}
+.brand-our{
+  font-size:22px;font-weight:900;
+  background:linear-gradient(120deg,#1A73E8,#4FA3F7);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;letter-spacing:-.3px;
+}
+.brand-store{font-size:22px;font-weight:900;color:#111827;letter-spacing:-.3px;}
+.brand-dot{width:6px;height:6px;border-radius:50%;background:#1A73E8;margin-left:2px;margin-bottom:8px;display:inline-block;}
+
+/* brand small (nav, detail) */
+.brand-sm .brand-our{font-size:17px;}
+.brand-sm .brand-store{font-size:17px;}
+.brand-sm .brand-dot{width:4px;height:4px;margin-bottom:6px;}
+
+/* ── ICON BTN ── */
+.icon-btn{
+  background:#F1F5F9;border:1px solid #E2E8F0;border-radius:12px;
+  padding:8px 10px;cursor:pointer;color:#374151;font-size:15px;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.icon-btn:hover{background:#E8F0FE;border-color:#BFDBFE;color:#1A73E8;}
+
+/* ── BOTTOM NAV (floating rounded card) ── */
+.bottom-nav-wrap{
+  flex-shrink:0;padding:0 10px 10px;background:transparent;
+}
+.bottom-nav{
+  display:flex;background:#fff;border-radius:22px;
+  padding:7px 4px;
+  box-shadow:0 10px 28px rgba(15,23,42,.12),0 2px 8px rgba(15,23,42,.06);
+  min-height:60px;border:1px solid #F1F5F9;
+}
+.nav-btn{
+  flex:1;background:none;border:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:6px 2px;position:relative;border-radius:16px;
+  min-height:48px;transition:background .2s;
+}
+.nav-btn .nlabel{
+  font-size:9px;font-weight:700;color:#94A3B8;
+  transition:color .25s;letter-spacing:.2px;
+  line-height:1.2;margin-top:1px;
+}
+.nav-btn svg{color:#94A3B8;transition:all .25s;flex-shrink:0;}
+.nav-btn.active{background:#EFF6FF;}
+.nav-btn.active svg{color:#1A73E8;}
+.nav-btn.active .nlabel{color:#1A73E8;}
+/* outline/filled icon toggle */
+.nav-btn .nav-icon-outline{display:block;}
+.nav-btn .nav-icon-filled{display:none;}
+.nav-btn.active .nav-icon-outline{display:none;}
+.nav-btn.active .nav-icon-filled{display:block;}
+.nav-indicator{
+  position:absolute;top:2px;left:50%;transform:translateX(-50%);
+  width:16px;height:2.5px;border-radius:99px;background:#1A73E8;
+  opacity:0;transition:opacity .25s;
+}
+.nav-btn.active .nav-indicator{opacity:1;}
+
+/* ── APP ROW ── */
+.app-row{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 0;border-bottom:1px solid #F1F5F9;cursor:pointer;
+  transition:background .15s;animation:fadeUp .35s ease both;
+}
+.app-row:last-child{border-bottom:none;}
+.app-row:active{background:#F8FAFF;}
+.app-row-info{flex:1;min-width:0;}
+.app-row-name{font-size:13px;font-weight:700;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.app-row-dev{font-size:11px;color:#94A3B8;margin-top:1px;font-weight:500;}
+.app-row-meta{font-size:10.5px;color:#64748B;margin-top:2px;display:flex;align-items:center;gap:4px;}
+.install-btn{
+  padding:7px 16px;border-radius:99px;
+  border:1.5px solid #1A73E8;background:#EFF6FF;
+  color:#1A73E8;font-size:12px;font-weight:700;
+  cursor:pointer;flex-shrink:0;font-family:inherit;transition:all .2s;
+}
+.install-btn:hover{background:#1A73E8;color:#fff;}
+
+/* ── CATEGORY ROW ── */
+.cat-row{
+  display:flex;align-items:center;gap:14px;
+  padding:13px 14px;background:#fff;
+  border:1px solid #F1F5F9;border-radius:16px;
+  margin-bottom:10px;cursor:pointer;
+  box-shadow:0 1px 6px rgba(15,23,42,.06);
+  transition:all .2s;animation:slideRight .35s ease both;
+}
+.cat-row:hover{transform:translateX(4px);border-color:#BFDBFE;box-shadow:0 4px 16px rgba(26,115,232,.12);}
+.cat-icon-box{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+
+/* ── CHIPS ── */
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:10px;font-weight:700;}
+.chart-tab{
+  padding:6px 10px;border-radius:99px;
+  border:1.5px solid #E2E8F0;background:#fff;
+  color:#64748B;font-size:11px;font-weight:700;
+  cursor:pointer;font-family:inherit;transition:all .2s;
+}
+.chart-tab.active{background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(26,115,232,.35);}
+.chart-tab:not(.active):hover{border-color:#94A3B8;color:#334155;}
+
+/* ── PROGRESS ── */
+.prog-wrap{background:#F1F5F9;border-radius:99px;overflow:hidden;margin-bottom:10px;}
+.prog-bar{height:5px;background:linear-gradient(90deg,#1A73E8,#60A5FA);border-radius:99px;transition:width .08s;}
+
+/* ── HERO CARD ── */
+.hero-card{
+  margin:2px 16px 20px;border-radius:24px;
+  background:linear-gradient(135deg,#0F2D6B 0%,#1A73E8 50%,#1254BC 100%);
+  background-size:200% 200%;
+  animation:gradMove 6s ease infinite;
+  padding:22px 20px;position:relative;overflow:hidden;
+}
+.hero-orb-1{
+  position:absolute;top:-30px;right:-30px;
+  width:140px;height:140px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.15) 0%,transparent 70%);
+  animation:orbFloat 6s ease-in-out infinite;
+}
+.hero-orb-2{
+  position:absolute;bottom:-40px;left:-20px;
+  width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.08) 0%,transparent 70%);
+  animation:orbFloat 8s ease-in-out infinite reverse;
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);
+  border-radius:99px;padding:4px 12px;margin-bottom:10px;
+}
+.hero-tag span{font-size:10px;font-weight:700;color:#fff;letter-spacing:1px;}
+.hero-title{color:#fff;font-size:22px;font-weight:900;line-height:1.25;margin-bottom:8px;position:relative;z-index:1;}
+.hero-sub{color:rgba(255,255,255,.75);font-size:12px;margin-bottom:18px;font-weight:500;position:relative;z-index:1;}
+.hero-actions{display:flex;gap:10px;position:relative;z-index:1;}
+.hero-btn-primary{
+  background:#fff;color:#1A73E8;
+  padding:10px 20px;border-radius:12px;
+  border:none;font-size:12px;font-weight:800;
+  cursor:pointer;font-family:inherit;
+  box-shadow:0 4px 16px rgba(0,0,0,.2);
+  transition:all .2s;
+}
+.hero-btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.25);}
+.hero-btn-sec{
+  background:rgba(255,255,255,.12);color:#fff;
+  padding:10px 18px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.25);
+  font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;
+}
+.hero-float-icon{
+  position:absolute;right:20px;top:50%;transform:translateY(-50%);
+  font-size:56px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.3));
+  animation:heroFloat 4s ease-in-out infinite;
+}
+
+/* ── HOME BANNERS ── */
+.banners-section{padding:0 12px;margin-bottom:16px;}
+.banners-scroll{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;}
+.banners-scroll::-webkit-scrollbar{display:none;}
+.banner-card{
+  /* Width (top-to-bottom) FIXED at 130px — this is the YouTube-style short edge.
+     Length (left-to-right) is CUSTOM — it follows the real image's own aspect ratio,
+     so a narrower image takes less horizontal space and a wider one takes more. */
+  height:130px;width:auto;border-radius:18px;overflow:hidden;
+  position:relative;cursor:pointer;flex-shrink:0;background:#1A73E8;
+  box-shadow:0 4px 16px rgba(0,0,0,.12);transition:transform .2s;
+}
+.banner-card:hover{transform:scale(1.01);}
+.banner-card img{height:100%;width:auto;display:block;object-fit:contain;}
+.banner-card-empty{
+  width:280px;height:100%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#1A73E8,#7D2AE8);
+  font-size:13px;color:rgba(255,255,255,.6);font-weight:600;
+}
+.banner-dots{display:flex;justify-content:center;gap:5px;margin-top:8px;}
+.banner-dot{width:6px;height:6px;border-radius:50%;background:#CBD5E1;transition:all .2s;}
+.banner-dot.active{width:18px;border-radius:3px;background:#1A73E8;}
+
+/* ── REC CARD ── */
+.rec-card{
+  min-width:76px;cursor:pointer;text-align:center;flex-shrink:0;
+  animation:scaleIn .3s ease both;transition:transform .2s;
+}
+.rec-card:hover{transform:translateY(-4px);}
+.rec-icon{
+  width:68px;height:68px;border-radius:20px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:34px;margin:0 auto 6px;
+  box-shadow:0 4px 12px rgba(0,0,0,.1);
+}
+
+/* ── DETAIL ── */
+.detail-stats{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  background:#F8FAFF;border-radius:16px;margin-bottom:16px;
+  border:1px solid #E8F0FE;overflow:hidden;
+}
+.detail-stat{padding:14px 4px;text-align:center;border-right:1px solid #E8F0FE;}
+.detail-stat:last-child{border-right:none;}
+.detail-stat-val{font-size:13px;font-weight:800;color:#0F172A;}
+.detail-stat-lbl{font-size:9.5px;color:#94A3B8;margin-top:2px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+.big-install-btn{
+  width:100%;padding:15px;border-radius:16px;border:none;
+  font-size:15px;font-weight:800;cursor:pointer;margin-bottom:10px;
+  font-family:inherit;transition:all .3s;letter-spacing:.2px;
+}
+.wish-btn{
+  width:100%;padding:13px;border-radius:16px;
+  border:1.5px solid #E2E8F0;background:#fff;
+  color:#374151;font-size:13px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  font-family:inherit;transition:all .2s;
+}
+.wish-btn:hover{border-color:#BFDBFE;color:#1A73E8;}
+
+/* ── LOADING ── */
+.fb-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:16px;}
+.fb-spinner{width:38px;height:38px;border:3px solid #E2E8F0;border-top-color:#1A73E8;border-radius:50%;animation:spin .75s linear infinite;}
+.fb-loading-text{font-size:13px;color:#64748B;font-weight:600;}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-icon{font-size:64px;margin-bottom:16px;display:block;animation:floatBob 3s ease-in-out infinite;}
+.empty-title{font-size:16px;font-weight:800;color:#0F172A;margin-bottom:6px;}
+.empty-sub{font-size:13px;color:#64748B;font-weight:500;}
+.browse-btn{
+  margin-top:20px;padding:12px 28px;
+  background:linear-gradient(135deg,#1A73E8,#2563EB);
+  border:none;border-radius:14px;color:#fff;
+  cursor:pointer;font-size:14px;font-weight:700;
+  font-family:inherit;
+  box-shadow:0 4px 16px rgba(26,115,232,.35);
+  transition:all .2s;display:inline-block;
+}
+
+/* ── INSTALLED CARD ── */
+.inst-card{
+  display:flex;align-items:center;gap:12px;padding:13px;
+  background:#fff;border-radius:16px;margin-bottom:8px;
+  cursor:pointer;border:1px solid #F1F5F9;
+  box-shadow:0 2px 8px rgba(15,23,42,.06);
+  transition:all .2s;animation:fadeUp .3s ease both;
+}
+.inst-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(15,23,42,.1);}
+
+/* ── SETTINGS ── */
+.settings-section{
+  background:#fff;border-radius:18px;
+  margin-bottom:12px;overflow:hidden;
+  border:1px solid #F1F5F9;
+  box-shadow:0 2px 10px rgba(15,23,42,.05);
+  animation:fadeUp .3s ease both;
+}
+.settings-section-header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;}
+.sset-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.sset-title{font-size:14px;font-weight:800;color:#0F172A;}
+.settings-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 16px;border-top:1px solid #F8FAFF;cursor:pointer;transition:background .15s;
+}
+.settings-row:active{background:#F8FAFF;}
+.srow-title{font-size:13px;font-weight:700;color:#0F172A;}
+.srow-sub{font-size:11px;color:#94A3B8;margin-top:2px;font-weight:500;}
+.toggle-sw{
+  width:46px;height:27px;border-radius:99px;background:#E2E8F0;
+  position:relative;cursor:pointer;transition:background .25s;
+  flex-shrink:0;border:none;padding:0;
+}
+.toggle-sw.on{background:linear-gradient(135deg,#1A73E8,#2563EB);}
+.toggle-thumb{
+  width:21px;height:21px;border-radius:50%;background:#fff;
+  position:absolute;top:3px;left:3px;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+.toggle-sw.on .toggle-thumb{transform:translateX(19px);}
+.lang-btn{
+  flex:1;padding:10px 0;border-radius:12px;
+  border:1.5px solid #E2E8F0;background:#F8FAFF;
+  font-size:13px;font-weight:700;color:#64748B;
+  cursor:pointer;font-family:inherit;transition:all .2s;
+}
+.lang-btn.active{background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-color:#1A73E8;color:#1A73E8;}
+.sett-chevron{color:#CBD5E1;font-size:18px;flex-shrink:0;}
+
+/* ── SETTINGS SUB-PANEL ── */
+.sub-panel-overlay{
+  position:absolute;inset:0;z-index:200;
+  background:#F8FAFF;display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);
+  pointer-events:none;
+}
+.sub-panel-overlay.open{transform:translateX(0);pointer-events:all;}
+
+
+.sub-panel-header{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px;background:#fff;
+  border-bottom:1px solid #F1F5F9;flex-shrink:0;
+}
+.sub-panel-back{
+  width:36px;height:36px;border-radius:12px;background:#F1F5F9;
+  border:1px solid #E2E8F0;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;font-size:18px;color:#374151;
+  transition:all .2s;
+}
+.sub-panel-back:hover{background:#E8F0FE;border-color:#BFDBFE;color:#1A73E8;}
+.sub-panel-title-wrap{flex:1;}
+.sub-panel-title{font-size:15px;font-weight:800;color:#0F172A;}
+.sub-panel-sub{font-size:11px;color:#94A3B8;margin-top:1px;font-weight:500;}
+.sub-panel-body{flex:1;overflow-y:auto;padding:14px 16px 24px;}
+.sub-panel-icon-badge{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+/* Settings banner */
+.settings-banner{
+  background:linear-gradient(135deg,#0F2D6B,#1A73E8);
+  border-radius:20px;margin-bottom:14px;padding:20px;
+  display:flex;align-items:center;gap:14px;
+  position:relative;overflow:hidden;
+  animation:scaleIn .4s ease both;
+}
+.sett-banner-orb{
+  position:absolute;right:-20px;top:-20px;
+  width:100px;height:100px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.15),transparent 70%);
+}
+.sett-banner-icon{
+  width:52px;height:52px;background:rgba(255,255,255,.15);
+  border-radius:15px;display:flex;align-items:center;
+  justify-content:center;font-size:26px;flex-shrink:0;
+  border:1px solid rgba(255,255,255,.2);
+}
+/* Danger */
+.danger-row .srow-title{color:#DC2626;}
+/* Teams */
+.team-card{
+  background:#fff;border-radius:18px;margin-bottom:10px;
+  border:1px solid #F1F5F9;overflow:hidden;
+  box-shadow:0 2px 10px rgba(15,23,42,.05);
+  animation:fadeUp .35s ease both;transition:all .2s;
+}
+.team-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,23,42,.1);}
+.team-card-header{padding:16px;display:flex;align-items:center;gap:12px;}
+.team-avatar{
+  width:48px;height:48px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;flex-shrink:0;
+}
+.team-name{font-size:14px;font-weight:800;color:#0F172A;}
+.team-role{font-size:11px;color:#94A3B8;font-weight:600;margin-top:2px;}
+.team-badge{
+  margin-left:auto;padding:4px 10px;border-radius:99px;
+  font-size:10px;font-weight:800;
+}
+
+/* ── ONBOARDING ── */
+#screen-onboarding{background:#fff;}
+.onb-bg{
+  position:absolute;inset:0;
+  background:linear-gradient(160deg,#EFF6FF 0%,#fff 60%);
+  z-index:0;overflow:hidden;
+}
+.onb-orb{
+  position:absolute;border-radius:50%;
+  background:radial-gradient(circle,rgba(26,115,232,.15),transparent 70%);
+}
+.onb-wrap{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:space-between;
+  padding:50px 28px 40px;position:relative;z-index:1;
+}
+.onb-icon-wrap{
+  position:relative;margin-bottom:8px;
+  animation:floatBob 3s ease-in-out infinite;
+}
+.onb-icon-bg{
+  width:120px;height:120px;border-radius:32px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:60px;position:relative;
+  box-shadow:0 16px 48px rgba(26,115,232,.25);
+}
+.onb-glow{
+  position:absolute;inset:-8px;border-radius:40px;
+  animation:glowPulse 2.5s ease-in-out infinite;
+}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(26,115,232,.3)}50%{box-shadow:0 0 0 12px rgba(26,115,232,0)}}
+.onb-title{font-size:28px;font-weight:900;color:#0F172A;margin-bottom:6px;text-align:center;animation:slideRight .5s ease both;}
+.onb-sub{font-size:15px;font-weight:700;margin-bottom:10px;text-align:center;animation:slideLeft .5s ease .1s both;}
+.onb-desc{font-size:13px;color:#64748B;line-height:1.75;max-width:260px;text-align:center;animation:fadeUp .5s ease .2s both;}
+.onb-main-btn{
+  width:100%;padding:15px;border-radius:16px;border:none;
+  color:#fff;font-size:15px;font-weight:800;cursor:pointer;
+  font-family:inherit;letter-spacing:.2px;
+  box-shadow:0 8px 28px rgba(26,115,232,.4);
+  transition:all .2s;animation:fadeUp .5s ease .3s both;
+}
+.onb-main-btn:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(26,115,232,.5);}
+.onb-skip{background:none;border:none;color:#94A3B8;font-size:13px;cursor:pointer;padding:8px;font-family:inherit;font-weight:600;}
+.prog-dots{display:flex;gap:6px;margin-bottom:20px;width:100%;}
+.prog-dot{flex:1;height:3px;border-radius:99px;background:#E2E8F0;transition:all .4s cubic-bezier(.34,1.56,.64,1);}
+
+.seo-noscript{padding:24px;font-family:system-ui,sans-serif;color:#0F172A;line-height:1.7;}
+.seo-noscript h1{font-size:28px;margin:0 0 10px;}
+.seo-noscript h2{font-size:20px;margin:18px 0 8px;}
+.seo-noscript p,.seo-noscript li{font-size:15px;}
+.seo-home-block{margin:18px 16px 28px;padding:18px;background:#fff;border:1px solid #E8F0FE;border-radius:18px;box-shadow:0 2px 12px rgba(15,23,42,.05);}
+.seo-home-block h2{font-size:17px;font-weight:900;color:#0F172A;margin-bottom:8px;}
+.seo-home-block p{font-size:12px;color:#475569;line-height:1.75;margin-bottom:10px;}
+.seo-home-block ul{padding-left:18px;margin:0;color:#475569;font-size:12px;line-height:1.8;}
+.app-row{color:inherit;text-decoration:none;}
+</style>
+</head>
+<body>
+<noscript><main class="seo-noscript"><h1>OurApps — Apps, Games &amp; Free Downloads</h1><p>OurApps is an app discovery platform for browsing apps, games, entertainment, education, health, social, shopping, and art &amp; design tools.</p><h2>Explore OurApps</h2><ul><li>Browse apps and games by category.</li><li>Explore top charts, ratings and app information.</li><li>Read app descriptions and reviews.</li><li>Find useful app download information.</li></ul></main></noscript>
+<div id="phone">
+  <div id="toast"></div>
+
+  <!-- ══ ONBOARDING ══ -->
+  <div id="screen-onboarding" class="screen active" style="position:relative;">
+    <div class="onb-bg">
+      <div class="onb-orb" style="width:250px;height:250px;top:-80px;right:-80px;"></div>
+      <div class="onb-orb" style="width:180px;height:180px;bottom:-60px;left:-60px;animation-delay:2s;"></div>
+    </div>
+    <div class="onb-wrap">
+      <div class="prog-dots" id="onb-dots"></div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;">
+        <div class="onb-icon-wrap">
+          <div class="onb-glow"></div>
+          <div class="onb-icon-bg" id="onb-icon-bg">
+            <span id="onb-icon">🚀</span>
+          </div>
+        </div>
+        <div>
+          <h1 class="onb-title" id="onb-title">OurApps</h1>
+          <p class="onb-sub" id="onb-sub" style="color:#1A73E8;">Free Apps & Games</p>
+          <p class="onb-desc" id="onb-desc">Free aur officially available apps jo karne padte the, ab yahan se FREE download karein</p>
+        </div>
+      </div>
+      <div style="width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;">
+        <button class="onb-main-btn" id="onb-btn" onclick="onbNext()" style="background:linear-gradient(135deg,#1A73E8,#2563EB);">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MAIN ══ -->
+  <div id="screen-main" class="screen" style="background:#F8FAFF;">
+    <div id="tab-home"       class="scroll-area" style="padding-bottom:72px;"></div>
+    <div id="tab-categories" class="scroll-area" style="padding-bottom:72px;display:none;"></div>
+    <div id="tab-charts"     class="scroll-area" style="padding-bottom:72px;display:none;"></div>
+    <div id="tab-search"     class="scroll-area" style="padding-bottom:72px;display:none;"></div>
+    <div id="tab-settings"   class="scroll-area" style="padding:14px 16px 72px;display:none;"></div>
+
+
+    <!-- u2550u2550 SETTINGS SUB-PANEL u2550u2550 -->
+    <div id="settings-sub-panel" class="sub-panel-overlay">
+      <div class="sub-panel-header">
+        <button class="sub-panel-back" onclick="closeSubPanel()">&#8249;</button>
+        <div class="sub-panel-title-wrap">
+          <div class="sub-panel-title" id="sub-panel-title">Settings</div>
+          <div class="sub-panel-sub" id="sub-panel-sub"></div>
+        </div>
+        <div id="sub-panel-icon" class="sub-panel-icon-badge"></div>
+      </div>
+      <div class="sub-panel-body" id="sub-panel-body"></div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav-wrap">
+    <div class="bottom-nav">
+      <!-- HOME -->
+      <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+        <div class="nav-indicator"></div>
+        <svg class="nav-icon-outline" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11.03 2.59a1.5 1.5 0 011.94 0l7.5 6.363A1.5 1.5 0 0121 10.097V19.5A1.5 1.5 0 0119.5 21h-4a1.5 1.5 0 01-1.5-1.5v-4.75H10V19.5A1.5 1.5 0 018.5 21h-4A1.5 1.5 0 013 19.5v-9.403a1.5 1.5 0 01.53-1.144l7.5-6.363z"/>
+        </svg>
+        <svg class="nav-icon-filled" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11.03 2.59a1.5 1.5 0 011.94 0l7.5 6.363A1.5 1.5 0 0121 10.097V19.5A1.5 1.5 0 0119.5 21h-4a1.5 1.5 0 01-1.5-1.5v-4.75H10V19.5A1.5 1.5 0 018.5 21h-4A1.5 1.5 0 013 19.5v-9.403a1.5 1.5 0 01.53-1.144l7.5-6.363z"/>
+        </svg>
+        <span class="nlabel">Home</span>
+      </button>
+      <!-- EXPLORE -->
+      <button class="nav-btn" id="nav-categories" onclick="switchTab('categories')">
+        <div class="nav-indicator"></div>
+        <svg class="nav-icon-outline" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <svg class="nav-icon-filled" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="2" y="2" width="8" height="8" rx="1.8"/>
+          <rect x="12" y="2" width="8" height="8" rx="1.8"/>
+          <rect x="2" y="12" width="8" height="8" rx="1.8"/>
+          <rect x="12" y="12" width="8" height="8" rx="1.8"/>
+        </svg>
+        <span class="nlabel">Explore</span>
+      </button>
+      <!-- SEARCH -->
+      <button class="nav-btn" id="nav-search" onclick="switchTab('search')">
+        <div class="nav-indicator"></div>
+        <svg class="nav-icon-outline" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7.25"/>
+          <path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <svg class="nav-icon-filled" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7.25"/>
+          <path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <span class="nlabel">Search</span>
+      </button>
+      <!-- CHARTS -->
+      <button class="nav-btn" id="nav-charts" onclick="switchTab('charts')">
+        <div class="nav-indicator"></div>
+        <svg class="nav-icon-outline" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="16.5" y="9" width="4" height="12" rx="1.3"/>
+          <rect x="10.5" y="3" width="4" height="18" rx="1.3"/>
+          <rect x="4.5" y="13" width="4" height="8" rx="1.3"/>
+        </svg>
+        <svg class="nav-icon-filled" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="15.5" y="9" width="5" height="12" rx="1.5"/>
+          <rect x="9.5" y="3" width="5" height="18" rx="1.5"/>
+          <rect x="3.5" y="13" width="5" height="8" rx="1.5"/>
+        </svg>
+        <span class="nlabel">Charts</span>
+      </button>
+      <!-- SETTINGS -->
+      <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+        <div class="nav-indicator"></div>
+        <svg class="nav-icon-outline" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 00-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 00-2.282.819l-.922 1.597a1.875 1.875 0 00.432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 000 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 00-.432 2.385l.922 1.597a1.875 1.875 0 002.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 002.28-.819l.923-1.597a1.875 1.875 0 00-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 000-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 00-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 00-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 00-1.85-1.567h-1.843zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z"/>
+        </svg>
+        <svg class="nav-icon-filled" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567L9.05 4.889c-.02.12-.115.26-.297.348a7.493 7.493 0 00-.986.57c-.166.115-.334.126-.45.083L6.3 5.508a1.875 1.875 0 00-2.282.819l-.922 1.597a1.875 1.875 0 00.432 2.385l.84.692c.095.078.17.229.154.43a7.598 7.598 0 000 1.139c.015.2-.059.352-.153.43l-.841.692a1.875 1.875 0 00-.432 2.385l.922 1.597a1.875 1.875 0 002.282.818l1.019-.382c.115-.043.283-.031.45.082.312.214.641.405.985.57.182.088.277.228.297.35l.178 1.071c.151.904.933 1.567 1.85 1.567h1.844c.916 0 1.699-.663 1.85-1.567l.178-1.072c.02-.12.114-.26.297-.349.344-.165.673-.356.985-.57.167-.114.335-.125.45-.082l1.02.382a1.875 1.875 0 002.28-.819l.923-1.597a1.875 1.875 0 00-.432-2.385l-.84-.692c-.095-.078-.17-.229-.154-.43a7.614 7.614 0 000-1.139c-.016-.2.059-.352.153-.43l.84-.692c.708-.582.891-1.59.433-2.385l-.922-1.597a1.875 1.875 0 00-2.282-.818l-1.02.382c-.114.043-.282.031-.449-.083a7.49 7.49 0 00-.985-.57c-.183-.087-.277-.227-.297-.348l-.179-1.072a1.875 1.875 0 00-1.85-1.567h-1.843zM12 15.75a3.75 3.75 0 100-7.5 3.75 3.75 0 000 7.5z" clip-rule="evenodd"/>
+        </svg>
+        <span class="nlabel">Settings</span>
+      </button>
+    </div>
+    </div>
+  </div>
+
+  <!-- ══ APP DETAIL ══ -->
+  <div id="screen-detail" class="screen" style="background:#F8FAFF;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 16px;border-bottom:1px solid #F1F5F9;background:#F8FAFF;flex-shrink:0;">
+      <button class="icon-btn" onclick="goBack()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="brand brand-sm">
+        <span class="brand-our">Our</span><span class="brand-store">store</span><span class="brand-dot"></span>
+      </div>
+      <button class="icon-btn" onclick="toggleDotMenu()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+    </div>
+    <div class="scroll-area" id="detail-content" style="padding-bottom:24px;"></div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   SUPABASE  (OurApps project — shared with Admin Panel)
+════════════════════════════════════════ */
+const SUPABASE_URL='https://jtrxtbpoulwajzacwnhu.supabase.co';
+const SUPABASE_KEY='sb_publishable_qn8QoCN20I_tnt_OUgqnVw_PKsboH52';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+/* ════════════════════════════════════════════════════════
+   توجہ — یہ ویب سائٹ ورژن ہے، اس میں ایپ والا "Force Update"
+   ورژن چیک سسٹم شامل نہیں ہے۔ نیچے دی گئی WEBSITE_BUILD_LABEL
+   صرف ایڈمن پینل کے "Active Users" میں شناخت کے لیے ہے
+   (یہ بتاتی ہے کہ صارف ویب سائٹ سے آیا ہے، نہ کہ ایپ سے) —
+   اس کا اپڈیٹ کارڈ دکھانے یا روکنے سے کوئی تعلق نہیں۔
+   اسے ہر بار بدلنا ضروری نہیں۔ ════════════════════════════ */
+const WEBSITE_BUILD_LABEL='Website';
+
+/* ════ REALTIME: track this device's heartbeat session ════ */
+let heartbeatSessionId=null;
+let heartbeatInterval=null;
+
+/* ════════════════════════════════════════
+   STATIC DATA
+════════════════════════════════════════ */
+
+/* ════ CATEGORIES — Dynamic from Admin Panel (Supabase) ════
+   Default categories shown before Supabase loads.
+   Productivity removed — editing apps moved to Art & Design. */
+const CATEGORIES_DEFAULT=[
+  {name:"Games",icon:"🎮",color:"#4F46E5",bg:"#EEF2FF",sub:"Action, Adventure, Puzzle"},
+  {name:"Entertainment",icon:"🎬",color:"#DB2777",bg:"#FDF2F8",sub:"Movies, Music, Videos"},
+  {name:"Social",icon:"👥",color:"#059669",bg:"#ECFDF5",sub:"Communication, Social apps"},
+  {name:"Education",icon:"📚",color:"#2563EB",bg:"#EFF6FF",sub:"Learning, Books, Reference"},
+  {name:"Health",icon:"❤️",color:"#DC2626",bg:"#FEF2F2",sub:"Health, Meditation, Fitness"},
+  {name:"Art & Design",icon:"🎨",color:"#7C3AED",bg:"#F5F3FF",sub:"Art, Design, Editing apps"},
+  {name:"Shopping",icon:"🛍️",color:"#F59E0B",bg:"#FFFBEB",sub:"Shopping, E-commerce, Deals"},
+];
+// Live categories (updated from Supabase — admin controls add/hide/edit)
+let CATEGORIES=[...CATEGORIES_DEFAULT];
+
+/* ════ HOME BANNERS — Dynamic from Admin Panel ════ */
+let HOME_BANNERS=[];
+
+const ONBOARDING=[
+  {icon:"🚀",title:"OurApps",sub:"Free Apps & Games",desc:"Free aur officially available apps jo karne padte the, ab yahan se FREE download karein",accent:"#1A73E8",bg:"linear-gradient(135deg,#EFF6FF,#fff)"},
+  {icon:"💎",title:"Premium Free",sub:"Koi Payment Nahi",desc:"Netflix, Spotify, Adobe aur hazaron apps — sab ek jagah, sab FREE",accent:"#7D2AE8",bg:"linear-gradient(135deg,#F5F3FF,#fff)"},
+  {icon:"🛡️",title:"Safe & Verified",sub:"Trusted Apps Only",desc:"Sirf admin verified apps — aapki safety hamari zimmedari",accent:"#059669",bg:"linear-gradient(135deg,#ECFDF5,#fff)"},
+  {icon:"⚡",title:"Fast Downloads",sub:"Ek Click Install",desc:"Jaldi install karein aur enjoy karein — koi complications nahi",accent:"#D97706",bg:"linear-gradient(135deg,#FFFBEB,#fff)"},
+];
+
+const TEAMS=[
+  {name:"Abdul Majid",role:"Founder & CEO",emoji:"👨‍💼",bg:"#EFF6FF",color:"#1A73E8",badge:"Founder",badgeBg:"#EFF6FF",badgeColor:"#1A73E8",desc:"OurApps ka idea aur vision — sab kuch Abdul Majid ka diya hua hai.",social:"@abdulmajid"},
+  {name:"Abdul Majid",role:"Lead Developer",emoji:"👩‍💻",bg:"#F5F3FF",color:"#7C3AED",badge:"Dev Lead",badgeBg:"#F5F3FF",badgeColor:"#7C3AED",desc:"Store ki coding aur architecture — Abdul Majid ki mehnat ka natija.",social:"@abdulmajid_dev"},
+  {name:"",role:"",emoji:"🎨",bg:"#FDF2F8",color:"#DB2777",badge:"Designer",badgeBg:"#FDF2F8",badgeColor:"#DB2777",desc:"",social:"",freelancer:true},
+  {name:"Ayesha Noor",role:"Content Manager",emoji:"✍️",bg:"#ECFDF5",color:"#059669",badge:"Content",badgeBg:"#ECFDF5",badgeColor:"#059669",desc:"App descriptions aur content quality Ayesha maintain karti hai.",social:"@ayeshanoor"},
+  {name:"Bilal Ahmed",role:"QA Engineer",emoji:"🔍",bg:"#FFFBEB",color:"#D97706",badge:"QA",badgeBg:"#FFFBEB",badgeColor:"#D97706",desc:"Har app ko test karna aur bugs report karna Bilal ka kaam hai.",social:"@bilalqa"},
+];
+
+/* ════ SETTINGS STATE ════ */
+let settingsState={notif_updates:true,notif_newreleases:true,notif_offers:false,language:'en',privacy_history:true,privacy_analytics:false};
+try{const s=localStorage.getItem('ourstore_settings2');if(s)settingsState={...settingsState,...JSON.parse(s)};}catch(e){}
+function saveSettings(){try{localStorage.setItem('ourstore_settings2',JSON.stringify(settingsState));}catch(e){}}
+function toggleSetting(key){settingsState[key]=!settingsState[key];saveSettings();renderLeagueSettings();}
+function setLanguage(lang){settingsState.language=lang;saveSettings();renderLeagueSettings();}
+
+const L={
+  en:{league_settings:'League Settings',league_sub:'Your apps preferences',notif_title:'Notifications',notif_updates:'App Updates',notif_updates_sub:'Notify when installed apps update',notif_new:'New Releases',notif_new_sub:'Alert when new apps are added',notif_offers:'Offers & Promotions',notif_offers_sub:'Special deals and free apps alerts',lang_title:'Language / زبان',privacy_title:'Privacy',dl_history:'Download History',dl_history_sub:'Save your download activity',analytics:'Usage Analytics',analytics_sub:'Help us improve OurApps',clear_data:'Clear All Data',clear_data_sub:'Remove history, wishlist & settings',about_title:'About OurApps',version:'Version 2.3.0',version_sub:'Latest stable release',terms:'Terms of Service',policy:'Privacy Policy',rate_title:'Rate & Share',rate_us:'⭐  Rate OurApps',rate_sub:'Love it? Give us 5 stars!',share:'📤  Share with Friends',share_sub:'Tell your friends about OurApps'},
+  ur:{league_settings:'لیگ سیٹنگز',league_sub:'آپ کی store ترجیحات',notif_title:'اطلاعات',notif_updates:'ایپ اپڈیٹس',notif_updates_sub:'نصب شدہ ایپس کی اپڈیٹ پر اطلاع',notif_new:'نئی ریلیزز',notif_new_sub:'نئی ایپس شامل ہونے پر الرٹ',notif_offers:'آفرز',notif_offers_sub:'خصوصی ڈیلز کی اطلاع',lang_title:'Language / زبان',privacy_title:'پرائیویسی',dl_history:'ڈاؤنلوڈ ہسٹری',dl_history_sub:'آپ کی ڈاؤنلوڈ سرگرمی',analytics:'تجزیہ',analytics_sub:'OurApps کو بہتر بنانے میں مدد',clear_data:'سب ڈیٹا صاف کریں',clear_data_sub:'ہسٹری اور سیٹنگز ہٹائیں',about_title:'OurApps کے بارے میں',version:'ورژن 2.3.0',version_sub:'تازہ ترین اپڈیٹ',terms:'سروس کی شرائط',policy:'پرائیویسی پالیسی',rate_title:'ریٹ اور شیئر',rate_us:'⭐  OurApps کو ریٹ کریں',rate_sub:'OurApps پسند آئی؟ 5 ستارے دیں!',share:'📤  دوستوں سے شیئر کریں',share_sub:'اپنے دوستوں کو OurApps کے بارے میں بتائیں'},
+};
+
+/* ════ APP STATE ════ */
+let apps=[],firebaseLoaded=false;
+let installed=[],wishlist=[],installing=null,installProgress=0,installInterval=null;
+let onbStep=0,onbTimer=null,activeTab='home',selCat=null,chartTab='free',trendTab='today',searchQ='',showSearch=false,currentApp=null;
+let recentSearches=[],searchCat='All';
+let notifCount=0,notifList=[];
+let seenNotifIds=[];
+try{const sn=localStorage.getItem('ourstore_seen_notifs');if(sn)seenNotifIds=JSON.parse(sn);}catch(e){}
+function saveSeenNotifs(){try{localStorage.setItem('ourstore_seen_notifs',JSON.stringify(seenNotifIds));}catch(e){}}
+let reviews={};
+try{const r=localStorage.getItem('ourstore_reviews');if(r)reviews=JSON.parse(r);}catch(e){}
+function saveReviews(){try{localStorage.setItem('ourstore_reviews',JSON.stringify(reviews));}catch(e){}}
+
+/* ════ GUEST USER ════ */
+let guestId,guestName;
+(function(){
+  try{
+    let d=JSON.parse(localStorage.getItem('ourstore_guest')||'null');
+    if(!d){const n=Math.floor(Math.random()*9000)+1000;d={id:n,name:'Guest User '+n};localStorage.setItem('ourstore_guest',JSON.stringify(d));}
+    guestId=d.id;guestName=d.name;
+  }catch(e){guestId=1001;guestName='Guest User 1001';}
+})();
+function saveGuest(){try{localStorage.setItem('ourstore_guest',JSON.stringify({id:guestId,name:guestName}));}catch(e){}}
+
+/* ════ UTILS ════ */
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active');}
+function notify(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.style.background=type==='err'?'#DC2626':'#111827';t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function goBack(){
+  closeDotMenu();
+  currentApp=null;window._reviewShowAll=null;
+  clearAppUrl();
+  showScreen('main');renderCurrentTab();
+}
+function goMain(){
+  clearInterval(onbTimer);
+  try{localStorage.setItem('ourstore_visited','1');}catch(e){}
+  showScreen('main');
+  if(!navigator.onLine){
+    // آف لائن ہے — default apps سے رینڈر کریں، انٹرنیٹ کا انتظار نہیں
+    apps=[];
+    firebaseLoaded=true;
+    renderHome();
+  }else{
+    renderHome();
+    loadAppsFromSupabase();
+  }
+}
+
+/* time */
+function updateTime(){const n=new Date();const s=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');document.querySelectorAll('#main-time').forEach(e=>{if(e)e.textContent=s;});}
+updateTime();setInterval(updateTime,15000);
+
+/* ════ ONBOARDING ════ */
+function renderOnboarding(){
+  const s=ONBOARDING[onbStep];
+  document.getElementById('onb-icon').textContent=s.icon;
+  document.getElementById('onb-icon-bg').style.background=s.bg.replace('linear-gradient','').includes('#')?s.bg:'linear-gradient(135deg,'+s.accent+'22,'+s.accent+'08)';
+  document.getElementById('onb-icon-bg').style.background='linear-gradient(135deg,'+s.accent+'22,'+s.accent+'0A)';
+  document.getElementById('onb-title').textContent=s.title;
+  document.getElementById('onb-sub').textContent=s.sub;
+  document.getElementById('onb-sub').style.color=s.accent;
+  document.getElementById('onb-desc').textContent=s.desc;
+  const btn=document.getElementById('onb-btn');
+  btn.style.background='linear-gradient(135deg,'+s.accent+','+s.accent+'CC)';
+  btn.textContent=onbStep===ONBOARDING.length-1?'OurApps Kholen →':'Continue →';
+  const d=document.getElementById('onb-dots');
+  d.innerHTML='';
+  ONBOARDING.forEach((_,i)=>{
+    const dot=document.createElement('div');
+    dot.className='prog-dot';
+    dot.style.background=i===onbStep?s.accent:i<onbStep?s.accent+'66':'#E2E8F0';
+    dot.style.flex=i===onbStep?'2':'1';
+    d.appendChild(dot);
+  });
+}
+function onbNext(){if(onbStep>=ONBOARDING.length-1){goMain();return;}onbStep++;renderOnboarding();}
+renderOnboarding();
+/* First-visit check: if already visited, skip onboarding */
+try{if(localStorage.getItem('ourstore_visited')){goMain();}}catch(e){}
+
+/* ════ INSTALL ════ */
+function doInstall(id,e){
+  if(e)e.stopPropagation();
+  const app=apps.find(a=>a.id===id);
+  if(!app)return;
+  if(installed.includes(id)){
+    const link=app.apkUrl||app.externalUrl||'';
+    if(link){
+      notify("Download page khul raha hai... 📦");
+      window.open(link,'_blank','noopener');
+    }else{notify(app.name+" already installed ✅");}
+    return;
+  }
+  if(installing)return;
+  const directLink=app.apkUrl||app.externalUrl||app.url||app.downloadLink||'';
+  if(directLink&&directLink.trim()){
+    if(typeof app.id==='number')bumpDownloadCount(app.id);
+    if(!installed.includes(id))installed.push(id);
+    notify(app.name+" download page khul raha hai... 📦");
+    window.open(directLink,'_blank','noopener');
+    updateInstallUI(id);
+    return;
+  }
+  installing=id;installProgress=0;updateInstallUI(id);
+  installInterval=setInterval(()=>{
+    installProgress+=3;
+    if(installProgress>=100){
+      clearInterval(installInterval);installInterval=null;installing=null;
+      installed.push(id);installProgress=0;
+      // sync download count to Supabase -> Admin dashboard updates live
+      if(typeof app.id==='number')bumpDownloadCount(app.id);
+      
+      const downloadLink=app.apkUrl||app.externalUrl||app.url||app.downloadLink||'';
+      if(downloadLink&&downloadLink.trim()){
+        notify(app.name+" install ho gaya! 🎉");
+        window.open(downloadLink,'_blank');
+      }else{
+        notify(app.name+" install ho gaya! 🎉");
+      }
+      updateInstallUI(id);
+    }else{updateInstallUI(id);}
+  },70);
+}
+function updateInstallUI(id){
+  document.querySelectorAll('[data-install="'+id+'"]').forEach(btn=>{
+    const inst=installed.includes(id),instg=installing===id;
+    btn.textContent=instg?'...':inst?'Open':'Install';
+    btn.style.background=inst?'#1A73E8':'#EFF6FF';
+    btn.style.color=inst?'#fff':'#1A73E8';
+  });
+  const big=document.getElementById('big-install-'+id);
+  if(big){
+    const inst=installed.includes(id),instg=installing===id;
+    big.textContent=inst?'✅  Open':instg?'Installing '+installProgress+'%':'Install';
+    big.style.background=inst?'linear-gradient(135deg,#16A34A,#15803D)':'linear-gradient(135deg,#1A73E8,#2563EB)';
+    big.style.color='#fff';
+    const pw=document.getElementById('prog-wrap-'+id);
+    const pb=document.getElementById('prog-bar-'+id);
+    if(pw&&pb){pw.style.display=instg?'block':'none';pb.style.width=installProgress+'%';}
+  }
+}
+function toggleWish(id,e){
+  if(e)e.stopPropagation();
+  if(wishlist.includes(id)){wishlist=wishlist.filter(x=>x!==id);notify('Wishlist se remove kiya 🗑️');}
+  else{wishlist.push(id);notify('Wishlist mein add kiya 🔖');}
+  const wb=document.getElementById('wish-btn-'+id);
+  if(wb)wb.textContent='🔖  '+(wishlist.includes(id)?'Wishlist mein hai':'Add to wishlist');
+}
+
+/* ════ TAB SWITCH ════ */
+function switchTab(tab){
+  activeTab=tab;selCat=null;
+  if(tab==='settings')expandedSections={};
+  if(tab==='search')setTimeout(()=>{const inp=document.getElementById('search-tab-input');if(inp)inp.focus();},50);
+  ['home','categories','charts','search','settings'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=t===tab?'block':'none';
+    const btn=document.getElementById('nav-'+t);
+    if(btn)btn.classList.toggle('active',t===tab);
+  });
+  renderCurrentTab();
+}
+function renderCurrentTab(){
+  if(activeTab==='home')renderHome();
+  else if(activeTab==='categories')renderCategories();
+  else if(activeTab==='charts')renderCharts();
+  else if(activeTab==='search')renderSearch();
+  else if(activeTab==='settings')renderLeagueSettings();
+}
+
+/* ════ CHART/SECTION SVG ICONS ════ */
+function chartSvg(name,size,color){
+  size=size||16;color=color||'currentColor';
+  const icons={
+    free:'<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v6c0 5 4 8 9 10 5-2 9-5 9-10V6z"></path><path d="m9 12 2 2 4-4"></path></svg>',
+    grossing:'<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+color+'" stroke="none"><path d="M12.5 1.7c.6 2.6-.3 4.2-1.9 5.9C8.8 9.5 7 11.6 7 14.5A5.5 5.5 0 0 0 17.8 17c.6-1.2.7-2.6.4-4-.3 .9-1 1.7-1.8 1.9.6-2-.1-3.7-1.4-5.1-.2 1.3-.7 2.1-1.5 2.7.2-3.4-1-6.4-3-9-.6.9-.9 1.8-1 .2"></path></svg>',
+    trending:'<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 6"></polyline><polyline points="14 6 21 6 21 13"></polyline></svg>',
+    today:'<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+color+'" stroke="none"><path d="M13 2 3 14h6l-1 8 11-12h-6l1-8z"></path></svg>',
+    weekly:'<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg>',
+    monthly:'<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path></svg>'
+  };
+  return icons[name]||'';
+}
+
+/* ════ ICON HELPER ════ */
+function appIconHTML(app,size,radius){
+  size=size||56;radius=radius||16;
+  if(app.iconUrl)return '<div style="width:'+size+'px;height:'+size+'px;border-radius:'+radius+'px;overflow:hidden;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.12);background:#E8EDF5;"><img src="'+app.iconUrl+'" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.style.background=\''+(app.color||'#1A73E8')+'18\';this.outerHTML=\'<div style=&quot;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:'+Math.round(size*.55)+'px;&quot;>'+(app.icon||'📱')+'</div>\'"/></div>';
+  return '<div style="width:'+size+'px;height:'+size+'px;border-radius:'+radius+'px;background:'+(app.color||'#1A73E8')+'15;border:1px solid '+(app.color||'#1A73E8')+'20;display:flex;align-items:center;justify-content:center;font-size:'+Math.round(size*.55)+'px;flex-shrink:0;box-shadow:0 4px 12px '+(app.color||'#1A73E8')+'20;">'+(app.icon||'📱')+'</div>';
+}
+
+/* ════ APP ROW ════ */
+function escapeHtml(v){return String(v??'').replace(/[&<>\"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[m]));}
+
+function appRowHTML(app,rank){
+  const href='?app='+encodeURIComponent(app.id);
+  return '<a class="app-row" href="'+href+'" aria-label="View '+escapeHtml(app.name)+' details" onclick="event.preventDefault();openApp('+app.id+')">'+(rank?'<span style="font-size:13px;font-weight:800;color:#CBD5E1;min-width:22px;text-align:center;">'+rank+'</span>':'')+appIconHTML(app,54,16)+'<div class="app-row-info"><div class="app-row-name">'+escapeHtml(app.name)+'</div><div class="app-row-dev">'+escapeHtml(app.developer)+'</div><div class="app-row-meta"><span>⭐ '+app.rating+'</span><span style="color:#E2E8F0;">•</span><span>'+app.downloads+'</span></div></div>'+(app.badge?'<span style="background:'+app.color+'18;color:'+app.color+';padding:2px 8px;border-radius:99px;font-size:9px;font-weight:800;margin-right:6px;">'+escapeHtml(app.badge)+'</span>':'')+'</a>';
+}
+
+/* ════ BRAND HTML ════ */
+const BRAND_HTML='<div class="brand"><span class="brand-our">Our</span><span class="brand-store">store</span><span class="brand-dot"></span></div>';
+
+/* App rows ki list render */
+function appRowsHTML(list,withRank){
+  let html='';
+  list.forEach((a,i)=>{html+=appRowHTML(a,withRank?(i+1):undefined);});
+  return html;
+}
+
+/* ════ HOME ════ */
+function renderHome(){
+  const el=document.getElementById('tab-home');
+  if(!firebaseLoaded){
+    el.innerHTML='<div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:#F8FAFF;border-bottom:1px solid #F1F5F9;">'+BRAND_HTML+'</div>'
+      +'<div class="skel-hero skeleton"></div>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><div class="skeleton skel-line med" style="width:110px;height:15px;"></div></div>'
+      +'<div class="skel-rec-row">'+'<div class="skel-rec-item"><div class="skeleton skel-rec"></div><div class="skeleton skel-line short" style="width:50px;margin:0 auto;height:10px;"></div></div>'.repeat(5)+'</div>'
+      +'<div style="padding:0 16px;">'+'<div class="skel-row"><div class="skeleton skel-icon"></div><div style="flex:1;"><div class="skeleton skel-line full"></div><div class="skeleton skel-line short"></div></div></div>'.repeat(4)+'</div>';
+    return;
+  }
+  const filtered=apps.filter(a=>a.name.toLowerCase().includes(searchQ.toLowerCase())||a.developer.toLowerCase().includes(searchQ.toLowerCase())||a.category.toLowerCase().includes(searchQ.toLowerCase()));
+  let html='<div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:#F8FAFF;border-bottom:1px solid #F1F5F9;">'+BRAND_HTML+'<div style="display:flex;gap:6px;align-items:center;"><button class="icon-btn" onclick="switchTab(\'search\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button><button class="icon-btn" id="refresh-btn" onclick="refreshApp()" title="Refresh" style="transition:all .2s;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button><button class="icon-btn" style="position:relative;" onclick="toggleNotifPanel()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span id="notif-badge" style="display:'+(notifCount>0?'flex':'none')+';position:absolute;top:-4px;right:-4px;background:#EF4444;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:99px;align-items:center;justify-content:center;padding:0 3px;">'+notifCount+'</span></button></div></div>';
+  if(showSearch){
+    html+='<div style="padding:0 16px 12px;display:flex;gap:8px;animation:fadeUp .25s ease;"><input id="search-input" placeholder="Search apps & games..." value="'+searchQ+'" oninput="onSearch(this.value)" style="flex:1;padding:11px 14px;background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;font-size:14px;outline:none;color:#0F172A;font-family:inherit;box-shadow:0 2px 8px rgba(15,23,42,.06);"/><button class="icon-btn" onclick="closeSearch()">✕</button></div>';
+  }
+  if(searchQ){
+    html+='<div style="padding:0 16px;"><p style="font-size:12px;color:#94A3B8;margin-bottom:12px;font-weight:600;">'+filtered.length+' results found</p>';
+    if(filtered.length===0){
+      html+='<div class="empty-state-box"><div class="empty-state-icon">🔍</div><div class="empty-state-title">Koi result nahi mila</div><div class="empty-state-sub">"'+searchQ+'" se koi app match nahi hui.<br/>Koi doosra naam try karein.</div><button class="empty-state-btn" onclick="closeSearch()">Search Band Karein</button></div>';
+    }else{filtered.forEach(a=>{html+=appRowHTML(a);});}
+    html+='</div>';
+  }else{
+    /* HERO */
+    html+='<div class="hero-card" style="padding-top:14px;">'+'<div class="hero-orb-1"></div><div class="hero-orb-2"></div>'+'<h2 class="hero-title" style="animation:slideRight .5s ease both;">Discover<br/>Amazing Apps</h2>'+'<p class="hero-sub" style="animation:slideRight .5s .1s ease both;">Explore free apps and games</p>'+'<div class="hero-actions" style="animation:fadeUp .5s .2s ease both;"><button class="hero-btn-primary" onclick="switchTab(\'categories\')">Explore Now</button><button class="hero-btn-sec" onclick="switchTab(\'charts\')">Top Charts</button></div>'+'<div class="hero-float-icon">📱</div>'+'</div>';
+    /* RECOMMENDED */
+    html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Recommended</h3><button class="see-all" onclick="switchTab(\'charts\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
+    html+='<div style="display:flex;gap:14px;overflow-x:auto;padding:0 16px 18px;scrollbar-width:none;">';
+    /* Recommended: is_recommended flag se ya fallback to first 6 */
+    const recApps=apps.filter(a=>a.isRecommended);
+    const recList=recApps.length>=3?recApps.slice(0,6):apps.slice(0,6);
+    recList.forEach(a=>{
+      const icon=a.iconUrl?'<div style="width:68px;height:68px;border-radius:20px;overflow:hidden;margin:0 auto 6px;box-shadow:0 4px 14px rgba(0,0,0,.12);background:#E8EDF5;"><img src="'+a.iconUrl+'" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.style.background=\''+a.color+'15\';this.outerHTML=\'<div style=&quot;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:36px;&quot;>'+a.icon+'</div>\'"/></div>':'<div class="rec-icon" style="background:'+a.color+'15;border:1px solid '+a.color+'20;">'+a.icon+'</div>';
+      html+='<div class="rec-card" onclick="openApp('+a.id+')">'+icon+'<p style="font-size:10px;color:#374151;font-weight:700;line-height:1.3;">'+escapeHtml(a.name.split(' ')[0])+'</p><p style="font-size:9px;color:#94A3B8;font-weight:500;">⭐ '+a.rating+'</p></div>';
+    });
+    html+='</div>';
+    /* HOME BANNERS — height (width-from-top-to-bottom) fixed at 130px,
+       length (left-to-right) is custom per banner = real image's own aspect ratio */
+    if(HOME_BANNERS.length>0){
+      html+='<div class="banners-section"><div class="banners-scroll" id="bannersScroll">';
+      HOME_BANNERS.forEach((b,i)=>{
+        const clickAttr=b.link?'onclick="window.open(\''+b.link+'\',\'_blank\')"':'';
+        html+='<div class="banner-card" id="banner-card-'+i+'" '+clickAttr+'>';
+        if(b.image_url){
+          // width:auto until image loads, then set explicit px width from natural aspect ratio (height fixed 130px)
+          html+='<img src="'+b.image_url+'" alt="'+(b.title||'Banner')+'" onload="this.parentNode.style.width=(this.naturalWidth/this.naturalHeight*130)+\'px\'" onerror="this.parentNode.innerHTML=\'<div class=&quot;banner-card-empty&quot;>'+( b.title||'OurApps Banner')+'</div>\'" />';
+        }else{
+          html+='<div class="banner-card-empty" style="background:linear-gradient(135deg,'+(b.color||'#1A73E8')+','+(b.color2||'#7D2AE8')+')">'+(b.title||'OurApps Banner')+'</div>';
+        }
+        html+='</div>';
+      });
+      html+='</div>';
+      if(HOME_BANNERS.length>1){
+        html+='<div class="banner-dots">';
+        HOME_BANNERS.forEach((_,i)=>{ html+='<div class="banner-dot'+(i===0?' active':'')+'" id="bdot-'+i+'"></div>'; });
+        html+='</div>';
+      }
+      html+='</div>';
+      // auto-scroll banners — uses each card's own (custom) width, not a fixed full-width assumption
+      setTimeout(()=>{
+        const sc=document.getElementById('bannersScroll');
+        if(!sc||HOME_BANNERS.length<2)return;
+        let cur=0;
+        setInterval(()=>{
+          cur=(cur+1)%HOME_BANNERS.length;
+          const card=document.getElementById('banner-card-'+cur);
+          const left=card?card.offsetLeft:0;
+          sc.scrollTo({left:left,behavior:'smooth'});
+          document.querySelectorAll('.banner-dot').forEach((d,i)=>d.classList.toggle('active',i===cur));
+        },3500);
+      },400);
+    }
+    /* FEATURED BADGE APPS — Admin se is_featured=true mark ki gayi apps */
+    const featured=apps.filter(a=>a.isFeatured||(a.badge&&a.badge.includes('PRO'))).slice(0,3);
+    if(featured.length>0){
+      html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Featured Free</h3><span style="font-size:10px;background:#EFF6FF;color:#1A73E8;padding:3px 10px;border-radius:99px;font-weight:700;">PRO FREE</span></div>';
+      html+='<div style="padding:0 16px;margin-bottom:16px;">';
+      featured.forEach((a,idx)=>{
+        html+='<div onclick="openApp('+a.id+')" style="background:linear-gradient(135deg,'+a.color+'12,'+a.color+'06);border:1px solid '+a.color+'20;border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;cursor:pointer;animation:fadeUp .3s '+(idx*.1)+'s ease both;transition:all .2s;">'+appIconHTML(a,52,14)+'<div style="flex:1;"><p style="font-size:13px;font-weight:800;color:#0F172A;">'+escapeHtml(a.name)+'</p><p style="font-size:11px;color:#64748B;margin:2px 0;font-weight:500;">'+escapeHtml(a.developer)+'</p><p style="font-size:10px;color:#94A3B8;">⭐ '+a.rating+' • '+a.downloads+'</p></div><span style="background:'+a.color+'18;color:'+a.color+';padding:4px 10px;border-radius:99px;font-size:9px;font-weight:800;">'+escapeHtml(a.badge)+'</span></div>';
+      });
+      html+='</div>';
+    }
+    /* TOP CATEGORIES */
+    html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Top Categories</h3><button class="see-all" onclick="switchTab(\'categories\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
+    html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:0 16px 18px;">';
+    CATEGORIES.slice(0,4).forEach((cat,i)=>{
+      html+='<div onclick="openCat(\''+cat.name+'\')" style="background:'+cat.bg+';border:1px solid '+cat.color+'18;border-radius:16px;padding:12px 4px;text-align:center;cursor:pointer;transition:all .2s;animation:scaleIn .3s '+(i*.06)+'s ease both;" onmouseover="this.style.transform=\'scale(1.06)\'" onmouseout="this.style.transform=\'scale(1)\'"><div style="font-size:22px;">'+cat.icon+'</div><p style="font-size:9.5px;color:'+cat.color+';margin-top:4px;font-weight:800;">'+cat.name+'</p></div>';
+    });
+    html+='</div>';
+    /* TOP CHARTS */
+    html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:10px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Top Charts</h3><button class="see-all" onclick="switchTab(\'charts\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
+    html+='<div style="display:flex;gap:6px;padding:0 16px 12px;">';
+    [['free','Top Free'],['grossing','Grossing'],['trending','Trending']].forEach(([k,l])=>{
+      html+='<button class="chart-tab '+(chartTab===k?'active':'')+'" onclick="setChartTab(\''+k+'\')" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 6px;">'+chartSvg(k,13)+'<span>'+l+'</span></button>';
+    });
+    html+='</div><div style="padding:0 16px;">';
+    apps.slice(0,4).forEach((a,i)=>{html+=appRowHTML(a,i+1);});
+    html+='</div>';
+    html+='<section class="seo-home-block" aria-label="About OurApps"><h2>Discover apps and games on OurApps</h2><p>OurApps helps you discover apps across Games, Entertainment, Social, Education, Health, Art &amp; Design and Shopping. Explore app details, ratings, categories, charts and download information.</p><ul><li>Browse apps by category and discover new releases.</li><li>Compare app information, ratings and download counts.</li><li>Explore top charts and featured apps.</li></ul></section>';
+  }
+  el.innerHTML=html;
+  if(showSearch){const inp=document.getElementById('search-input');if(inp)inp.focus();}
+}
+
+function toggleSearch(){
+  showSearch=!showSearch;searchQ='';
+  if(showSearch){
+    const existing=document.getElementById('search-bar-wrap');
+    if(existing){existing.remove();showSearch=false;return;}
+    const wrap=document.createElement('div');
+    wrap.id='search-bar-wrap';
+    wrap.style.cssText='padding:0 16px 12px;display:flex;gap:8px;animation:fadeUp .2s ease;';
+    wrap.innerHTML='<input id="search-input" placeholder="Search apps & games..." style="flex:1;padding:11px 14px;background:#fff;border:1.5px solid #1A73E8;border-radius:14px;font-size:14px;outline:none;color:#0F172A;font-family:inherit;box-shadow:0 2px 8px rgba(26,115,232,.12);"/><button class=\"icon-btn\" onclick=\"closeSearch()\">✕</button>';
+    const homeEl=document.getElementById('tab-home');
+    const stickyHeader=homeEl?homeEl.querySelector('div[style*=\"sticky\"]'):null;
+    if(stickyHeader&&stickyHeader.nextSibling){homeEl.insertBefore(wrap,stickyHeader.nextSibling);}
+    else if(homeEl){homeEl.insertBefore(wrap,homeEl.children[1]||homeEl.firstChild);}
+    const inp=document.getElementById('search-input');
+    if(inp){inp.focus();inp.addEventListener('input',function(){onSearch(this.value);});}
+  }else{
+    const wrap=document.getElementById('search-bar-wrap');if(wrap)wrap.remove();
+    renderHome();
+  }
+}
+function closeSearch(){showSearch=false;searchQ='';const wrap=document.getElementById('search-bar-wrap');if(wrap)wrap.remove();renderHome();}
+function onSearch(v){searchQ=v;renderHome();setTimeout(()=>{const inp=document.getElementById('search-input');if(inp){inp.value=v;inp.focus();inp.setSelectionRange(v.length,v.length);}},10);}
+function setChartTab(t){chartTab=t;renderCurrentTab();}
+function openCat(name){selCat=name;switchTab('categories');}
+
+/* ════ CATEGORIES ════ */
+function renderCategories(){
+  const el=document.getElementById('tab-categories');
+  if(!firebaseLoaded){el.innerHTML='<div class="fb-loading"><div class="fb-spinner"></div><p class="fb-loading-text">Loading...</p></div>';return;}
+  let html='<div style="padding:14px 16px 12px;display:flex;align-items:center;gap:10px;">'+(selCat?'<button class="icon-btn" onclick="selCat=null;renderCategories()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>':'')+BRAND_HTML+'<span style="flex:1;"></span>'+((!selCat)?'<button class="icon-btn" onclick="switchTab(\'search\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>':'')+'</div>';
+  if(!selCat){
+    html+='<div style="padding:0 16px;">';
+    CATEGORIES.forEach((cat,i)=>{
+      html+='<div class="cat-row" style="animation-delay:'+(i*.05)+'s" onclick="selCat=\''+cat.name+'\';renderCategories()"><div class="cat-icon-box" style="background:'+cat.bg+';">'+cat.icon+'</div><div style="flex:1;"><p style="font-size:14px;font-weight:800;color:#0F172A;">'+cat.name+'</p><p style="font-size:11px;color:#94A3B8;margin-top:2px;font-weight:500;">'+cat.sub+'</p></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></div>';
+    });
+    html+='</div>';
+  }else{
+    const catApps=apps.filter(a=>a.category===selCat);
+    const cat=CATEGORIES.find(c=>c.name===selCat);
+    html+='<div style="margin:0 16px 16px;background:'+cat.bg+';border-radius:16px;padding:16px;border:1px solid '+cat.color+'20;"><span style="font-size:32px;">'+cat.icon+'</span><p style="font-size:13px;font-weight:800;color:'+cat.color+';margin-top:6px;">'+catApps.length+' apps available</p></div>';
+    html+='<div style="padding:0 16px;">';
+    if(catApps.length===0){
+      html+='<div class="empty-state"><span class="empty-icon">📭</span><p class="empty-title">No Apps Yet</p><p class="empty-sub">Admin se contact karein</p></div>';
+    }else{html+=appRowsHTML(catApps,false);}
+    html+='</div>';
+  }
+  el.innerHTML=html;
+}
+
+/* ════ CHARTS ════ */
+function renderCharts(){
+  const el=document.getElementById('tab-charts');
+  if(!firebaseLoaded){el.innerHTML='<div class="fb-loading"><div class="fb-spinner"></div><p class="fb-loading-text">Loading...</p></div>';return;}
+
+  // ── header + main tabs ──
+  let html='<div style="padding:14px 16px 0;">'+BRAND_HTML;
+  html+='<div style="display:flex;gap:6px;margin:12px 0;padding-bottom:2px;">';
+  [['free','Top Free'],['grossing','Top Grossing'],['trending','Trending']].forEach(([k,l])=>{
+    html+='<button class="chart-tab '+(chartTab===k?'active':'')+'" style="flex:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 4px;" onclick="chartTab=\''+k+'\';renderCharts()">'+chartSvg(k,13)+'<span>'+l+'</span></button>';
+  });
+  html+='</div></div>';
+
+  // ── TOP FREE ──
+  if(chartTab==='free'){
+    const freeApps=[...apps].sort((a,b)=>(b.downloadsRaw||0)-(a.downloadsRaw||0));
+    html+='<div style="padding:0 16px 8px;">';
+    html+='<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:16px;padding:12px 14px;margin-bottom:14px;border:1px solid #BFDBFE;display:flex;align-items:center;gap:10px;">';
+    html+='<span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#1A73E822;flex-shrink:0;">'+chartSvg('free',20,'#1A73E8')+'</span><div><div style="font-size:13px;font-weight:800;color:#1E40AF;">Top Free Apps</div><div style="font-size:11px;color:#3B82F6;font-weight:500;margin-top:1px;">سب سے زیادہ ڈاؤنلوڈ ہونے والی مفت ایپس</div></div></div>';
+    html+=appRowsHTML(freeApps,true);
+    html+='</div>';
+  }
+
+  // ── TOP GROSSING ──
+  else if(chartTab==='grossing'){
+    const grossApps=[...apps].sort((a,b)=>(b.downloadsRaw||0)-(a.downloadsRaw||0));
+    html+='<div style="padding:0 16px 8px;">';
+    html+='<div style="background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border-radius:16px;padding:12px 14px;margin-bottom:14px;border:1px solid #FED7AA;display:flex;align-items:center;gap:10px;">';
+    html+='<span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#EA580C22;flex-shrink:0;">'+chartSvg('grossing',20,'#EA580C')+'</span><div><div style="font-size:13px;font-weight:800;color:#9A3412;">Top Grossing</div><div style="font-size:11px;color:#EA580C;font-weight:500;margin-top:1px;">سب سے مقبول اور زیادہ استعمال ہونے والی ایپس</div></div></div>';
+    html+=appRowsHTML(grossApps,true);
+    html+='</div>';
+  }
+
+  // ── TRENDING (sub-tabs: Today / Weekly / Monthly) ──
+  else if(chartTab==='trending'){
+    html+='<div style="padding:0 16px;">';
+    // sub-tab pills
+    html+='<div style="display:flex;gap:8px;margin-bottom:14px;">';
+    [['today','Today'],['weekly','Weekly'],['monthly','Monthly']].forEach(([k,l])=>{
+      const active=trendTab===k;
+      html+='<button onclick="trendTab=\''+k+'\';renderCharts()" style="'
+        +'flex:1;padding:9px 4px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;display:inline-flex;align-items:center;justify-content:center;gap:4px;'
+        +(active
+          ?'background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;border:1.5px solid transparent;box-shadow:0 4px 14px rgba(26,115,232,.35);'
+          :'background:#fff;color:#64748B;border:1.5px solid #CBD5E1;')
+        +'">'+chartSvg(k,13,active?'#fff':'#64748B')+'<span>'+l+'</span></button>';
+    });
+    html+='</div>';
+
+    // info banner per sub-tab
+    const banners={
+      today:['#F0FDF4','#DCFCE7','#BBF7D0','#15803D','#16A34A','today','آج سب سے زیادہ ڈاؤنلوڈ کی گئی ایپس','Today\'s Hot Downloads'],
+      weekly:['#EFF6FF','#DBEAFE','#BFDBFE','#1E40AF','#2563EB','weekly','اس ہفتے کی سب سے مقبول ایپس','This Week\'s Top Picks'],
+      monthly:['#FFF7ED','#FFEDD5','#FED7AA','#9A3412','#EA580C','monthly','اس مہینے کی سب سے زیادہ ڈاؤنلوڈ ایپس','Monthly Top Charts'],
+    };
+    const [bg1,bg2,border,titleC,subC,ico,urduLabel,engLabel]=banners[trendTab];
+    html+='<div style="background:linear-gradient(135deg,'+bg1+','+bg2+');border-radius:16px;padding:12px 14px;margin-bottom:14px;border:1px solid '+border+';display:flex;align-items:center;gap:10px;">';
+    html+='<span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:'+subC+'22;flex-shrink:0;">'+chartSvg(ico,20,subC)+'</span><div><div style="font-size:13px;font-weight:800;color:'+titleC+';">'+engLabel+'</div><div style="font-size:11px;color:'+subC+';font-weight:500;margin-top:1px;">'+urduLabel+'</div></div></div>';
+
+    // sort: today→rating desc, weekly→downloads desc (top half), monthly→downloads desc (all)
+    let trendApps;
+    if(trendTab==='today'){
+      trendApps=[...apps].sort((a,b)=>(b.rating||0)-(a.rating||0));
+    } else if(trendTab==='weekly'){
+      trendApps=[...apps].sort((a,b)=>(b.downloadsRaw||0)-(a.downloadsRaw||0)).slice(0,Math.ceil(apps.length/2)+Math.ceil(apps.length/4));
+    } else {
+      trendApps=[...apps].sort((a,b)=>(b.downloadsRaw||0)-(a.downloadsRaw||0));
+    }
+    html+=appRowsHTML(trendApps,true);
+    html+='</div>';
+  }
+
+  el.innerHTML=html;
+}
+
+/* ════ SEARCH ════ */
+try{const rs=localStorage.getItem('ourstore_recent_searches');if(rs)recentSearches=JSON.parse(rs);}catch(e){}
+function saveRecentSearches(){try{localStorage.setItem('ourstore_recent_searches',JSON.stringify(recentSearches));}catch(e){}}
+function addRecentSearch(q){
+  q=q.trim();if(!q)return;
+  recentSearches=recentSearches.filter(r=>r.toLowerCase()!==q.toLowerCase());
+  recentSearches.unshift(q);
+  recentSearches=recentSearches.slice(0,8);
+  saveRecentSearches();
+}
+function clearRecentSearches(){recentSearches=[];saveRecentSearches();renderSearch();}
+function removeRecentSearch(q,e){if(e)e.stopPropagation();recentSearches=recentSearches.filter(r=>r!==q);saveRecentSearches();renderSearch();}
+let searchDebounce=null;
+function onSearchTabInput(v){
+  searchQ=v;
+  clearTimeout(searchDebounce);
+  searchDebounce=setTimeout(()=>{renderSearchResults();},220);
+}
+function runSearchTab(q){
+  searchQ=q;
+  const inp=document.getElementById('search-tab-input');if(inp)inp.value=q;
+  addRecentSearch(q);
+  renderSearch();
+}
+function setSearchCat(c){
+  searchCat=c;
+  document.querySelectorAll('#tab-search .chart-tab').forEach(btn=>{
+    btn.classList.toggle('active',btn.dataset.cat===c);
+  });
+  renderSearchResults();
+}
+function clearSearchTab(){
+  searchQ='';
+  const inp=document.getElementById('search-tab-input');if(inp){inp.value='';inp.focus();}
+  renderSearch();
+}
+function getSearchResults(){
+  const q=searchQ.trim().toLowerCase();
+  return apps.filter(a=>{
+    const matchesQ=!q||a.name.toLowerCase().includes(q)||a.developer.toLowerCase().includes(q)||a.category.toLowerCase().includes(q)||(a.tags&&a.tags.some(t=>t.toLowerCase().includes(q)));
+    const matchesCat=searchCat==='All'||a.category===searchCat;
+    return matchesQ&&matchesCat;
+  });
+}
+function renderSearchResults(){
+  const body=document.getElementById('search-results-body');
+  if(!body)return;
+  const q=searchQ.trim();
+  if(!q){
+    body.innerHTML=searchIdleHTML();
+    return;
+  }
+  if(document.activeElement&&document.activeElement.id==='search-tab-input'){
+    // keep typing fluid; result swap below won't steal focus since input lives outside body
+  }
+  const results=getSearchResults();
+  let html='<div style="padding:0 16px;"><p style="font-size:12px;color:#94A3B8;margin-bottom:12px;font-weight:600;">'+results.length+' result'+(results.length===1?'':'s')+' for "'+q+'"</p>';
+  if(results.length===0){
+    html+='<div class="empty-state-box"><div class="empty-state-icon">🔍</div><div class="empty-state-title">Koi result nahi mila</div><div class="empty-state-sub">"'+q+'" se koi app match nahi hui.<br/>Koi doosra naam ya category try karein.</div><button class="empty-state-btn" onclick="clearSearchTab()">Search Band Karein</button></div>';
+  }else{
+    html+=appRowsHTML(results,false);
+  }
+  html+='</div>';
+  body.innerHTML=html;
+}
+function searchIdleHTML(){
+  let html='<div style="padding:0 16px;">';
+  if(recentSearches.length>0){
+    html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="font-size:13px;font-weight:800;color:#0F172A;">Recent searches</h3><button style="background:none;border:none;color:#1A73E8;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;" onclick="clearRecentSearches()">Clear</button></div>';
+    html+='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;">';
+    recentSearches.forEach(q=>{
+      html+='<button onclick="runSearchTab(\''+q.replace(/'/g,"\\'")+'\')" style="display:flex;align-items:center;gap:6px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:99px;padding:7px 8px 7px 12px;font-size:12px;font-weight:600;color:#374151;cursor:pointer;font-family:inherit;">'
+        +'<span>'+q+'</span><span onclick="removeRecentSearch(\''+q.replace(/'/g,"\\'")+'\',event)" style="color:#94A3B8;font-size:13px;line-height:1;padding:2px;">✕</span></button>';
+    });
+    html+='</div>';
+  }
+  html+='<h3 style="font-size:13px;font-weight:800;color:#0F172A;margin-bottom:12px;">Trending now</h3>';
+  html+='<div style="padding-bottom:4px;">';
+  apps.slice(0,6).forEach((a,i)=>{html+=appRowHTML(a,i+1);});
+  html+='</div></div>';
+  return html;
+}
+function renderSearch(){
+  const el=document.getElementById('tab-search');
+  if(!firebaseLoaded){el.innerHTML='<div class="fb-loading"><div class="fb-spinner"></div><p class="fb-loading-text">Loading...</p></div>';return;}
+  let html='<div style="padding:12px 16px 10px;position:sticky;top:0;z-index:50;background:#F8FAFF;border-bottom:1px solid #F1F5F9;">';
+  html+=BRAND_HTML;
+  html+='<div style="display:flex;align-items:center;gap:8px;margin-top:12px;">';
+  html+='<div style="flex:1;position:relative;display:flex;align-items:center;">';
+  html+='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" style="position:absolute;left:13px;pointer-events:none;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>';
+  html+='<input id="search-tab-input" placeholder="Search apps & games..." value="'+searchQ+'" oninput="onSearchTabInput(this.value)" onkeydown="if(event.key===\'Enter\')runSearchTab(this.value)" style="width:100%;padding:11px 14px 11px 36px;background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;font-size:14px;outline:none;color:#0F172A;font-family:inherit;box-shadow:0 2px 8px rgba(15,23,42,.06);"/>';
+  if(searchQ){html+='<button onclick="clearSearchTab()" style="position:absolute;right:10px;background:none;border:none;color:#94A3B8;font-size:15px;cursor:pointer;padding:4px;">✕</button>';}
+  html+='</div></div>';
+  html+='<div style="display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none;">';
+  html+='<button class="chart-tab '+(searchCat==='All'?'active':'')+'" data-cat="All" onclick="setSearchCat(\'All\')" style="white-space:nowrap;">All</button>';
+  CATEGORIES.forEach(cat=>{
+    html+='<button class="chart-tab '+(searchCat===cat.name?'active':'')+'" data-cat="'+cat.name+'" onclick="setSearchCat(\''+cat.name+'\')" style="white-space:nowrap;">'+cat.icon+' '+cat.name+'</button>';
+  });
+  html+='</div>';
+  html+='</div>';
+  html+='<div id="search-results-body" style="padding-top:14px;"></div>';
+  el.innerHTML=html;
+  renderSearchResults();
+  setTimeout(()=>{const inp=document.getElementById('search-tab-input');if(inp){inp.focus();const v=inp.value;inp.setSelectionRange(v.length,v.length);}},10);
+}
+
+/* ════ LEAGUE SETTINGS ════ */
+let contactLinksData = {
+  whatsapp: 'https://whatsapp.com/channel/0029Vb7h8YACRs1gprTf0a15',
+  telegram: 'https://t.me/ourmajid1',
+  youtube: 'https://www.youtube.com/@Our-Apps',
+  twitter: 'https://x.com/Our_Platforms'
+};
+
+/* ════ SUB-PANEL SYSTEM ════ */
+function openSubPanel(sectionId){
+  const lang=settingsState.language||'en',t=L[lang];
+  function toggleBtn(key){return '<button class="toggle-sw '+(settingsState[key]?'on':'')+'" onclick="toggleSetting(\''+key+'\');refreshSubPanel(\''+sectionId+'\')"><div class="toggle-thumb"></div></button>';}
+  
+  const PIC={
+    user:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+    notif:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>',
+    lang:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>',
+    privacy:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>',
+    about:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-width="3"/></svg>',
+    rate:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CA8A04" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    contact:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013 5.18 2 2 0 015 3h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L9.09 10.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 17z"/></svg>',
+  };
+
+  const configs={
+    user:{title:'Guest User',sub:'User #'+guestId,icon:PIC.user,iconBg:'#EFF6FF',
+      body:()=>{
+        let h='<div class="settings-section">';
+        h+='<div style="padding:14px 16px;">';
+        h+='<div style="margin-bottom:10px;"><label style="font-size:11px;font-weight:700;color:#64748B;display:block;margin-bottom:6px;">Display Name</label><input id="guest-name-input" value="'+guestName+'" style="width:100%;padding:10px 12px;border:1.5px solid #E2E8F0;border-radius:12px;font-size:13px;outline:none;color:#0F172A;font-family:inherit;box-sizing:border-box;" placeholder="Enter your name..."/></div>';
+        h+='<button onclick="updateGuestName()" style="width:100%;padding:10px;border-radius:12px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Save Name</button>';
+        h+='</div></div>';
+        return h;
+      }
+    },
+    notif:{title:t.notif_title,sub:'Manage alerts',icon:PIC.notif,iconBg:'#FFF7E6',
+      body:()=>{
+        let h='<div class="settings-section">';
+        h+='<div class="settings-row"><div style="flex:1;"><div class="srow-title">'+t.notif_updates+'</div><div class="srow-sub">'+t.notif_updates_sub+'</div></div>'+toggleBtn('notif_updates')+'</div>';
+        h+='<div class="settings-row"><div style="flex:1;"><div class="srow-title">'+t.notif_new+'</div><div class="srow-sub">'+t.notif_new_sub+'</div></div>'+toggleBtn('notif_newreleases')+'</div>';
+        h+='<div class="settings-row"><div style="flex:1;"><div class="srow-title">'+t.notif_offers+'</div><div class="srow-sub">'+t.notif_offers_sub+'</div></div>'+toggleBtn('notif_offers')+'</div>';
+        h+='</div>';
+        return h;
+      }
+    },
+    lang:{title:'Language / زبان',sub:lang==='en'?'English':'اردو',icon:PIC.lang,iconBg:'#ECFDF5',
+      body:()=>{
+        let h='<div class="settings-section"><div style="padding:14px 16px;display:flex;gap:10px;">';
+        h+='<button class="lang-btn '+(lang==='en'?'active':'')+'" onclick="setLanguage(\'en\');renderLeagueSettings();closeSubPanel()" style="flex:1;">🇺🇸 English</button>';
+        h+='<button class="lang-btn '+(lang==='ur'?'active':'')+'" onclick="setLanguage(\'ur\');renderLeagueSettings();closeSubPanel()" style="flex:1;">🇵🇰 اردو</button>';
+        h+='</div></div>';
+        return h;
+      }
+    },
+    privacy:{title:t.privacy_title,sub:'Data & security',icon:PIC.privacy,iconBg:'#F5F3FF',
+      body:()=>{
+        let h='<div class="settings-section">';
+        h+='<div class="settings-row"><div style="flex:1;"><div class="srow-title">'+t.dl_history+'</div><div class="srow-sub">'+t.dl_history_sub+'</div></div>'+toggleBtn('privacy_history')+'</div>';
+        h+='<div class="settings-row"><div style="flex:1;"><div class="srow-title">'+t.analytics+'</div><div class="srow-sub">'+t.analytics_sub+'</div></div>'+toggleBtn('privacy_analytics')+'</div>';
+        h+='<div class="settings-row danger-row" onclick="clearAllData()" style="background:#FEF2F2;border-top:1px solid #FEE2E2;cursor:pointer;border-radius:0 0 18px 18px;"><div style="flex:1;"><div class="srow-title" style="color:#DC2626;">⚠️ '+t.clear_data+'</div><div class="srow-sub">'+t.clear_data_sub+'</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FCA5A5" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></div>';
+        h+='</div>';
+        return h;
+      }
+    },
+    about:{title:t.about_title,sub:'Terms & policies',icon:PIC.about,iconBg:'#FFF7ED',
+      body:()=>{
+        let h='<div class="settings-section">';
+        h+='<div class="settings-row" onclick="openTerms()" style="cursor:pointer;"><div style="flex:1;"><div class="srow-title">📄 '+t.terms+'</div></div><span class="sett-chevron">›</span></div>';
+        h+='<div class="settings-row" onclick="openPrivacy()" style="cursor:pointer;"><div style="flex:1;"><div class="srow-title">🔐 '+t.policy+'</div></div><span class="sett-chevron">›</span></div>';
+        h+='</div>';
+        return h;
+      }
+    },
+    rate:{title:t.rate_title,sub:'Share & review',icon:PIC.rate,iconBg:'#FEFCE8',
+      body:()=>{
+        let h='<div class="settings-section">';
+        h+='<div class="settings-row" onclick="notify(\'⭐ شکریہ! Thanks! ⭐⭐⭐⭐⭐\')" style="cursor:pointer;"><div style="flex:1;"><div class="srow-title">'+t.rate_us+'</div><div class="srow-sub">'+t.rate_sub+'</div></div><span class="sett-chevron">›</span></div>';
+        h+='<div class="settings-row" onclick="shareApp()" style="cursor:pointer;"><div style="flex:1;"><div class="srow-title">'+t.share+'</div><div class="srow-sub">'+t.share_sub+'</div></div><span class="sett-chevron">›</span></div>';
+        h+='</div>';
+        return h;
+      }
+    },
+    contact:{title:lang==='en'?'Contact Us':'ہم سے رابطہ کریں',sub:lang==='en'?'Get in touch':'منسلک رہیں',icon:PIC.contact,iconBg:'#EFF6FF',
+      body:()=>{
+        const waIcon='<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.558 4.118 1.532 5.848L0 24l6.335-1.51A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.006-1.374l-.36-.214-3.727.978.995-3.636-.234-.374A9.818 9.818 0 1112 21.818z"/></svg>';
+        const ytIcon='<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>';
+        const tgIcon='<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>';
+        const xIcon='<span style="font-size:22px;font-weight:900;color:#fff;font-family:serif;">𝕏</span>';
+        
+        let h='<p style="font-size:12px;color:#64748B;margin-bottom:14px;font-weight:600;">'+(lang==='en'?'Stay connected with OurApps':'OurApps کے ساتھ منسلک رہیں')+'</p>';
+        h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">';
+        h+='<button onclick="window.open(\''+contactLinksData.whatsapp+'\',\'_blank\')" style="padding:14px;border-radius:14px;border:1.5px solid #25D366;background:linear-gradient(135deg,#25D36608,#25D36615);cursor:pointer;transition:all .3s;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;">';
+        h+='<div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#25D366,#20BA5A);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(37,211,102,.3);">'+waIcon+'</div>';
+        h+='<div style="font-size:12px;font-weight:700;color:#0F172A;">'+(lang==='en'?'WhatsApp':'واٹس ایپ')+'</div>';
+        h+='<div style="font-size:10px;color:#94A3B8;">'+(lang==='en'?'Message Us':'ہمیں پیغام بھیجیں')+'</div>';
+        h+='</button>';
+        h+='<button onclick="window.open(\''+contactLinksData.youtube+'\',\'_blank\')" style="padding:14px;border-radius:14px;border:1.5px solid #FF0000;background:linear-gradient(135deg,#FF000008,#FF000015);cursor:pointer;transition:all .3s;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;">';
+        h+='<div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#FF0000,#CC0000);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(255,0,0,.3);">'+ytIcon+'</div>';
+        h+='<div style="font-size:12px;font-weight:700;color:#0F172A;">YouTube</div>';
+        h+='<div style="font-size:10px;color:#94A3B8;">'+(lang==='en'?'Subscribe':'سبسکرائب کریں')+'</div>';
+        h+='</button>';
+        h+='</div>';
+        h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">';
+        h+='<button onclick="window.open(\''+contactLinksData.telegram+'\',\'_blank\')" style="padding:14px;border-radius:14px;border:1.5px solid #0088cc;background:linear-gradient(135deg,#0088cc08,#0088cc15);cursor:pointer;transition:all .3s;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;">';
+        h+='<div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#0088cc,#006fa3);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,136,204,.3);">'+tgIcon+'</div>';
+        h+='<div style="font-size:12px;font-weight:700;color:#0F172A;">Telegram</div>';
+        h+='<div style="font-size:10px;color:#94A3B8;">'+(lang==='en'?'Join Group':'گروپ میں شامل ہوں')+'</div>';
+        h+='</button>';
+        h+='<button onclick="window.open(\''+contactLinksData.twitter+'\',\'_blank\')" style="padding:14px;border-radius:14px;border:1.5px solid #000;background:linear-gradient(135deg,#00000008,#00000015);cursor:pointer;transition:all .3s;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;">';
+        h+='<div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#000,#333);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.3);">'+xIcon+'</div>';
+        h+='<div style="font-size:12px;font-weight:700;color:#0F172A;">X</div>';
+        h+='<div style="font-size:10px;color:#94A3B8;">'+(lang==='en'?'Follow Us':'ہمیں فالو کریں')+'</div>';
+        h+='</button>';
+        h+='</div>';
+        return h;
+      }
+    }
+  };
+  
+  const cfg=configs[sectionId];if(!cfg)return;
+  document.getElementById('sub-panel-title').textContent=cfg.title;
+  document.getElementById('sub-panel-sub').textContent=cfg.sub;
+  document.getElementById('sub-panel-icon').innerHTML='<div style="width:38px;height:38px;border-radius:11px;background:'+cfg.iconBg+';display:flex;align-items:center;justify-content:center;">'+cfg.icon+'</div>';
+  document.getElementById('sub-panel-body').innerHTML=cfg.body();
+  const panel=document.getElementById('settings-sub-panel');
+  panel.dataset.section=sectionId;
+  panel.classList.add('open');
+}
+
+function refreshSubPanel(sectionId){
+  // re-render sub-panel body after toggle (keep panel open)
+  openSubPanel(sectionId);
+}
+
+function closeSubPanel(){
+  const panel=document.getElementById('settings-sub-panel');
+  panel.classList.remove('open');
+}
+
+function toggleSection(sectionId){
+  openSubPanel(sectionId);
+}
+
+function renderLeagueSettings(){
+  const el=document.getElementById('tab-settings');
+  const lang=settingsState.language||'en',t=L[lang];
+
+  // ── SVG icon helpers (20×20, stroke-based) ──
+  const IC={
+    user:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+    notif:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>',
+    lang:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>',
+    privacy:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>',
+    about:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-width="3"/></svg>',
+    rate:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CA8A04" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    contact:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013 5.18 2 2 0 015 3h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L9.09 10.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 17z"/></svg>',
+    gear:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>',
+  };
+
+  function iconBox(svg,bg){return '<div style="width:36px;height:36px;border-radius:10px;background:'+bg+';display:flex;align-items:center;justify-content:center;flex-shrink:0;">'+svg+'</div>';}
+
+  let html='';
+  
+  // Settings Banner
+  html+='<div class="settings-banner"><div class="sett-banner-orb"></div><div class="sett-banner-icon">'+IC.gear+'</div><div><div style="font-size:17px;font-weight:900;color:#fff;">'+t.league_settings+'</div><div style="font-size:11px;color:rgba(255,255,255,.7);margin-top:2px;font-weight:500;">'+t.league_sub+'</div></div></div>';
+  
+  // User Info
+  html+='<div class="settings-section" style="animation-delay:0s;"><div class="settings-row" style="cursor:pointer;" onclick="openSubPanel(\'user\')">';
+  html+='<div style="display:flex;align-items:center;gap:12px;flex:1;">'+iconBox(IC.user,'#EFF6FF')+'<div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#0F172A;">Guest User</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">User #'+guestId+'</div></div></div><span class="sett-chevron">›</span></div></div>';
+  
+  // Notifications
+  html+='<div class="settings-section" style="animation-delay:.05s;"><div class="settings-row" style="cursor:pointer;" onclick="openSubPanel(\'notif\')">';
+  html+='<div style="display:flex;align-items:center;gap:12px;flex:1;">'+iconBox(IC.notif,'#FFF7E6')+'<div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#0F172A;">'+t.notif_title+'</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">Manage alerts</div></div></div><span class="sett-chevron">›</span></div></div>';
+  
+  // Language
+  html+='<div class="settings-section" style="animation-delay:.1s;"><div class="settings-row" style="cursor:pointer;" onclick="openSubPanel(\'lang\')">';
+  html+='<div style="display:flex;align-items:center;gap:12px;flex:1;">'+iconBox(IC.lang,'#ECFDF5')+'<div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#0F172A;">Language</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">'+(lang==='en'?'English':'اردو')+'</div></div></div><span class="sett-chevron">›</span></div></div>';
+  
+  // Privacy
+  html+='<div class="settings-section" style="animation-delay:.15s;"><div class="settings-row" style="cursor:pointer;" onclick="openSubPanel(\'privacy\')">';
+  html+='<div style="display:flex;align-items:center;gap:12px;flex:1;">'+iconBox(IC.privacy,'#F5F3FF')+'<div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#0F172A;">'+t.privacy_title+'</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">Data & security</div></div></div><span class="sett-chevron">›</span></div></div>';
+  
+  // About
+  html+='<div class="settings-section" style="animation-delay:.2s;margin-top:16px;"><div class="settings-row" style="cursor:pointer;" onclick="openSubPanel(\'about\')">';
+  html+='<div style="display:flex;align-items:center;gap:12px;flex:1;">'+iconBox(IC.about,'#FFF7ED')+'<div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#0F172A;">'+t.about_title+'</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">Terms & policies</div></div></div><span class="sett-chevron">›</span></div></div>';
+  
+  // Rate & Share
+  html+='<div class="settings-section" style="animation-delay:.25s;"><div class="settings-row" style="cursor:pointer;" onclick="openSubPanel(\'rate\')">';
+  html+='<div style="display:flex;align-items:center;gap:12px;flex:1;">'+iconBox(IC.rate,'#FEFCE8')+'<div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#0F172A;">'+t.rate_title+'</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">Share & review</div></div></div><span class="sett-chevron">›</span></div></div>';
+  
+  // Contact Us
+  html+='<div class="settings-section" style="animation-delay:.3s;"><div class="settings-row" style="cursor:pointer;" onclick="openSubPanel(\'contact\')">';
+  html+='<div style="display:flex;align-items:center;gap:12px;flex:1;">'+iconBox(IC.contact,'#EFF6FF')+'<div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#0F172A;">'+(lang==='en'?'Contact Us':'ہم سے رابطہ کریں')+'</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">'+(lang==='en'?'Get in touch':'منسلک رہیں')+'</div></div></div><span class="sett-chevron">›</span></div></div>';
+  
+  // Footer
+  html+='<div style="text-align:center;padding:18px 0 6px;margin-top:16px;animation:fadeUp .4s ease both;"><div style="display:inline-flex;align-items:center;gap:8px;background:#F1F5F9;border-radius:99px;padding:8px 18px;"><span class="brand-our" style="font-size:13px;">Our</span><span class="brand-store" style="font-size:13px;">store</span><span style="font-size:11px;color:#94A3B8;font-weight:600;">v2.0 • Made with ❤️</span></div></div>';
+  
+  el.innerHTML=html;
+}
+function clearAllData(){installed=[];wishlist=[];settingsState={notif_updates:true,notif_newreleases:true,notif_offers:false,language:'en',privacy_history:true,privacy_analytics:false};saveSettings();notify('Sab data clear ✨');renderLeagueSettings();}
+function shareApp(){if(navigator.share){navigator.share({title:'OurApps',text:'Discover free apps and games!',url:window.location.href});}else{notify('Link: ourstore.app 📋');}}
+
+/* ════ REFRESH ════ */
+function refreshApp(){
+  const btn=document.getElementById('refresh-btn');
+  if(btn){
+    btn.disabled=true;
+    btn.style.background='#EFF6FF';
+    btn.style.borderColor='#BFDBFE';
+    const svg=btn.querySelector('svg');
+    svg.style.animation='spin 0.7s linear infinite';
+    svg.style.color='#1A73E8';
+    setTimeout(()=>{
+      btn.disabled=false;
+      btn.style.background='';
+      btn.style.borderColor='';
+      svg.style.animation='';
+      svg.style.color='';
+    },900);
+  }
+  notify('ریفریش ہو رہا ہے...');
+  apps=[];firebaseLoaded=false;
+  renderHome();
+  loadAppsFromSupabase();
+}
+
+/* ════ THREE DOT MENU (Detail Screen) ════ */
+let dotMenuOpen=false;
+function toggleDotMenu(){
+  const existing=document.getElementById('dot-menu-popup');
+  if(existing){existing.remove();dotMenuOpen=false;return;}
+  dotMenuOpen=true;
+  const menu=document.createElement('div');
+  menu.id='dot-menu-popup';
+  menu.style.cssText='position:fixed;min-width:190px;max-width:calc(100vw - 24px);background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%);border:1px solid rgba(255,255,255,.92);border-radius:18px;box-shadow:0 18px 50px rgba(15,23,42,.24),inset 0 1px 0 rgba(255,255,255,.9);z-index:10000;overflow:hidden;animation:scaleIn .18s ease;';
+  menu.innerHTML=
+    '<div class="dot-menu-item dot-menu-share" onclick="shareAppLink()">'+
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.5" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>'+    '<span>Share Link</span></div>'+    '<div class="dot-menu-item dot-menu-close" onclick="closeDotMenu()">'+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'+    '<span>Close</span></div>';
+  document.getElementById('phone').appendChild(menu);
+  const anchor=document.querySelector('#screen-detail > div > button:last-child');
+  const r=anchor?anchor.getBoundingClientRect():{bottom:60,right:window.innerWidth-16,left:window.innerWidth-56};
+  const gap=8,menuWidth=190,menuHeight=100;
+  let left=Math.min(Math.max(12,r.right-menuWidth),window.innerWidth-menuWidth-12);
+  let top=r.bottom+gap;
+  if(top+menuHeight>window.innerHeight-12)top=Math.max(12,r.top-menuHeight-gap);
+  menu.style.left=left+'px';
+  menu.style.top=top+'px';
+  setTimeout(()=>{document.addEventListener('click',closeDotMenuOutside,{once:true,capture:true});},50);
+}
+function closeDotMenu(){
+  const m=document.getElementById('dot-menu-popup');if(m)m.remove();dotMenuOpen=false;
+}
+function closeDotMenuOutside(e){
+  const m=document.getElementById('dot-menu-popup');
+  if(m&&!m.contains(e.target)){m.remove();dotMenuOpen=false;}
+}
+function getBaseAppUrl(){
+  try{const u=new URL(window.location.href);u.search='';u.hash='';return u.href;}catch(e){return (window.location.origin||'')+(window.location.pathname||'/');}
+}
+function getAppLink(id){
+  try{const u=new URL(getBaseAppUrl());u.searchParams.set('app',String(id));return u.href;}catch(e){return getBaseAppUrl()+'?app='+encodeURIComponent(id);}
+}
+function getDeepLinkedAppId(){
+  try{const id=new URLSearchParams(window.location.search).get('app');return id&&/^\d+$/.test(id)?id:null;}catch(e){return null;}
+}
+function syncAppUrl(id,replace){
+  try{
+    const u=new URL(getBaseAppUrl());u.searchParams.set('app',String(id));
+    const state={ourstore:'app',appId:String(id)};
+    if(replace)history.replaceState(state,'',u.href);else history.pushState(state,'',u.href);
+  }catch(e){}
+}
+function clearAppUrl(){
+  try{history.replaceState({ourstore:'main'},'',getBaseAppUrl());}catch(e){}
+}
+let __deepLinkHandled=false;
+function maybeOpenDeepLinkedApp(){
+  if(__deepLinkHandled)return;
+  const id=getDeepLinkedAppId();
+  if(!id)return;
+  const app=apps.find(a=>String(a.id)===String(id));
+  if(!app)return;
+  __deepLinkHandled=true;
+  try{
+    history.replaceState({ourstore:'main'},'',getBaseAppUrl());
+    history.pushState({ourstore:'app',appId:String(id)},'',getAppLink(id));
+  }catch(e){}
+  openApp(id,{fromUrl:true});
+}
+function shareAppLink(){
+  closeDotMenu();
+  if(!currentApp){notify('Koi app select nahi hai');return;}
+  const link=getAppLink(currentApp.id);
+  if(navigator.share){
+    navigator.share({title:currentApp.name+' — OurApps',text:currentApp.name+' — FREE Download!',url:link}).catch(()=>{});
+  }else if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(()=>{
+      notify('Link copy ho gaya! 📋');
+    }).catch(()=>{notify('Link copy nahi ho saka','err');});
+  }else{
+    const t=document.getElementById('toast');
+    t.textContent='🔗 '+link;t.style.background='#1A73E8';t.style.display='block';t.style.whiteSpace='normal';t.style.maxWidth='85%';t.style.textAlign='center';
+    setTimeout(()=>{t.style.display='none';t.style.whiteSpace='nowrap';t.style.maxWidth='';t.style.background='#111827';},4000);
+  }
+}
+
+/* ════ APP DETAIL ════ */
+function setMetaContent(name,content){let el=document.querySelector('meta[name="'+name+'"]');if(!el){el=document.createElement('meta');el.name=name;document.head.appendChild(el);}el.content=content;}
+function setPropertyContent(property,content){let el=document.querySelector('meta[property="'+property+'"]');if(!el){el=document.createElement('meta');el.setAttribute('property',property);document.head.appendChild(el);}el.content=content;}
+function setCanonical(url){let el=document.querySelector('link[rel="canonical"]');if(!el){el=document.createElement('link');el.rel='canonical';document.head.appendChild(el);}el.href=url;}
+function updateSeoForApp(app){
+  const url=getAppLink(app.id); const name=String(app.name||'App'); const developer=String(app.developer||''); const category=String(app.category||'App');
+  const desc=String(app.description||('Discover '+name+' on OurApps. View its category, rating, download information and app details.')).replace(/\s+/g,' ').trim().slice(0,300);
+  document.title=name+' — '+category+' | OurApps'; setMetaContent('description',desc); setCanonical(url);
+  setPropertyContent('og:title',document.title); setPropertyContent('og:description',desc); setPropertyContent('og:url',url);
+  let ld=document.getElementById('app-schema'); if(!ld){ld=document.createElement('script');ld.type='application/ld+json';ld.id='app-schema';document.head.appendChild(ld);}
+  ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'SoftwareApplication','name':name,'applicationCategory':category,'description':desc,'url':url,'author':developer?{'@type':'Organization','name':developer}:undefined,'operatingSystem':'Web'});
+}
+function resetHomeSeo(){document.title='OurApps — Discover Apps, Games & Free Downloads';setMetaContent('description','Discover apps, games, entertainment, education, health and design tools on OurApps. Browse app categories, top charts, ratings and download information in one place.');setCanonical('https://our-apps.pages.dev/');setPropertyContent('og:title',document.title);setPropertyContent('og:description','Browse apps, games and useful tools by category, ratings and charts on OurApps.');setPropertyContent('og:url','https://our-apps.pages.dev/');const ld=document.getElementById('app-schema');if(ld)ld.remove();}
+
+async function openApp(id,options){
+  options=options||{};
+  if(currentApp&&currentApp.id!==id) window._reviewShowAll=null; // نئی ایپ کھلنے پر reset
+  currentApp=apps.find(a=>String(a.id)===String(id));if(!currentApp)return;
+  if(!options.fromUrl)syncAppUrl(id,false);
+  closeDotMenu();
+  renderDetail();showScreen('detail');
+  await loadReviewsFromSupabase(id);
+  if(currentApp&&String(currentApp.id)===String(id)) renderDetail();
+}
+function renderDetail(){
+  const app=currentApp;if(!app)return;
+  const inst=installed.includes(app.id),instg=installing===app.id,wishlisted=wishlist.includes(app.id);
+  const iconLg=app.iconUrl?'<div style="width:88px;height:88px;border-radius:24px;overflow:hidden;box-shadow:0 8px 24px '+app.color+'44;background:#E8EDF5;flex-shrink:0;"><img src="'+app.iconUrl+'" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.style.background=\''+app.color+'18\';this.outerHTML=\'<div style=&quot;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:46px;&quot;>'+app.icon+'</div>\'"/></div>':'<div style="width:88px;height:88px;border-radius:24px;background:'+app.color+'18;border:1px solid '+app.color+'22;display:flex;align-items:center;justify-content:center;font-size:46px;flex-shrink:0;box-shadow:0 8px 24px '+app.color+'22;">'+app.icon+'</div>';
+    // Screenshots: YouTube banner first (custom width), then real screenshots (custom width) — height fixed 160px for both
+  let ssHtml='';
+  const hasRealSS=app.screenshotUrls&&app.screenshotUrls.length>0;
+  const hasYT=app.ytBanner&&app.ytBanner.trim();
+  if(hasRealSS||hasYT){
+    let parts=[];
+    if(hasYT){
+      // Height fixed at 160px; width is custom — derived from the real image's own aspect ratio on load
+      parts.push('<div style="min-width:120px;height:160px;border-radius:14px;overflow:hidden;flex-shrink:0;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,.1);"><img src="'+app.ytBanner+'" style="height:100%;width:auto;display:block;object-fit:contain;" onload="this.parentElement.style.width=(this.naturalWidth/this.naturalHeight*160)+\'px\'" onerror="this.parentElement.style.display=\'none\'"/></div>');
+    }
+    if(hasRealSS){
+      // Height fixed at 160px; width is custom — derived from each screenshot's own aspect ratio on load
+      parts=parts.concat(app.screenshotUrls.map(u=>'<div style="min-width:60px;height:160px;border-radius:14px;overflow:hidden;flex-shrink:0;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,.08);"><img src="'+u+'" style="height:100%;width:auto;display:block;object-fit:contain;" onload="this.parentElement.style.width=(this.naturalWidth/this.naturalHeight*160)+\'px\'" onerror="this.parentElement.style.display=\'none\'"/></div>'));
+    }
+    ssHtml=parts.join('');
+  }else{
+    ssHtml=(app.screenshots||[]).map(s=>'<div style="min-width:90px;height:160px;border-radius:14px;background:'+app.color+'10;border:1px solid '+app.color+'20;display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;box-shadow:0 4px 14px rgba(15,23,42,.06);">'+s+'</div>').join('');
+  }
+  let html='<div style="padding:16px 16px 0;animation:fadeUp .35s ease;">';
+  html+='<div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:18px;">'+iconLg+'<div style="flex:1;padding-top:2px;"><h2 style="font-size:19px;font-weight:800;color:#0F172A;line-height:1.25;margin-bottom:4px;">'+escapeHtml(app.name)+'</h2><p style="font-size:13px;color:'+app.color+';font-weight:700;margin-bottom:8px;">'+escapeHtml(app.developer)+'</p><div style="display:flex;gap:5px;flex-wrap:wrap;">'+(app.badge?'<span class="chip" style="background:'+app.color+'18;color:'+app.color+';border:1px solid '+app.color+'30;">'+app.badge+'</span>':'')+'<span class="chip" style="background:#F0FDF4;color:#16A34A;">Verified ✓</span></div></div></div>';
+  {
+    const ratingVal=(app.rating!==undefined&&app.rating!==null&&app.rating!=='')?Number(app.rating).toFixed(1):'4.5';
+    html+='<div class="detail-stats"><div class="detail-stat"><div class="detail-stat-val">'+app.downloads+'</div><div class="detail-stat-lbl">Downloads</div></div><div class="detail-stat"><div class="detail-stat-val">'+ratingVal+' <span style="color:#F59E0B;">⭐</span></div><div class="detail-stat-lbl">Rating</div></div><div class="detail-stat"><div class="detail-stat-val">'+escapeHtml(app.category)+'</div><div class="detail-stat-lbl">Category</div></div></div>';
+  }
+  html+='<button id="big-install-'+app.id+'" class="big-install-btn" style="background:'+(inst?'linear-gradient(135deg,#16A34A,#15803D)':'linear-gradient(135deg,#1A73E8,#2563EB)')+';color:#fff;box-shadow:'+(inst?'0 6px 20px rgba(22,163,74,.35)':'0 6px 20px rgba(26,115,232,.4)')+';letter-spacing:.2px;" onclick="doInstall('+app.id+',event);renderDetail();">'+(inst?'✅  Open':instg?'Installing '+installProgress+'%':'Install — Free')+'</button>';
+  html+='<div class="prog-wrap" id="prog-wrap-'+app.id+'" style="display:'+(instg?'block':'none')+'"><div class="prog-bar" id="prog-bar-'+app.id+'" style="width:'+installProgress+'%;"></div></div>';
+  html+='</div>';
+  html+='<div style="padding:16px 0 0 16px;"><div style="display:flex;gap:10px;overflow-x:auto;padding-right:16px;scrollbar-width:none;">'+ssHtml+'</div></div>';
+  // Description کو بلٹ پوائنٹس اور Note میں تبدیل کریں
+  function formatDescription(desc){
+    if(!desc) return '';
+    const lines = desc.split('\n').map(l=>l.trim()).filter(Boolean);
+    let html = '';
+    let bullets = [];
+    let intro = '';
+    let noteText = '';
+    // Note: سے شروع ہونے والی لائن الگ کریں
+    const noteIdx = lines.findIndex(l => l.toLowerCase().startsWith('note:') || l.toLowerCase().startsWith('note '));
+    const mainLines = noteIdx !== -1 ? lines.slice(0, noteIdx) : lines;
+    if(noteIdx !== -1) noteText = lines[noteIdx].replace(/^note[: ]*/i, '').trim();
+    // intro اور bullets الگ کریں
+    let i = 0;
+    while(i < mainLines.length && !mainLines[i].startsWith('*')) { intro += mainLines[i] + ' '; i++; }
+    while(i < mainLines.length) { if(mainLines[i].startsWith('*')) bullets.push(mainLines[i].replace(/^\*\s*/,'')); else intro += mainLines[i] + ' '; i++; }
+    if(intro.trim()) html += '<p style="font-size:13px;color:#0F172A;line-height:1.8;font-weight:600;margin-bottom:10px;">'+escapeHtml(intro.trim())+'</p>';
+    if(bullets.length > 0){
+      html += '<div style="display:flex;flex-direction:column;gap:7px;">';
+      bullets.forEach(b=>{
+        html += '<div style="display:flex;align-items:flex-start;gap:8px;"><span style="width:20px;height:20px;border-radius:50%;background:#EFF6FF;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span style="font-size:13px;color:#1E293B;line-height:1.7;font-weight:600;">'+escapeHtml(b)+'</span></div>';
+      });
+      html += '</div>';
+    }
+    // Note سب سے آخر میں الگ بلاک میں
+    if(noteText){
+      html += '<div style="margin-top:12px;display:flex;align-items:flex-start;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;"><span style="font-size:14px;flex-shrink:0;">📝</span><span style="font-size:12px;color:#92400E;font-weight:700;line-height:1.6;"><span style="color:#D97706;font-weight:800;">Note: </span>'+escapeHtml(noteText)+'</span></div>';
+    }
+    return html;
+  }
+  html+='<div style="padding:16px;background:#fff;margin:12px 16px;border-radius:18px;border:1px solid #E8F0FE;box-shadow:0 2px 12px rgba(26,115,232,.07);">';
+  html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;"><div style="width:28px;height:28px;border-radius:8px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-width="3"/></svg></div><h3 style="font-size:14px;font-weight:800;color:#0F172A;">About this app</h3></div>';
+  html+=formatDescription(app.description);
+  // New on OurApps — اپنی row میں
+  html+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid #F1F5F9;">';
+  html+='<div style="margin-bottom:10px;"><div style="display:inline-block;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);color:#1D4ED8;padding:5px 14px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid #BFDBFE;">🏆 '+app.rankLabel+'</div></div>';
+  // ہیش ٹیگز — اپنی rows میں (New on OurApps کے نیچے)
+  html+='<div style="display:flex;gap:6px;flex-wrap:wrap;">'+(app.tags||[]).map(tag=>'<span style="background:#F8FAFF;color:#475569;padding:4px 12px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid #E2E8F0;">#'+tag+'</span>').join('')+'</div>';
+  html+='</div>';
+  html+='</div>';
+  /* ── REVIEWS ── */
+  const appRevs=(reviews[app.id]||[]);
+  const userRev=appRevs.find(r=>r.guestId===guestId);
+  const editing=(window._editingReviewApp===app.id);
+  const weighted=computeWeightedRating(appRevs);
+  html+='<div style="padding:0 16px 16px;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><h3 style="font-size:14px;font-weight:800;color:#0F172A;">⭐ Reviews & Ratings</h3>'+(weighted!==null?'<span style="font-size:12px;font-weight:800;color:#0F172A;">'+weighted.toFixed(1)+' ★ <span style="color:#94A3B8;font-weight:600;">('+appRevs.length+')</span></span>':'')+'</div>';
+  if(!userRev || editing){
+    const preset = editing && userRev ? userRev : null;
+    html+='<div id="review-form-'+app.id+'" style="background:#F8FAFF;border:1px solid #E2E8F0;border-radius:16px;padding:14px;margin-bottom:12px;">';
+    html+='<p style="font-size:12px;font-weight:700;color:#374151;margin-bottom:8px;">Your Rating:</p>';
+    html+='<div id="star-row" style="display:flex;gap:6px;margin-bottom:10px;">';
+    for(let s=1;s<=5;s++) html+='<span style="font-size:24px;cursor:pointer;" onclick="setStarRating('+app.id+','+s+')" id="star-'+s+'" data-appid="'+app.id+'">'+(preset&&s<=preset.rating?'★':'☆')+'</span>';
+    html+='</div>';
+    pendingStarRating = preset?preset.rating:0;
+    html+='<textarea id="rev-text-'+app.id+'" placeholder="Apna review likhein..." style="width:100%;padding:10px;border:1.5px solid #E2E8F0;border-radius:12px;font-size:13px;outline:none;resize:none;min-height:60px;font-family:inherit;color:#0F172A;background:#fff;">'+(preset?escapeHtml(preset.text):'')+'</textarea>';
+    html+='<button onclick="submitReview('+app.id+')" style="margin-top:8px;width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">'+(preset?'Update Review':'Review Submit Karein')+'</button>';
+    if(editing) html+='<button onclick="cancelEditReview('+app.id+')" style="margin-top:6px;width:100%;padding:10px;border-radius:12px;border:none;background:transparent;color:#64748B;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Cancel</button>';
+    html+='</div>';
+  }else{
+    html+='<div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:12px;margin-bottom:12px;"><div style="display:flex;align-items:center;justify-content:space-between;"><p style="font-size:12px;font-weight:700;color:#166534;">✅ Aap ne review de diya hai</p><span style="font-size:12px;font-weight:800;color:#1A73E8;cursor:pointer;" onclick="editMyReview('+app.id+')">Edit</span></div><div style="font-size:16px;margin-top:4px;">'+'★'.repeat(userRev.rating)+'☆'.repeat(5-userRev.rating)+'</div><p style="font-size:12px;color:#374151;margin-top:4px;">'+escapeHtml(userRev.text)+'</p></div>';
+  }
+  if(appRevs.length>0){
+    let voted={}; try{voted=JSON.parse(localStorage.getItem('ourstore_review_votes')||'{}');}catch(e){}
+    const showCount=window._reviewShowAll===app.id?appRevs.length:Math.min(3,appRevs.length);
+    const toShow=appRevs.slice().reverse().slice(0,showCount);
+    toShow.forEach(r=>{
+      const myVote=voted[r.id];
+      const yes=r.yes||0, no=r.no||0;
+      html+='<div style="background:#fff;border:1px solid #F1F5F9;border-radius:14px;padding:12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(15,23,42,.05);">';
+      html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><div style="width:32px;height:32px;border-radius:50%;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#1A73E8;">'+r.name.charAt(0).toUpperCase()+'</div><div style="flex:1;"><p style="font-size:12px;font-weight:700;color:#0F172A;">'+escapeHtml(r.name)+'</p><div style="font-size:13px;color:#FBBF24;">'+'★'.repeat(r.rating)+'<span style="color:#E2E8F0;">'+'★'.repeat(5-r.rating)+'</span></div></div>'+(r.guestId===guestId?'<button onclick="editMyReview('+app.id+')" style="padding:4px 12px;border-radius:99px;border:1.5px solid #1A73E8;background:#EFF6FF;color:#1A73E8;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">✏️ Edit</button>':'')+'</div>';
+      html+='<p style="font-size:12px;color:#475569;line-height:1.6;">'+escapeHtml(r.text)+'</p>';
+      html+='<div style="display:flex;align-items:center;gap:10px;margin-top:10px;"><span style="font-size:11px;color:#94A3B8;font-weight:600;">Was this review helpful?</span>';
+      html+='<button onclick="voteHelpful('+app.id+',\''+r.id+'\',true)" style="border:1.5px solid '+(myVote==='yes'?'#16A34A':'#E2E8F0')+';background:'+(myVote==='yes'?'#F0FDF4':'#fff')+';color:'+(myVote==='yes'?'#16A34A':'#475569')+';font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;cursor:pointer;font-family:inherit;">Yes ('+yes+')</button>';
+      html+='<button onclick="voteHelpful('+app.id+',\''+r.id+'\',false)" style="border:1.5px solid '+(myVote==='no'?'#DC2626':'#E2E8F0')+';background:'+(myVote==='no'?'#FEF2F2':'#fff')+';color:'+(myVote==='no'?'#DC2626':'#475569')+';font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;cursor:pointer;font-family:inherit;">No ('+no+')</button></div>';
+      html+='</div>';
+    });
+    // "See More Reviews" button — صرف تب جب 3 سے زیادہ ہوں اور ابھی سب نہ دکھائے ہوں
+    if(appRevs.length>3 && window._reviewShowAll!==app.id){
+      html+='<button onclick="window._reviewShowAll='+app.id+';renderDetail()" style="width:100%;padding:11px;border-radius:12px;border:1.5px solid #E2E8F0;background:#fff;color:#1A73E8;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;">🔽 See More Reviews ('+(appRevs.length-3)+' more)</button>';
+    }
+  }else{
+    html+='<div style="text-align:center;padding:20px;color:#94A3B8;"><p style="font-size:13px;font-weight:600;">Abhi koi review nahi — pehle review likhein!</p></div>';
+  }
+  html+='</div>';
+  document.getElementById('detail-content').innerHTML=html;
+  if(instg){
+    const lvl=setInterval(()=>{
+      const pb=document.getElementById('prog-bar-'+app.id);
+      const bb=document.getElementById('big-install-'+app.id);
+      if(!pb||!bb){clearInterval(lvl);return;}
+      if(!installing){clearInterval(lvl);const ni=installed.includes(app.id);bb.textContent=ni?'✅  Open':'Install — Free';bb.style.background=ni?'linear-gradient(135deg,#16A34A,#15803D)':'linear-gradient(135deg,#1A73E8,#2563EB)';document.getElementById('prog-wrap-'+app.id).style.display='none';return;}
+      pb.style.width=installProgress+'%';bb.textContent='Installing '+installProgress+'%';
+    },100);
+  }
+}
+
+/* ════ SUPABASE LOAD ════ */
+async function loadAppsFromSupabase(){
+  try{
+    const {data,error}=await supabaseClient.from('apps').select('id,name,package_name,version_name,description,category,developer,tags,apk_url,external_url,icon_url,banner_url,status,downloads,rating,screenshot_urls,color,icon,badge,rank_label,is_featured,is_recommended,subtitle').eq('status','published').order('id',{ascending:true});
+    if(error||!data||data.length===0){
+      apps=[];
+    }else{
+      // normalize field names (icon_url -> iconUrl, apk_url -> apkUrl etc)
+      apps=data.map(a=>({
+        ...a,
+        iconUrl:a.icon_url||null,
+        apkUrl:a.apk_url||null,
+        externalUrl:a.external_url||null,
+        bannerUrl:a.banner_url||null,
+        screenshotUrls:Array.isArray(a.screenshot_urls)?a.screenshot_urls:(a.screenshot_urls?JSON.parse(a.screenshot_urls):[]),
+        ytBanner:a.yt_banner_url||null,
+        rankLabel:a.rank_label||'New on OurApps',
+        badge:a.badge||'',
+        downloads:formatDownloads(a.downloads),
+        downloadsRaw:a.downloads||0,
+        rating:parseFloat(a.rating)||4.5,
+        color:a.color||'#1A73E8',
+        icon:a.icon||'📱',
+        tags:typeof a.tags==='string'?a.tags.split(',').map(t=>t.trim()).filter(Boolean):(Array.isArray(a.tags)?a.tags:[a.category]),
+        screenshots:Array.isArray(a.screenshots)?a.screenshots:['📱','✨','🚀','⭐'],
+        isFeatured:a.is_featured||false,
+        isRecommended:a.is_recommended||false,
+      }));
+    }
+    firebaseLoaded=true;
+  }catch(e){
+    apps=[];firebaseLoaded=true;
+  }
+  // load categories + banners in parallel, then render
+  await Promise.allSettled([loadCategoriesFromSupabase(), loadBannersFromSupabase()]);
+  renderCurrentTab();
+  maybeOpenDeepLinkedApp();
+}
+
+/* ════ CATEGORIES LOAD ════ */
+async function loadCategoriesFromSupabase(){
+  try{
+    const {data,error}=await supabaseClient.from('categories').select('*').order('sort_order',{ascending:true});
+    if(error||!data||data.length===0) return; // keep defaults
+    // only show visible categories
+    const vis=data.filter(c=>c.visible!==false);
+    if(vis.length===0) return;
+    CATEGORIES=vis.map(c=>({
+      name:c.name,
+      icon:c.icon||'📱',
+      color:c.color||'#7C3AED',
+      bg:c.color?(c.color+'15'):'#F5F3FF',
+      sub:c.subtitle||c.sub||c.name,
+    }));
+  }catch(e){console.warn('categories load failed',e);}
+}
+
+/* ════ BANNERS LOAD ════ */
+async function loadBannersFromSupabase(){
+  try{
+    const {data,error}=await supabaseClient.from('home_banners').select('*').eq('active',true).order('sort_order',{ascending:true});
+    if(error||!data||data.length===0){HOME_BANNERS=[];return;}
+    HOME_BANNERS=data;
+  }catch(e){HOME_BANNERS=[];console.warn('banners load failed',e);}
+}
+
+/* format raw download count (1234567 -> "1.2M+") to match UI style */
+function formatDownloads(n){
+  n=Number(n)||0;
+  if(n>=1000000000)return (n/1000000000).toFixed(n%1000000000===0?0:1)+'B+';
+  if(n>=1000000)return (n/1000000).toFixed(n%1000000===0?0:1)+'M+';
+  if(n>=1000)return (n/1000).toFixed(n%1000===0?0:1)+'K+';
+  return String(n);
+}
+
+/* ════ REALTIME SUBSCRIPTIONS ════
+   Listens for changes from the Admin Panel and updates
+   the User App instantly without a page refresh. */
+function subscribeRealtimeApps(){
+  supabaseClient
+    .channel('public:apps')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'apps'},payload=>{
+      const a=normalizeAppRow(payload.new);
+      if(a.status!=='published')return; // ignore drafts
+      if(apps.find(x=>x.id===a.id))return;
+      apps.push(a);
+      apps.sort((x,y)=>x.id-y.id);
+      renderCurrentTab();
+      notify('🆕 '+a.name+' OurApps mein add ho gaya!');
+    })
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'apps'},payload=>{
+      const a=normalizeAppRow(payload.new);
+      const idx=apps.findIndex(x=>x.id===a.id);
+      if(a.status!=='published'){
+        // app was unpublished/archived -> remove from user view
+        if(idx>=0){apps.splice(idx,1);renderCurrentTab();}
+        return;
+      }
+      if(idx>=0){apps[idx]={...apps[idx],...a};}
+      else{apps.push(a);apps.sort((x,y)=>x.id-y.id);}
+      renderCurrentTab();
+      if(currentApp&&currentApp.id===a.id){currentApp=apps.find(x=>x.id===a.id);renderDetail();}
+    })
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'apps'},payload=>{
+      const oldId=payload.old.id;
+      const idx=apps.findIndex(x=>x.id===oldId);
+      if(idx>=0){
+        const removed=apps[idx];
+        apps.splice(idx,1);
+        renderCurrentTab();
+        notify('🗑️ '+removed.name+' OurApps se hata diya gaya');
+        if(currentApp&&currentApp.id===oldId){goBack();}
+      }
+    })
+    .subscribe();
+
+  // ── CATEGORIES: admin se add/hide/edit hone par turant update ──
+  supabaseClient
+    .channel('public:categories')
+    .on('postgres_changes',{event:'*',schema:'public',table:'categories'},async()=>{
+      await loadCategoriesFromSupabase();
+      renderCurrentTab();
+    })
+    .subscribe();
+
+  // ── HOME BANNERS: admin se banner add/remove hone par turant update ──
+  supabaseClient
+    .channel('public:home_banners')
+    .on('postgres_changes',{event:'*',schema:'public',table:'home_banners'},async()=>{
+      await loadBannersFromSupabase();
+      if(activeTab==='home') renderHome();
+    })
+    .subscribe();
+
+  // ── NOTIFICATIONS: admin se bheji gayi notification turant yahan dikhegi ──
+  supabaseClient
+    .channel('public:notifications')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications'},payload=>{
+      const n=payload.new;
+      notifList.unshift({id:n.id,title:n.icon?(n.icon+' '+n.title):n.title,msg:n.message,time:n.created_at});
+      notifCount++;
+      updateNotifBadge();
+      notify((n.icon||'🔔')+' '+n.title);
+    })
+    .subscribe();
+
+  // ── REVIEWS: naya review aaye, update ho ya delete ho to detail screen refresh ──
+  supabaseClient
+    .channel('public:reviews')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'reviews'},async payload=>{
+      const r=payload.new;
+      const appId=r.app_id;if(!appId)return;
+      if(!reviews[appId])reviews[appId]=[];
+      if(!reviews[appId].find(x=>x.id===r.id)){
+        reviews[appId].unshift({id:r.id,guestId:r.guest_id,name:r.reviewer_name||'Guest',rating:r.rating,text:r.review_text||'',date:r.created_at?new Date(r.created_at).toLocaleDateString():'',yes:r.yes_count||0,no:r.no_count||0});
+        saveReviews();
+      }
+      if(currentApp&&currentApp.id===appId)renderDetail();
+    })
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'reviews'},payload=>{
+      const r=payload.new;
+      const appId=r.app_id;if(!appId||!reviews[appId])return;
+      const idx=reviews[appId].findIndex(x=>x.id===r.id);
+      if(idx>=0){reviews[appId][idx]={...reviews[appId][idx],rating:r.rating,text:r.review_text||'',yes:r.yes_count||0,no:r.no_count||0};saveReviews();}
+      if(currentApp&&currentApp.id===appId)renderDetail();
+    })
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'reviews'},payload=>{
+      const r=payload.old;
+      const appId=r.app_id;if(!appId||!reviews[appId])return;
+      reviews[appId]=reviews[appId].filter(x=>x.id!==r.id);
+      saveReviews();
+      if(currentApp&&currentApp.id===appId)renderDetail();
+    })
+    .subscribe();
+
+}
+function normalizeAppRow(a){
+  return {
+    ...a,
+    iconUrl:a.icon_url||null,
+    apkUrl:a.apk_url||null,
+        externalUrl:a.external_url||null,
+    bannerUrl:a.banner_url||null,
+    ytBanner:a.yt_banner_url||null,
+    screenshotUrls:Array.isArray(a.screenshot_urls)?a.screenshot_urls:(a.screenshot_urls?JSON.parse(a.screenshot_urls):[a.screenshotUrls||[]].flat()),
+    rankLabel:a.rank_label||'New on OurApps',
+    badge:a.badge||'',
+    downloads:formatDownloads(a.downloads),
+    downloadsRaw:a.downloads||0,
+    rating:parseFloat(a.rating)||4.5,
+    color:a.color||'#1A73E8',
+    icon:a.icon||'📱',
+    tags:typeof a.tags==='string'?a.tags.split(',').map(t=>t.trim()).filter(Boolean):(Array.isArray(a.tags)?a.tags:[a.category]),
+    screenshots:Array.isArray(a.screenshots)?a.screenshots:['📱','✨','🚀','⭐'],
+    isFeatured:a.is_featured||a.isFeatured||false,
+    isRecommended:a.is_recommended||a.isRecommended||false,
+  };
+}
+
+/* ════ DOWNLOAD COUNTER (RPC) ════
+   Calls the increment_downloads RPC so the Admin Panel's
+   dashboard reflects this download in real-time. */
+const DL_MILESTONES=[100,500,1000,5000,10000,50000,100000];
+let shownMilestones={};
+try{const sm=localStorage.getItem('ourstore_milestones');if(sm)shownMilestones=JSON.parse(sm);}catch(e){}
+function saveMilestones(){try{localStorage.setItem('ourstore_milestones',JSON.stringify(shownMilestones));}catch(e){}}
+
+async function bumpDownloadCount(appId){
+  try{
+    await supabaseClient.rpc('increment_downloads',{app_id:appId});
+    // re-fetch updated count and check milestones
+    const {data}=await supabaseClient.from('apps').select('id,name,downloads,icon').eq('id',appId).maybeSingle();
+    if(data){
+      const count=Number(data.downloads)||0;
+      const key=String(appId);
+      const lastShown=shownMilestones[key]||0;
+      const hit=DL_MILESTONES.filter(m=>count>=m&&m>lastShown).pop();
+      if(hit){
+        shownMilestones[key]=hit;
+        saveMilestones();
+        showMilestoneNotif(data.icon||'📱',data.name,hit);
+      }
+    }
+  }catch(e){
+    console.warn('increment_downloads failed',e);
+  }
+}
+
+function showMilestoneNotif(icon,appName,count){
+  const fmt=count>=1000?(count/1000)+'K':String(count);
+  const existing=document.getElementById('milestone-notif');
+  if(existing)existing.remove();
+
+  const box=document.createElement('div');
+  box.id='milestone-notif';
+  box.style.cssText='position:absolute;bottom:80px;left:12px;right:12px;z-index:400;'
+    +'background:#fff;border-radius:18px;padding:14px 16px;'
+    +'box-shadow:0 8px 32px rgba(15,23,42,.18);'
+    +'border:1.5px solid #BFDBFE;'
+    +'display:flex;align-items:center;gap:12px;'
+    +'animation:fadeInUp .35s cubic-bezier(0.4,0,0.2,1);'
+    +'font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;';
+  box.innerHTML=
+    '<div style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);'
+    +'display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">'+icon+'</div>'
+    +'<div style="flex:1;min-width:0;">'
+    +'<div style="font-size:12px;font-weight:800;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎉 '+appName+'</div>'
+    +'<div style="font-size:11px;color:#1A73E8;font-weight:600;margin-top:2px;">'+fmt+' لوگوں نے ڈاؤنلوڈ کر لیا! 🔥</div>'
+    +'</div>'
+    +'<button onclick="this.parentElement.remove()" style="background:none;border:none;color:#94A3B8;font-size:16px;cursor:pointer;padding:4px;flex-shrink:0;">✕</button>';
+
+  document.getElementById('phone').appendChild(box);
+  setTimeout(()=>{if(box.parentElement)box.remove();},5000);
+}
+
+
+/* ════ LIVE USER HEARTBEAT (active_users) ════
+   Inserts/updates a row in active_users every 30 seconds while
+   the app is open, and removes it when the user leaves. The
+   Admin Panel subscribes to this table for a live active-user count. */
+async function startHeartbeat(){
+  try{
+    const {data,error}=await supabaseClient
+      .from('active_users')
+      .insert({user_id:null,app_version:WEBSITE_BUILD_LABEL})
+      .select('session_id')
+      .single();
+    if(!error&&data){
+      heartbeatSessionId=data.session_id;
+    }
+  }catch(e){console.warn('heartbeat init failed',e);}
+
+  heartbeatInterval=setInterval(async()=>{
+    if(!heartbeatSessionId)return;
+    try{
+      await supabaseClient
+        .from('active_users')
+        .update({last_active:new Date().toISOString()})
+        .eq('session_id',heartbeatSessionId);
+    }catch(e){console.warn('heartbeat update failed',e);}
+  },30000);
+
+  // remove session on page close
+  const cleanup=()=>{
+    if(!heartbeatSessionId)return;
+    try{
+      // sendBeacon-style fire-and-forget delete via fetch keepalive
+      fetch(SUPABASE_URL+'/rest/v1/active_users?session_id=eq.'+heartbeatSessionId,{
+        method:'DELETE',
+        keepalive:true,
+        headers:{
+          'apikey':SUPABASE_KEY,
+          'Authorization':'Bearer '+SUPABASE_KEY,
+        }
+      });
+    }catch(e){}
+  };
+  window.addEventListener('beforeunload',cleanup);
+  window.addEventListener('pagehide',cleanup);
+}
+
+/* ════ REVIEW SYSTEM ════ */
+let pendingStarRating=0;
+function setStarRating(appId,val){
+  pendingStarRating=val;
+  for(let s=1;s<=5;s++){
+    const el=document.getElementById('star-'+s);
+    if(el)el.textContent=s<=val?'★':'☆';
+  }
+}
+function submitReview(appId){
+  if(!pendingStarRating){notify('⭐ Pehle rating select karein','err');return;}
+  const txtEl=document.getElementById('rev-text-'+appId);
+  const txt=(txtEl?txtEl.value.trim():'');
+  if(!reviews[appId])reviews[appId]=[];
+  const existingIdx=reviews[appId].findIndex(r=>r.guestId===guestId);
+  const rev={guestId,name:guestName,rating:pendingStarRating,text:txt||'👍',date:new Date().toLocaleDateString()};
+  if(existingIdx>=0){
+    rev.id=reviews[appId][existingIdx].id;
+    rev.yes=reviews[appId][existingIdx].yes||0;
+    rev.no=reviews[appId][existingIdx].no||0;
+    reviews[appId][existingIdx]=rev;
+  }else{
+    reviews[appId].push(rev);
+  }
+  saveReviews();pendingStarRating=0;
+  window._editingReviewApp=null;
+  // also save to Supabase (fire and forget) — upsert prevents duplicate reviews per guest
+  submitReviewToSupabase(appId,rev.rating,rev.text||'');
+  notify(existingIdx>=0?'Review update ho gaya! ✅':'Review submit ho gaya! ✅');
+  renderDetail();
+}
+function editMyReview(appId){
+  window._editingReviewApp=appId;
+  renderDetail();
+}
+function cancelEditReview(appId){
+  window._editingReviewApp=null;
+  pendingStarRating=0;
+  renderDetail();
+}
+/* weighted "real" rating: reviews that get more "No" (not helpful) votes count less */
+function computeWeightedRating(appRevs){
+  if(!appRevs||!appRevs.length)return null;
+  let totalW=0,totalScore=0;
+  appRevs.forEach(r=>{
+    const yes=r.yes||0,no=r.no||0;
+    // weight shrinks toward 0.2 the more a review is disliked, grows toward 1.5 if liked
+    let w=1;
+    if(yes+no>0) w=Math.max(0.2,Math.min(1.5,1+((yes-no)/(yes+no))*0.5));
+    totalW+=w; totalScore+=w*r.rating;
+  });
+  return totalW?totalScore/totalW:null;
+}
+function voteHelpful(appId,reviewId,isYes){
+  let voted={}; try{voted=JSON.parse(localStorage.getItem('ourstore_review_votes')||'{}');}catch(e){}
+  if(voted[reviewId]){notify('Aap pehle hi vote kar chuke hain','err');return;}
+  voted[reviewId]=isYes?'yes':'no';
+  try{localStorage.setItem('ourstore_review_votes',JSON.stringify(voted));}catch(e){}
+  const list=reviews[appId]||[];
+  const r=list.find(x=>x.id===reviewId);
+  if(r){ if(isYes) r.yes=(r.yes||0)+1; else r.no=(r.no||0)+1; saveReviews(); }
+  voteHelpfulOnSupabase(reviewId,isYes);
+  renderDetail();
+}
+
+/* ════ GUEST NAME UPDATE ════ */
+function updateGuestName(){
+  const inp=document.getElementById('guest-name-input');
+  if(!inp)return;
+  const val=inp.value.trim();
+  if(!val){notify('Naam khali nahi ho sakta','err');return;}
+  guestName=val;saveGuest();
+  const el=document.getElementById('guest-display');
+  if(el)el.textContent=guestName;
+  notify('Naam update ho gaya ✅');
+}
+
+async function loadNotificationsFromSupabase(){
+  try{
+    const {data,error}=await supabaseClient.from('notifications').select('*').order('created_at',{ascending:false}).limit(30);
+    if(error||!data) return;
+    notifList=data.map(n=>({id:n.id,title:n.icon?(n.icon+' '+n.title):n.title,msg:n.message,time:n.created_at}));
+    notifCount=notifList.filter(n=>!seenNotifIds.includes(n.id)).length;
+    updateNotifBadge();
+  }catch(e){console.warn('notifications load failed',e);}
+}
+function updateNotifBadge(){
+  const badge=document.getElementById('notif-badge');
+  if(!badge)return;
+  badge.style.display=notifCount>0?'flex':'none';
+  badge.textContent=notifCount;
+}
+function toggleNotifPanel(){
+  const existing=document.getElementById('notif-panel');
+  if(existing){existing.remove();return;}
+  // mark all as seen
+  notifList.forEach(n=>{if(!seenNotifIds.includes(n.id))seenNotifIds.push(n.id);});
+  saveSeenNotifs();
+  notifCount=0;updateNotifBadge();
+  const panel=document.createElement('div');
+  panel.id='notif-panel';
+  panel.style.cssText='position:absolute;top:56px;right:12px;width:260px;max-height:340px;overflow-y:auto;background:#fff;border-radius:18px;border:1px solid #E2E8F0;box-shadow:0 8px 32px rgba(15,23,42,.15);z-index:200;animation:scaleIn .2s ease;';
+  panel.innerHTML='<div style="padding:14px 16px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;"><p style="font-size:13px;font-weight:800;color:#0F172A;">🔔 Notifications</p><button onclick="document.getElementById(\'notif-panel\').remove()" style="background:none;border:none;color:#94A3B8;font-size:18px;cursor:pointer;line-height:1;">×</button></div>'+(notifList.length>0?notifList.map(n=>'<div style="padding:12px 16px;border-bottom:1px solid #F8FAFF;"><p style="font-size:12px;font-weight:700;color:#0F172A;">'+n.title+'</p><p style="font-size:11px;color:#64748B;margin-top:2px;">'+n.msg+'</p></div>').join(''):'<div style="padding:24px 16px;text-align:center;"><p style="font-size:13px;color:#94A3B8;font-weight:600;">Koi notification nahi</p></div>');
+  document.getElementById('phone').appendChild(panel);
+}
+
+
+function handleInstallClick(appId) {
+  const app = apps.find(a => a.id === appId);
+  if (!app) return;
+  
+  const downloadLink = app.downloadLink || app.url || '';
+  
+  if (!downloadLink || !downloadLink.trim()) {
+    notify('Download link دستیاب نہیں ہے', 'err');
+    return;
+  }
+  
+  window.open(downloadLink,'_blank');
+}
+function pushHistory(state){
+  try{window.history.pushState(state,'',(window.location.pathname||'')+'#'+state);}catch(e){}
+}
+window.addEventListener('popstate',function(e){
+  const s=e.state||'main';
+  if(currentApp&&document.getElementById('screen-detail').classList.contains('active')){
+    goBack();
+  }else if(document.getElementById('screen-main').classList.contains('active')){
+    /* already at main — do nothing (browser will handle exit) */
+  }
+});
+
+/* ════ PRIVACY POLICY ════ */
+function openModal(title,content){
+  const existing=document.getElementById('policy-modal');if(existing)existing.remove();
+  const m=document.createElement('div');
+  m.id='policy-modal';
+  m.style.cssText='position:absolute;inset:0;background:#fff;z-index:400;display:flex;flex-direction:column;animation:fadeIn .25s ease;';
+  m.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #F1F5F9;flex-shrink:0;"><button onclick="document.getElementById(\'policy-modal\').remove()" style="background:#F1F5F9;border:none;border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;">←</button><h2 style="font-size:15px;font-weight:800;color:#0F172A;">'+title+'</h2></div><div style="flex:1;overflow-y:auto;padding:20px 16px;font-size:13px;color:#374151;line-height:1.9;font-weight:400;">'+content+'</div>';
+  document.getElementById('phone').appendChild(m);
+}
+function openPrivacy(){
+  openModal('🔐 Privacy Policy','<p><strong>OurApps Privacy Policy</strong></p><p style="margin-top:10px;"><strong>Last Updated:</strong> 2025</p><p style="margin-top:14px;"><strong>1. Information We Collect</strong><br/>OurApps stores data locally on your device including app preferences, download history, and guest user ID. No personal account or registration is required.</p><p style="margin-top:12px;"><strong>2. Guest User</strong><br/>A unique Guest User ID is automatically assigned to each device for review purposes. You may change your display name anytime in Settings.</p><p style="margin-top:12px;"><strong>3. Reviews</strong><br/>Reviews you submit are stored locally. Each guest user may submit one review per application to prevent spam or fake reviews.</p><p style="margin-top:12px;"><strong>4. Third-Party Apps</strong><br/>OurApps provides links and downloads for third-party applications. We are not responsible for the content or privacy practices of those apps.</p><p style="margin-top:12px;"><strong>5. Data Storage</strong><br/>App data is stored via Supabase (cloud) for app listings. Your personal preferences are stored locally on your device only.</p><p style="margin-top:12px;"><strong>6. Contact</strong><br/>For privacy-related queries, please contact us via OurChat or WhatsApp from the Teams section.</p>');
+}
+function openTerms(){
+  openModal('📄 Terms of Service','<p><strong>OurApps Terms of Service</strong></p><p style="margin-top:10px;"><strong>Last Updated:</strong> 2025</p><p style="margin-top:14px;"><strong>1. Acceptance</strong><br/>By using OurApps, you agree to these Terms of Service. If you do not agree, please discontinue use immediately.</p><p style="margin-top:12px;"><strong>2. App Downloads</strong><br/>All apps available on OurApps are provided for educational and personal use. You are responsible for complying with the original app developers\' terms of service.</p><p style="margin-top:12px;"><strong>3. Reviews</strong><br/>By submitting a review, you grant OurApps the right to display your review. Reviews must be honest and relevant. Fake or abusive reviews will be removed.</p><p style="margin-top:12px;"><strong>4. Guest User</strong><br/>Each device receives one Guest User ID. Attempting to create multiple fake reviews by circumventing this system is prohibited.</p><p style="margin-top:12px;"><strong>5. Prohibited Use</strong><br/>You may not use OurApps to distribute malware, engage in illegal activities, or violate the rights of third parties.</p><p style="margin-top:12px;"><strong>6. Disclaimer</strong><br/>OurApps is provided "as is" without warranties. We are not liable for any damages arising from use of the app or its downloads.</p><p style="margin-top:12px;"><strong>7. Changes</strong><br/>We reserve the right to modify these terms at any time. Continued use of OurApps constitutes acceptance of updated terms.</p>');
+}
+
+/* ════ REVIEWS → SUPABASE ════ */
+async function loadReviewsFromSupabase(appId){
+  try{
+    const {data,error}=await supabaseClient.from('reviews').select('*').eq('app_id',appId).order('created_at',{ascending:false});
+    if(error||!data)return;
+    // DB se aane wala data authoritative hai — yes_count/no_count bhi DB se lein
+    reviews[appId]=data.map(r=>({
+      id:r.id,
+      guestId:r.guest_id,
+      name:r.reviewer_name||'Guest',
+      rating:r.rating,
+      text:r.review_text||'',
+      date:r.created_at?new Date(r.created_at).toLocaleDateString():'',
+      yes:r.yes_count||0,
+      no:r.no_count||0
+    }));
+    saveReviews();
+  }catch(e){/* fallback to localStorage reviews */}
+}
+async function submitReviewToSupabase(appId,rating,text){
+  try{
+    // upsert: agar isi guest ka review pehle se hai to update ho, warna insert
+    // requires a UNIQUE constraint on (app_id, guest_id) in Supabase — see reviews_setup.sql
+    const {data,error}=await supabaseClient.from('reviews')
+      .upsert(
+        {app_id:appId,guest_id:guestId,reviewer_name:guestName,rating,review_text:text},
+        {onConflict:'app_id,guest_id',ignoreDuplicates:false}
+      ).select().single();
+    if(error)throw error;
+    // keep local id in sync with the DB id so helpful votes target the right row
+    if(data&&reviews[appId]){
+      const idx=reviews[appId].findIndex(r=>r.guestId===guestId);
+      if(idx>=0) reviews[appId][idx].id=data.id;
+      saveReviews();
+    }
+    return data;
+  }catch(e){console.warn('review supabase save failed',e);return null;}
+}
+async function voteHelpfulOnSupabase(reviewId,isYes){
+  try{
+    // Atomic increment via RPC (race condition se safe)
+    const rpcName = isYes ? 'increment_yes_count' : 'increment_no_count';
+    const {error} = await supabaseClient.rpc(rpcName, {review_id: reviewId});
+    if (error) {
+      // RPC nahi mili to fallback: read-then-write
+      const col=isYes?'yes_count':'no_count';
+      const {data}=await supabaseClient.from('reviews').select('id,'+col).eq('id',reviewId).single();
+      if(data) await supabaseClient.from('reviews').update({[col]:(data[col]||0)+1}).eq('id',reviewId);
+    }
+  }catch(e){console.warn('helpful vote save failed',e);}
+}
+
+
+function showOfflineScreen(){
+  const el=document.getElementById('tab-home');
+  if(!el)return;
+  el.innerHTML=`
+    <div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:#F8FAFF;border-bottom:1px solid #F1F5F9;">${BRAND_HTML}</div>
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px;text-align:center;animation:fadeInUp .4s ease;height:60%;">
+      <div style="font-size:68px;margin-bottom:18px;filter:grayscale(.1);animation:floatBob 3s ease-in-out infinite;">📡</div>
+      <div style="font-size:18px;font-weight:800;color:#0F172A;margin-bottom:8px;">انٹرنیٹ نہیں ہے</div>
+      <div style="font-size:13px;color:#64748B;line-height:1.7;font-weight:500;margin-bottom:24px;">آپ کا انٹرنیٹ کنیکشن بند ہے۔<br/>براہ کرم اپنا Wi-Fi یا ڈیٹا چیک کریں۔</div>
+      <button onclick="retryConnection()" style="padding:13px 32px;border-radius:14px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(26,115,232,.35);">🔄 دوبارہ کوشش کریں</button>
+    </div>`;
+}
+function retryConnection(){
+  if(navigator.onLine){
+    firebaseLoaded=false;
+    renderHome();
+    loadAppsFromSupabase();
+  }else{
+    showOfflineScreen();
+    notify('ابھی بھی آف لائن ہیں 📡','err');
+  }
+}
+window.addEventListener('online',()=>{
+  firebaseLoaded=false;
+  loadAppsFromSupabase();
+  notify('انٹرنیٹ واپس آ گیا! 🌐');
+});
+window.addEventListener('offline',()=>{
+  showOfflineScreen();
+  notify('انٹرنیٹ نہیں ہے 📡','err');
+});
+
+/* ════ SHAREABLE APP DEEP-LINK ════ */
+(function prepareDeepLink(){
+  const id=getDeepLinkedAppId();
+  if(id){
+    try{localStorage.setItem('ourstore_visited','1');}catch(e){}
+  }
+})();
+
+/* ════ BOOT ════ */
+switchTab('home');
+document.getElementById('tab-home').style.display='block';
+if(!navigator.onLine){
+  // آف لائن: default data سے مین اسکرین چلائیں
+  // (اگر onboarding پہلے ہی گزر چکی ہو تو)
+  apps=[];
+  firebaseLoaded=true;
+  showOfflineScreen();
+}else{
+  loadAppsFromSupabase();
+}
+subscribeRealtimeApps();
+startHeartbeat();
+loadNotificationsFromSupabase();
+</script>
+</body>
+</html>
