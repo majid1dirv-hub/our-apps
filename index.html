@@ -574,7 +574,7 @@ select{appearance:none;}
   <div id="toast"></div>
 
   <!-- ══ ONBOARDING ══ -->
-  <div id="screen-onboarding" class="screen active" style="position:relative;">
+  <div id="screen-onboarding" class="screen" style="position:relative;display:none;">
     <div class="onb-bg">
       <div class="onb-orb" style="width:250px;height:250px;top:-80px;right:-80px;"></div>
       <div class="onb-orb" style="width:180px;height:180px;bottom:-60px;left:-60px;animation-delay:2s;"></div>
@@ -601,7 +601,7 @@ select{appearance:none;}
   </div>
 
   <!-- ══ MAIN ══ -->
-  <div id="screen-main" class="screen" style="background:#F8FAFF;">
+  <div id="screen-main" class="screen active" style="background:#F8FAFF;">
     <div id="tab-home"       class="scroll-area" style="padding-bottom:72px;"></div>
     <div id="tab-categories" class="scroll-area" style="padding-bottom:72px;display:none;"></div>
     <div id="tab-charts"     class="scroll-area" style="padding-bottom:72px;display:none;"></div>
@@ -859,7 +859,7 @@ function renderOnboarding(){
 function onbNext(){if(onbStep>=ONBOARDING.length-1){goMain();return;}onbStep++;renderOnboarding();}
 renderOnboarding();
 /* First-visit check: if already visited, skip onboarding */
-try{if(localStorage.getItem('ourstore_visited')){goMain();}}catch(e){}
+try{goMain();}catch(e){}
 
 /* ════ INSTALL ════ */
 function doInstall(id,e){
@@ -1716,7 +1716,7 @@ function renderDetail(){
   }
   html+='<div style="padding:16px;background:#fff;margin:12px 16px;border-radius:18px;border:1px solid #E8F0FE;box-shadow:0 2px 12px rgba(26,115,232,.07);">';
   html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;"><div style="width:28px;height:28px;border-radius:8px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-width="3"/></svg></div><h3 style="font-size:14px;font-weight:800;color:#0F172A;">About this app</h3></div>';
-  html+='<div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;padding:10px 12px;background:linear-gradient(135deg,#EFF6FF,#F0FDF4);border:1px solid #DBEAFE;border-radius:14px;flex-wrap:wrap;"><span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#1D4ED8;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Language</span><select id="about-lang-'+app.id+'" style="flex:1;min-width:130px;padding:9px 12px;border:1.5px solid #BFDBFE;border-radius:99px;font-size:12.5px;font-weight:700;color:#0F172A;background:#fff;font-family:inherit;outline:none;box-shadow:0 2px 8px rgba(26,115,232,.08);"><option value="ur">اردو — Urdu</option><option value="en">English</option><option value="hi">हिन्दी — Hindi</option><option value="ar">العربية — Arabic</option><option value="es">Español — Spanish</option><option value="fr">Français — French</option><option value="de">Deutsch — German</option><option value="pt">Português — Portuguese</option><option value="tr">Türkçe — Turkish</option><option value="id">Bahasa Indonesia</option><option value="bn">বাংলা — Bengali</option><option value="ps">پښتو — Pashto</option></select><button id="about-tr-btn-'+app.id+'" onclick="translateAbout('+app.id+')" style="padding:9px 20px;border-radius:99px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(26,115,232,.35);letter-spacing:.2px;">Translate</button><button id="about-orig-'+app.id+'" onclick="restoreAbout('+app.id+')" style="display:none;padding:9px 16px;border-radius:99px;border:1.5px solid #E2E8F0;background:#fff;color:#475569;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Original</button></div>';
+  html+='<div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;padding:10px 12px;background:linear-gradient(135deg,#EFF6FF,#F0FDF4);border:1px solid #DBEAFE;border-radius:14px;flex-wrap:wrap;"><span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#1D4ED8;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Language</span><select id="about-lang-'+app.id+'" style="flex:1;min-width:130px;padding:9px 12px;border:1.5px solid #BFDBFE;border-radius:99px;font-size:12.5px;font-weight:700;color:#0F172A;background:#fff;font-family:inherit;outline:none;box-shadow:0 2px 8px rgba(26,115,232,.08);"><option value="en">English</option><option value="ur">اردو — Urdu</option><option value="hi">हिन्दी — Hindi</option><option value="ar">العربية — Arabic</option><option value="zh-CN">中文 — Chinese</option><option value="es">Español — Spanish</option><option value="fr">Français — French</option><option value="pt">Português — Portuguese</option><option value="ru">Русский — Russian</option><option value="de">Deutsch — German</option><option value="ja">日本語 — Japanese</option><option value="ko">한국어 — Korean</option><option value="id">Bahasa Indonesia</option><option value="tr">Türkçe — Turkish</option><option value="bn">বাংলা — Bengali</option><option value="fa">فارسی — Persian</option><option value="ps">پښتو — Pashto</option></select><button id="about-tr-btn-'+app.id+'" onclick="translateAbout('+app.id+')" style="padding:9px 20px;border-radius:99px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(26,115,232,.35);letter-spacing:.2px;">Translate</button><button id="about-orig-'+app.id+'" onclick="restoreAbout('+app.id+')" style="display:none;padding:9px 16px;border-radius:99px;border:1.5px solid #E2E8F0;background:#fff;color:#475569;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Original</button></div>';
   html+='<div id="about-desc-'+app.id+'">'+formatDescription(app.description)+'</div>';
   // New on OurApps — اپنی row میں
   html+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid #F1F5F9;">';
@@ -2403,7 +2403,7 @@ async function translateAbout(appId){
   const box=document.getElementById('about-desc-'+appId);
   const sel=document.getElementById('about-lang-'+appId);
   if(!app||!box||!sel) return;
-  const lang=sel.value;
+  const lang=sel.value; const rtlLangs=['ur','ar','ps','fa']; box.dir=rtlLangs.includes(lang)?'rtl':'ltr'; box.style.textAlign=rtlLangs.includes(lang)?'right':'left';
   const cacheKey='ourapps_about_'+appId+'_'+lang;
   const origBtn=document.getElementById('about-orig-'+appId);
   try{
@@ -2456,7 +2456,7 @@ function restoreAbout(appId){
   const app=apps.find(a=>a.id===appId);
   const box=document.getElementById('about-desc-'+appId);
   const origBtn=document.getElementById('about-orig-'+appId);
-  if(app&&box) box.innerHTML=formatDescriptionGlobal(app.description);
+  if(app&&box){box.dir='ltr';box.style.textAlign='left';box.innerHTML=formatDescriptionGlobal(app.description);}
   if(origBtn)origBtn.style.display='none';
 }
 function formatDescriptionGlobal(desc){
