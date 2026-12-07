@@ -1716,7 +1716,8 @@ function renderDetail(){
   }
   html+='<div style="padding:16px;background:#fff;margin:12px 16px;border-radius:18px;border:1px solid #E8F0FE;box-shadow:0 2px 12px rgba(26,115,232,.07);">';
   html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;"><div style="width:28px;height:28px;border-radius:8px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-width="3"/></svg></div><h3 style="font-size:14px;font-weight:800;color:#0F172A;">About this app</h3></div>';
-  html+=formatDescription(app.description);
+  html+='<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;"><select id="about-lang-'+app.id+'" style="padding:8px 10px;border:1.5px solid #E2E8F0;border-radius:99px;font-size:12px;font-weight:700;color:#0F172A;background:#F8FAFF;font-family:inherit;outline:none;"><option value="ur">اردو</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="ar">العربية</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="tr">Türkçe</option><option value="id">Bahasa Indonesia</option><option value="bn">বাংলা</option><option value="ps">پښتو</option></select><button onclick="translateAbout('+app.id+')" style="padding:8px 16px;border-radius:99px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">🌐 Translate</button><button id="about-orig-'+app.id+'" onclick="restoreAbout('+app.id+')" style="display:none;padding:8px 14px;border-radius:99px;border:1.5px solid #E2E8F0;background:#fff;color:#475569;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Original</button></div>';
+  html+='<div id="about-desc-'+app.id+'">'+formatDescription(app.description)+'</div>';
   // New on OurApps — اپنی row میں
   html+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid #F1F5F9;">';
   html+='<div style="margin-bottom:10px;"><div style="display:inline-block;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);color:#1D4ED8;padding:5px 14px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid #BFDBFE;">🏆 '+app.rankLabel+'</div></div>';
@@ -2392,6 +2393,88 @@ function closeScreenshotViewer(){
   if(w)w.remove();
   document.body.style.overflow='';
   document.removeEventListener('keydown',ssViewerKeys);
+}
+
+</script>
+<script>
+/* ABOUT TRANSLATE (free MyMemory API, line by line, cached) */
+async function translateAbout(appId){
+  const app=apps.find(a=>a.id===appId);
+  const box=document.getElementById('about-desc-'+appId);
+  const sel=document.getElementById('about-lang-'+appId);
+  if(!app||!box||!sel) return;
+  const lang=sel.value;
+  const cacheKey='ourapps_about_'+appId+'_'+lang;
+  const origBtn=document.getElementById('about-orig-'+appId);
+  try{
+    const cached=localStorage.getItem(cacheKey);
+    if(cached){ box.innerHTML=cached; if(origBtn)origBtn.style.display='inline-block'; return; }
+  }catch(e){}
+  const prev=box.innerHTML;
+  box.innerHTML='<p style="font-size:13px;color:#64748B;font-weight:600;">Translating…</p>';
+  try{
+    const lines=(app.description||'').split('\n').map(l=>l.trim()).filter(Boolean);
+    const out=[];
+    for(const line of lines){
+      const isBullet=line.startsWith('*');
+      const isNote=line.toLowerCase().startsWith('note:');
+      const text=line.replace(/^\*\s*/,'').replace(/^note:\s*/i,'');
+      const chunks=[];
+      let rest=text;
+      while(rest.length>450){ let cut=rest.lastIndexOf(' ',450); if(cut<100)cut=450; chunks.push(rest.slice(0,cut)); rest=rest.slice(cut).trim(); }
+      chunks.push(rest);
+      let translated='';
+      for(const c of chunks){
+        let t='';
+        try{
+          const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+lang+'&dt=t&q='+encodeURIComponent(c));
+          const j=await r.json();
+          t=(j&&j[0])?j[0].map(x=>x[0]).join(''):'';
+        }catch(e){}
+        if(!t){
+          const r2=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(c)+'&langpair=autodetect|'+lang);
+          const j2=await r2.json();
+          t=(j2&&j2.responseData&&j2.responseData.translatedText)||'';
+          if(t.indexOf('MYMEMORY WARNING')===0)t='';
+        }
+        translated+=(translated?' ':'')+(t||c);
+      }
+      out.push((isBullet?'* ':'')+(isNote?'Note: ':'')+translated);
+    }
+    const html=formatDescriptionGlobal(out.join('\n'));
+    box.innerHTML=html;
+    if(origBtn)origBtn.style.display='inline-block';
+    try{localStorage.setItem(cacheKey,html);}catch(e){}
+  }catch(e){
+    box.innerHTML=prev;
+    alert('Translation abhi nahi ho saki. Internet check kar ke dobara try karein.');
+  }
+}
+function restoreAbout(appId){
+  const app=apps.find(a=>a.id===appId);
+  const box=document.getElementById('about-desc-'+appId);
+  const origBtn=document.getElementById('about-orig-'+appId);
+  if(app&&box) box.innerHTML=formatDescriptionGlobal(app.description);
+  if(origBtn)origBtn.style.display='none';
+}
+function formatDescriptionGlobal(desc){
+  if(!desc) return '';
+  const lines=desc.split('\n').map(l=>l.trim()).filter(Boolean);
+  let html='',bullets=[],intro='',noteText='';
+  const noteIdx=lines.findIndex(l=>l.toLowerCase().startsWith('note:'));
+  const mainLines=noteIdx!==-1?lines.slice(0,noteIdx):lines;
+  if(noteIdx!==-1)noteText=lines[noteIdx].replace(/^note:\s*/i,'').trim();
+  let i=0;
+  while(i<mainLines.length&&!mainLines[i].startsWith('*')){intro+=mainLines[i]+' ';i++;}
+  while(i<mainLines.length){if(mainLines[i].startsWith('*'))bullets.push(mainLines[i].replace(/^\*\s*/,''));else intro+=mainLines[i]+' ';i++;}
+  if(intro.trim())html+='<p style="font-size:13px;color:#0F172A;line-height:1.8;font-weight:600;margin-bottom:10px;">'+escapeHtml(intro.trim())+'</p>';
+  if(bullets.length){
+    html+='<div style="display:flex;flex-direction:column;gap:7px;">';
+    bullets.forEach(b=>{html+='<div style="display:flex;align-items:flex-start;gap:8px;"><span style="width:20px;height:20px;border-radius:50%;background:#EFF6FF;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span style="font-size:13px;color:#1E293B;line-height:1.7;font-weight:600;">'+escapeHtml(b)+'</span></div>';});
+    html+='</div>';
+  }
+  if(noteText)html+='<div style="margin-top:12px;display:flex;align-items:flex-start;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;"><span style="font-size:14px;flex-shrink:0;">📝</span><span style="font-size:12px;color:#92400E;font-weight:700;line-height:1.6;"><span style="color:#D97706;font-weight:800;">Note: </span>'+escapeHtml(noteText)+'</span></div>';
+  return html;
 }
 
 </script>
