@@ -703,7 +703,7 @@ select{appearance:none;}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
       </button>
       <div class="brand brand-sm">
-        <span class="brand-our">Our</span><span class="brand-store">store</span><span class="brand-dot"></span>
+        <span class="brand-our">Our</span><span class="brand-store">apps</span><span class="brand-dot"></span>
       </div>
       <button class="icon-btn" onclick="toggleDotMenu()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     </div>
@@ -980,7 +980,7 @@ function appRowHTML(app,rank){
 }
 
 /* ════ BRAND HTML ════ */
-const BRAND_HTML='<div class="brand"><span class="brand-our">Our</span><span class="brand-store">store</span><span class="brand-dot"></span></div>';
+const BRAND_HTML='<div class="brand"><span class="brand-our">Our</span><span class="brand-store">apps</span><span class="brand-dot"></span></div>';
 
 /* App rows ki list render */
 function appRowsHTML(list,withRank){
@@ -1517,7 +1517,7 @@ function renderLeagueSettings(){
   html+='<div style="display:flex;align-items:center;gap:12px;flex:1;">'+iconBox(IC.contact,'#EFF6FF')+'<div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#0F172A;">'+(lang==='en'?'Contact Us':'ہم سے رابطہ کریں')+'</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">'+(lang==='en'?'Get in touch':'منسلک رہیں')+'</div></div></div><span class="sett-chevron">›</span></div></div>';
   
   // Footer
-  html+='<div style="text-align:center;padding:18px 0 6px;margin-top:16px;animation:fadeUp .4s ease both;"><div style="display:inline-flex;align-items:center;gap:8px;background:#F1F5F9;border-radius:99px;padding:8px 18px;"><span class="brand-our" style="font-size:13px;">Our</span><span class="brand-store" style="font-size:13px;">store</span><span style="font-size:11px;color:#94A3B8;font-weight:600;">v2.0 • Made with ❤️</span></div></div>';
+  html+='<div style="text-align:center;padding:18px 0 6px;margin-top:16px;animation:fadeUp .4s ease both;"><div style="display:inline-flex;align-items:center;gap:8px;background:#F1F5F9;border-radius:99px;padding:8px 18px;"><span class="brand-our" style="font-size:13px;">Our</span><span class="brand-store" style="font-size:13px;">apps</span><span style="font-size:11px;color:#94A3B8;font-weight:600;">v2.0 • Made with ❤️</span></div></div>';
   
   el.innerHTML=html;
 }
@@ -1668,7 +1668,7 @@ function renderDetail(){
     }
     if(hasRealSS){
       // Height fixed at 160px; width is custom — derived from each screenshot's own aspect ratio on load
-      parts=parts.concat(app.screenshotUrls.map((u,si)=>'<div onclick="openScreenshotViewer('+app.id+','+si+')" style="cursor:pointer;min-width:60px;height:210px;border-radius:14px;overflow:hidden;flex-shrink:0;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,.08);"><img src="'+hiResImg(u,720)+'" style="height:100%;width:auto;display:block;object-fit:contain;" onload="this.parentElement.style.width=(this.naturalWidth/this.naturalHeight*160)+\'px\'" onerror="this.parentElement.style.display=\'none\'"/></div>'));
+      parts=parts.concat(app.screenshotUrls.map((u,si)=>'<div onclick="openScreenshotViewer('+app.id+','+si+')" style="cursor:pointer;width:148px;height:264px;border-radius:16px;overflow:hidden;flex-shrink:0;border:1px solid #E2E8F0;box-shadow:0 6px 18px rgba(15,23,42,.12);background:#F8FAFF;"><img src="'+hiResImg(u,720)+'" style="width:100%;height:100%;display:block;object-fit:cover;object-position:top center;" loading="lazy" onerror="this.parentElement.style.display='none'"/></div>'));
     }
     ssHtml=parts.join('');
   }else{
