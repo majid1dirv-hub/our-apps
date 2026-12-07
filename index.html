@@ -1124,9 +1124,9 @@ function renderHome(){
     }
     /* TOP CATEGORIES */
     html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Top Categories</h3><button class="see-all" onclick="switchTab(\'categories\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
-    html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:0 16px 18px;">';
-    CATEGORIES.slice(0,4).forEach((cat,i)=>{
-      html+='<div onclick="openCat(\''+cat.name+'\')" style="background:'+cat.bg+';border:1px solid '+cat.color+'18;border-radius:16px;padding:12px 4px;text-align:center;cursor:pointer;transition:all .2s;animation:scaleIn .3s '+(i*.06)+'s ease both;" onmouseover="this.style.transform=\'scale(1.06)\'" onmouseout="this.style.transform=\'scale(1)\'"><div style="display:flex;justify-content:center;">'+catIconSVG(cat.name,cat.color,26)+'</div><p style="font-size:9.5px;color:'+cat.color+';margin-top:4px;font-weight:800;">'+cat.name+'</p></div>';
+    html+='<div style="display:flex;gap:10px;padding:2px 16px 18px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;">';
+    CATEGORIES.forEach((cat,i)=>{
+      html+='<div onclick="openCat(\''+cat.name+'\')" style="background:'+cat.bg+';border:1px solid '+cat.color+'18;border-radius:16px;padding:14px 6px;text-align:center;cursor:pointer;transition:all .2s;animation:scaleIn .3s '+(i*.06)+'s ease both;min-width:84px;flex:0 0 auto;scroll-snap-align:start;" onmouseover="this.style.transform=\'scale(1.06)\'" onmouseout="this.style.transform=\'scale(1)\'"><div style="display:flex;justify-content:center;">'+catIconSVG(cat.name,cat.color,26)+'</div><p style="font-size:9.5px;color:'+cat.color+';margin-top:4px;font-weight:800;">'+cat.name+'</p></div>';
     });
     html+='</div>';
     /* TOP CHARTS */
