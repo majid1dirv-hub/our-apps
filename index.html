@@ -1668,7 +1668,7 @@ function renderDetail(){
     }
     if(hasRealSS){
       // Height fixed at 160px; width is custom — derived from each screenshot's own aspect ratio on load
-      parts=parts.concat(app.screenshotUrls.map((u,si)=>'<div onclick="openScreenshotViewer('+app.id+','+si+')" style="cursor:pointer;min-width:60px;height:160px;border-radius:14px;overflow:hidden;flex-shrink:0;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,.08);"><img src="'+u+'" style="height:100%;width:auto;display:block;object-fit:contain;" onload="this.parentElement.style.width=(this.naturalWidth/this.naturalHeight*160)+\'px\'" onerror="this.parentElement.style.display=\'none\'"/></div>'));
+      parts=parts.concat(app.screenshotUrls.map((u,si)=>'<div onclick="openScreenshotViewer('+app.id+','+si+')" style="cursor:pointer;min-width:60px;height:210px;border-radius:14px;overflow:hidden;flex-shrink:0;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,.08);"><img src="'+hiResImg(u,720)+'" style="height:100%;width:auto;display:block;object-fit:contain;" onload="this.parentElement.style.width=(this.naturalWidth/this.naturalHeight*160)+\'px\'" onerror="this.parentElement.style.display=\'none\'"/></div>'));
     }
     ssHtml=parts.join('');
   }else{
@@ -2339,6 +2339,12 @@ startHeartbeat();
 loadNotificationsFromSupabase();
 </script>
 <script>
+
+function hiResImg(u,w){
+  if(!u) return u;
+  if(u.indexOf('googleusercontent.com')===-1) return u;
+  return u.split('=')[0]+'=w'+(w||1080)+'-rw';
+}
 /* SCREENSHOT VIEWER (full-screen, swipe/scroll) */
 function openScreenshotViewer(appId,startIdx){
   const app=apps.find(a=>a.id===appId);
@@ -2352,7 +2358,7 @@ function openScreenshotViewer(appId,startIdx){
     +'<div style="display:flex;align-items:center;gap:12px;"><span id="ss-counter" style="font-size:12px;font-weight:700;background:rgba(255,255,255,.14);padding:4px 12px;border-radius:99px;"></span>'
     +'<button onclick="closeScreenshotViewer()" aria-label="Close" style="width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:17px;cursor:pointer;">✕</button></div></div>'
     +'<div id="ss-track" style="flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;">'
-    +app.screenshotUrls.map(u=>'<div style="min-width:100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:8px 16px 20px;box-sizing:border-box;"><img src="'+u+'" style="max-width:100%;max-height:100%;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55);object-fit:contain;"/></div>').join('')
+    +app.screenshotUrls.map(u=>'<div style="min-width:100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:4px 10px 14px;box-sizing:border-box;"><img src="'+hiResImg(u,1080)+'" style="max-width:100%;max-height:100%;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55);object-fit:contain;"/></div>').join('')
     +'</div>'
     +'<div style="display:flex;justify-content:center;gap:6px;padding:0 0 18px;" id="ss-dots">'
     +app.screenshotUrls.map((_,i)=>'<span data-dot="'+i+'" style="width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.35);transition:all .25s;"></span>').join('')
