@@ -1028,7 +1028,7 @@ function escapeHtml(v){return String(v??'').replace(/[&<>\"']/g,m=>({'&':'&amp;'
 
 function appRowHTML(app,rank){
   const href='?app='+encodeURIComponent(app.id);
-  return '<a class="app-row" href="'+href+'" aria-label="View '+escapeHtml(app.name)+' details" onclick="event.preventDefault();openApp('+app.id+')">'+(rank?'<span style="font-size:13px;font-weight:800;color:#CBD5E1;min-width:22px;text-align:center;">'+rank+'</span>':'')+appIconHTML(app,54,16)+'<div class="app-row-info"><div class="app-row-name">'+escapeHtml(app.name)+'</div><div class="app-row-dev">'+escapeHtml(app.developer)+'</div><div class="app-row-meta"><span>⭐ '+app.rating+'</span><span style="color:#E2E8F0;">•</span><span>'+((app.downloadsRaw>0)?app.downloads+' downloads':escapeHtml(app.category))+'</span></div></div>'+(((app.badge||(app.externalUrl?'FREE':'')))?'<span style="background:'+app.color+'18;color:'+app.color+';padding:2px 8px;border-radius:99px;font-size:9px;font-weight:800;margin-right:6px;">'+escapeHtml(app.badge||'FREE')+'</span>':'')+'</a>';
+  return '<a class="app-row" href="'+href+'" aria-label="View '+escapeHtml(app.name)+' details" onclick="event.preventDefault();openApp('+app.id+')">'+(rank?'<span style="font-size:13px;font-weight:800;color:#CBD5E1;min-width:22px;text-align:center;">'+rank+'</span>':'')+appIconHTML(app,54,16)+'<div class="app-row-info"><div class="app-row-name">'+escapeHtml(app.name)+'</div><div class="app-row-dev">'+escapeHtml(app.developer)+'</div><div class="app-row-meta"><span>⭐ '+app.rating+'</span><span style="color:#E2E8F0;">•</span><span>'+(formatRealDownloads(app.downloadsRaw)?formatRealDownloads(app.downloadsRaw)+' downloads':escapeHtml(app.category))+'</span></div></div>'+(((app.badge||(app.externalUrl?'FREE':'')))?'<span style="background:'+app.color+'18;color:'+app.color+';padding:2px 8px;border-radius:99px;font-size:9px;font-weight:800;margin-right:6px;">'+escapeHtml(app.badge||'FREE')+'</span>':'')+'</a>';
 }
 
 /* ════ BRAND HTML ════ */
@@ -1088,6 +1088,24 @@ function recommendedApps(n){
 function similarApps(app,n){
   return officialApps().filter(a=>a.id!==app.id&&a.category===app.category)
     .sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,n);
+}
+
+/* Step-by-step rotation: tamam official apps bari bari home par aati hain.
+   Har 6 ghante mein agla group Featured mein aata hai, is tarah har app ko mauqa milta hai. */
+function rotatingApps(n){
+  const pool=officialApps().slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
+  if(pool.length<=n)return pool;
+  const period=Math.floor(Date.now()/(6*60*60*1000));
+  const start=(period*n)%pool.length;
+  const out=[];
+  for(let i=0;i<n;i++)out.push(pool[(start+i)%pool.length]);
+  return out;
+}
+function formatRealDownloads(raw){
+  const v=Number(raw)||0;
+  if(v>=1000000)return Math.floor(v/1000000)+'M+';
+  if(v>=1000)return Math.floor(v/1000)+'K+';
+  return null;
 }
 function officialApps(){return apps.filter(a=>a.externalUrl&&a.iconUrl);}
 const POPULAR_PKGS=['com.lemon.lvoverseas','com.dts.freefireth','com.tencent.ig','com.openai.chatgpt','com.canva.editor','com.camerasideas.instashot','com.adobe.lrmobile','com.picsart.studio','com.roblox.client','com.kiloo.subwaysurf','com.king.candycrushsaga','com.spotify.music','com.netflix.mediaclient','com.duolingo','com.einnovation.temu','com.instagram.android','com.zhiliaoapp.musically','com.supercell.clashofclans','com.activision.callofduty.shooter','org.telegram.messenger'];
@@ -1168,7 +1186,7 @@ function renderHome(){
       },400);
     }
     /* FEATURED BADGE APPS — Admin se is_featured=true mark ki gayi apps */
-    const featured=popularApps(5,10);
+    const featured=rotatingApps(5);
     if(featured.length>0){
       html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Featured Free</h3><span style="font-size:10px;background:#EFF6FF;color:#1A73E8;padding:3px 10px;border-radius:99px;font-weight:700;">FREE</span></div>';
       html+='<div style="padding:0 16px;margin-bottom:16px;">';
