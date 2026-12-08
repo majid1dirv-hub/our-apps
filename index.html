@@ -897,6 +897,7 @@ function doInstall(id,e){
   if(e)e.stopPropagation();
   const app=apps.find(a=>a.id===id);
   if(!app)return;
+  trackInterest(app,5);
   if(installed.includes(id)){
     const link=app.apkUrl||app.externalUrl||'';
     if(link){
@@ -1044,6 +1045,50 @@ function appRowsHTML(list,withRank){
 
 /* Official apps = official Play link + real icon. Homepage/charts inhi ko dikhate hain. */
 function shortAppName(n){let t=String(n||'');if(t.includes(' - ')){const parts=t.split(' - ');t=parts[parts.length-1].length<=14?parts[parts.length-1]:parts[0];}t=t.split(':')[0].trim();return t.length>18?t.slice(0,18).trim():t;}
+
+/* ════ RECOMMENDATION ALGORITHM ════
+   User jo apps dekhta/download karta hai, us category ka interest barhta hai.
+   Editing apps download karne wale ko editing apps recommend hoti hain,
+   games wale ko games. Interest sirf user ke phone (localStorage) mein rehta hai. */
+function getInterest(){try{return JSON.parse(localStorage.getItem('ourapps_interest')||'{}');}catch(e){return{};}}
+function saveInterest(o){try{localStorage.setItem('ourapps_interest',JSON.stringify(o));}catch(e){}}
+function trackInterest(app,weight){
+  if(!app||!app.category)return;
+  const o=getInterest();
+  o[app.category]=(o[app.category]||0)+weight;
+  // waqt ke saath purana interest halka hota hai taake nayi pasand aage aaye
+  Object.keys(o).forEach(k=>{o[k]=Math.round(o[k]*0.98*10)/10;if(o[k]<0.5)delete o[k];});
+  saveInterest(o);
+}
+function trackCategoryInterest(name,weight){
+  if(!name)return;const o=getInterest();o[name]=(o[name]||0)+weight;saveInterest(o);
+}
+function topInterestCategory(){
+  const o=getInterest();let best=null,bv=0;
+  Object.keys(o).forEach(k=>{if(o[k]>bv){bv=o[k];best=k;}});
+  return bv>=2?best:null;
+}
+function recommendedApps(n){
+  const interest=getInterest();
+  const hasInterest=Object.keys(interest).length>0;
+  if(!hasInterest)return popularApps(n,0);
+  const pop=popularApps(50,0);
+  const scored=officialApps().map(a=>{
+    let score=(interest[a.category]||0)*10+(a.rating||0);
+    const pi=pop.indexOf(a);if(pi>=0)score+=(50-pi)/10;
+    if(installed.includes(a.id))score-=15;
+    return {a,score};
+  }).sort((x,y)=>y.score-x.score);
+  const out=[];
+  scored.forEach(x=>{if(out.length<Math.ceil(n*0.7)&&!out.includes(x.a))out.push(x.a);});
+  pop.forEach(a=>{if(out.length<n&&!out.includes(a))out.push(a);});
+  scored.forEach(x=>{if(out.length<n&&!out.includes(x.a))out.push(x.a);});
+  return out;
+}
+function similarApps(app,n){
+  return officialApps().filter(a=>a.id!==app.id&&a.category===app.category)
+    .sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,n);
+}
 function officialApps(){return apps.filter(a=>a.externalUrl&&a.iconUrl);}
 const POPULAR_PKGS=['com.lemon.lvoverseas','com.dts.freefireth','com.tencent.ig','com.openai.chatgpt','com.canva.editor','com.camerasideas.instashot','com.adobe.lrmobile','com.picsart.studio','com.roblox.client','com.kiloo.subwaysurf','com.king.candycrushsaga','com.spotify.music','com.netflix.mediaclient','com.duolingo','com.einnovation.temu','com.instagram.android','com.zhiliaoapp.musically','com.supercell.clashofclans','com.activision.callofduty.shooter','org.telegram.messenger'];
 function popularApps(n,skip){
@@ -1077,10 +1122,10 @@ function renderHome(){
     /* HERO */
     html+='<div class="hero-card" style="padding-top:14px;">'+'<div class="hero-orb-1"></div><div class="hero-orb-2"></div>'+'<h2 class="hero-title" style="animation:slideRight .5s ease both;">Discover<br/>Amazing Apps</h2>'+'<p class="hero-sub" style="animation:slideRight .5s .1s ease both;">Explore free apps and games</p>'+'<div class="hero-actions" style="animation:fadeUp .5s .2s ease both;"><button class="hero-btn-primary" onclick="switchTab(\'categories\')">Explore Now</button><button class="hero-btn-sec" onclick="switchTab(\'charts\')">Top Charts</button></div>'+'<div class="hero-float-icon">📱</div>'+'</div>';
     /* RECOMMENDED */
-    html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Recommended</h3><button class="see-all" onclick="switchTab(\'charts\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
+    html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">'+(topInterestCategory()?'Recommended For You':'Recommended')+'</h3><button class="see-all" onclick="switchTab(\'charts\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
     html+='<div style="display:flex;gap:14px;overflow-x:auto;padding:0 16px 18px;scrollbar-width:none;">';
     /* Recommended: is_recommended flag se ya fallback to first 6 */
-    const recList=popularApps(10,0);
+    const recList=recommendedApps(10);
     recList.forEach(a=>{
       const icon=a.iconUrl?'<div style="width:68px;height:68px;border-radius:20px;overflow:hidden;margin:0 auto 6px;box-shadow:0 4px 14px rgba(0,0,0,.12);background:#E8EDF5;"><img src="'+a.iconUrl+'" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.style.background=\''+a.color+'15\';this.outerHTML=\'<div style=&quot;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:36px;&quot;>'+a.icon+'</div>\'"/></div>':'<div class="rec-icon" style="background:'+a.color+'15;border:1px solid '+a.color+'20;">'+a.icon+'</div>';
       html+='<div class="rec-card" onclick="openApp('+a.id+')">'+icon+'<p style="font-size:10px;color:#374151;font-weight:700;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9px;color:#94A3B8;font-weight:500;">⭐ '+a.rating+'</p></div>';
@@ -1177,7 +1222,7 @@ function toggleSearch(){
 function closeSearch(){showSearch=false;searchQ='';const wrap=document.getElementById('search-bar-wrap');if(wrap)wrap.remove();renderHome();}
 function onSearch(v){searchQ=v;renderHome();setTimeout(()=>{const inp=document.getElementById('search-input');if(inp){inp.value=v;inp.focus();inp.setSelectionRange(v.length,v.length);}},10);}
 function setChartTab(t){chartTab=t;renderCurrentTab();}
-function openCat(name){selCat=name;switchTab('categories');}
+function openCat(name){selCat=name;trackCategoryInterest(name,1);switchTab('categories');}
 
 /* ════ CATEGORIES ════ */
 function renderCategories(){
@@ -1707,6 +1752,7 @@ async function openApp(id,options){
   options=options||{};
   if(currentApp&&currentApp.id!==id) window._reviewShowAll=null; // نئی ایپ کھلنے پر reset
   currentApp=apps.find(a=>String(a.id)===String(id));if(!currentApp)return;
+  trackInterest(currentApp,2);
   if(!options.fromUrl)syncAppUrl(id,false);
   closeDotMenu();
   renderDetail();showScreen('detail');
@@ -1840,6 +1886,12 @@ function renderDetail(){
     html+='<div style="text-align:center;padding:20px;color:#94A3B8;"><p style="font-size:13px;font-weight:600;">Abhi koi review nahi — pehle review likhein!</p></div>';
   }
   html+='</div>';
+  const simApps=similarApps(app,6);
+  if(simApps.length>0){
+    html+='<div style="padding:4px 16px 20px;"><h3 style="font-size:14px;font-weight:800;color:#0F172A;margin-bottom:12px;">You May Also Like</h3>';
+    simApps.forEach(a=>{html+=appRowHTML(a);});
+    html+='</div>';
+  }
   document.getElementById('detail-content').innerHTML=html;
   if(instg){
     const lvl=setInterval(()=>{
