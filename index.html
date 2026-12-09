@@ -911,7 +911,8 @@ function doInstall(id,e){
   if(directLink&&directLink.trim()){
     if(typeof app.id==='number')bumpDownloadCount(app.id);
     if(!installed.includes(id))installed.push(id);
-    showDownloadSheet(app);
+    notify(app.name+" download page khul raha hai... 📦");
+    window.open(directLink,'_blank','noopener');
     updateInstallUI(id);
     return;
   }
@@ -1200,41 +1201,6 @@ function setupCatRotation(appsList){
   },400);
 }
 
-/* Professional download sheet — app ke andar download + processing bar */
-function showDownloadSheet(app){
-  closeDownloadSheet();
-  const direct=app.apkUrl&&/\.apk($|\?)/i.test(app.apkUrl);
-  const wrap=document.createElement('div');
-  wrap.id='download-sheet';
-  wrap.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center;';
-  wrap.innerHTML='<div style="background:#fff;width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:22px 20px 28px;animation:fadeUp .25s ease;">'
-    +'<div style="display:flex;align-items:center;gap:14px;">'+appIconHTML(app,60,17)
-    +'<div style="flex:1;min-width:0;"><p style="font-size:16px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(shortAppName(app.name))+'</p>'
-    +'<p id="dl-status" style="font-size:12px;color:#64748B;font-weight:600;margin-top:2px;">'+(direct?'Download shuru ho raha hai...':'Ye app Google Play Store se install hogi')+'</p></div>'
-    +'<button onclick="closeDownloadSheet()" style="background:#F1F5F9;border:none;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer;color:#64748B;">✕</button></div>'
-    +'<div style="height:10px;background:#EEF2F7;border-radius:99px;margin:20px 0 8px;overflow:hidden;"><div id="dl-bar" style="height:100%;width:'+(direct?'2':'0')+'%;background:linear-gradient(90deg,#1A73E8,#7C3AED);border-radius:99px;transition:width .4s ease;"></div></div>'
-    +'<div style="display:flex;justify-content:space-between;"><span id="dl-pct" style="font-size:12px;font-weight:800;color:#1A73E8;">'+(direct?'0%':'')+'</span><span style="font-size:11px;color:#94A3B8;font-weight:600;">OurApps secure download</span></div>'
-    +(direct?'':'<button onclick="window.open(\''+(app.externalUrl||'')+'\',\'_blank\',\'noopener\');closeDownloadSheet()" style="width:100%;margin-top:18px;padding:15px;border:none;border-radius:16px;background:linear-gradient(135deg,#1A73E8,#7C3AED);color:#fff;font-size:15px;font-weight:800;cursor:pointer;">Install — Google Play Store</button>')
-    +'</div>';
-  document.body.appendChild(wrap);
-  if(direct&&window.AndroidApp&&AndroidApp.downloadApk){
-    const dlId=AndroidApp.downloadApk(app.apkUrl,shortAppName(app.name).replace(/[^a-zA-Z0-9]/g,'')+'.apk');
-    const timer=setInterval(()=>{
-      const bar=document.getElementById('dl-bar'),pct=document.getElementById('dl-pct'),st=document.getElementById('dl-status');
-      if(!bar){clearInterval(timer);return;}
-      let pr=-1;try{pr=AndroidApp.downloadProgress(dlId);}catch(e){}
-      if(pr>=0&&pr<100){bar.style.width=pr+'%';pct.textContent=pr+'%';st.textContent='Download ho raha hai...';}
-      else if(pr>=100){bar.style.width='100%';pct.textContent='100%';st.textContent='Download mukammal — install karne ke liye tap karein';clearInterval(timer);
-        const btn=document.createElement('button');btn.textContent='Install Now';
-        btn.style.cssText='width:100%;margin-top:18px;padding:15px;border:none;border-radius:16px;background:linear-gradient(135deg,#16A34A,#059669);color:#fff;font-size:15px;font-weight:800;cursor:pointer;';
-        btn.onclick=()=>{try{AndroidApp.installDownloaded(dlId);}catch(e){}};
-        wrap.firstChild.appendChild(btn);}
-    },600);
-  }else if(direct){
-    window.open(app.apkUrl,'_blank','noopener');
-  }
-}
-function closeDownloadSheet(){const w=document.getElementById('download-sheet');if(w)w.remove();}
 function officialApps(){return apps.filter(a=>a.externalUrl&&a.iconUrl);}
 const POPULAR_PKGS=['com.lemon.lvoverseas','com.dts.freefireth','com.tencent.ig','com.openai.chatgpt','com.canva.editor','com.camerasideas.instashot','com.adobe.lrmobile','com.picsart.studio','com.roblox.client','com.kiloo.subwaysurf','com.king.candycrushsaga','com.spotify.music','com.netflix.mediaclient','com.duolingo','com.einnovation.temu','com.instagram.android','com.zhiliaoapp.musically','com.supercell.clashofclans','com.activision.callofduty.shooter','org.telegram.messenger'];
 function popularApps(n,skip){
