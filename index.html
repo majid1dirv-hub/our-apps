@@ -1357,7 +1357,7 @@ function renderCharts(){
       html+='<div onclick="openApp('+a.id+')" style="background:#fff;border:1.5px solid '+medal+'44;border-radius:18px;padding:14px 8px;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);"><div style="display:flex;justify-content:center;">'+appIconHTML(a,56,16)+'</div><p style="font-size:11px;font-weight:800;color:'+medal+';margin-top:8px;">#'+(i+1)+'</p><p style="font-size:11.5px;font-weight:800;color:#0F172A;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:10px;color:#94A3B8;font-weight:600;">⭐ '+a.rating+'</p></div>';
     });
     html+='</div>';
-    html+=appRowsHTML(freeApps.slice(3),true);
+    freeApps.slice(3).forEach((a,i)=>{html+=appRowHTML(a,i+4);});
     html+='</div>';
   }
 
