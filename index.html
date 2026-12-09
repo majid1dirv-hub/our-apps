@@ -1134,6 +1134,28 @@ function setupAutoScroll(id){
     requestAnimationFrame(step);
   },400);
 }
+
+/* Step-by-step page scroll: 7 second stable, phir agla group, 7 second stable...
+   Finger uthane ke 9 second baad dobara shuru. Shuruaat 6 second baad. */
+function setupStepScroll(id){
+  setTimeout(()=>{
+    const sc=document.getElementById(id);if(!sc||sc._stepScroll)return;sc._stepScroll=true;
+    let pausedUntil=Date.now()+6000;
+    const pause=()=>{pausedUntil=Date.now()+9000;};
+    sc.addEventListener('pointerdown',pause);
+    sc.addEventListener('pointerup',pause);
+    sc.addEventListener('touchstart',pause,{passive:true});
+    sc.addEventListener('touchend',pause,{passive:true});
+    sc.addEventListener('wheel',pause,{passive:true});
+    const timer=setInterval(()=>{
+      if(!document.body.contains(sc)){clearInterval(timer);return;}
+      if(Date.now()<pausedUntil)return;
+      const max=sc.scrollWidth-sc.clientWidth;
+      if(sc.scrollLeft>=max-10)sc.scrollTo({left:0,behavior:'smooth'});
+      else sc.scrollBy({left:sc.clientWidth*0.86,behavior:'smooth'});
+    },7000);
+  },400);
+}
 function officialApps(){return apps.filter(a=>a.externalUrl&&a.iconUrl);}
 const POPULAR_PKGS=['com.lemon.lvoverseas','com.dts.freefireth','com.tencent.ig','com.openai.chatgpt','com.canva.editor','com.camerasideas.instashot','com.adobe.lrmobile','com.picsart.studio','com.roblox.client','com.kiloo.subwaysurf','com.king.candycrushsaga','com.spotify.music','com.netflix.mediaclient','com.duolingo','com.einnovation.temu','com.instagram.android','com.zhiliaoapp.musically','com.supercell.clashofclans','com.activision.callofduty.shooter','org.telegram.messenger'];
 function popularApps(n,skip){
@@ -1221,19 +1243,7 @@ function renderHome(){
         html+='<div onclick="openApp('+a.id+')" style="scroll-snap-align:start;background:linear-gradient(135deg,'+a.color+'12,'+a.color+'06);border:1px solid '+a.color+'20;border-radius:18px;padding:12px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;">'+appIconHTML(a,48,14)+'<div style="flex:1;min-width:0;"><p style="font-size:13px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(a.name)+'</p><p style="font-size:11px;color:#64748B;margin:2px 0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(a.developer)+'</p><p style="font-size:10px;color:#94A3B8;">⭐ '+a.rating+' • '+escapeHtml(a.category)+'</p></div><span style="background:'+a.color+'18;color:'+a.color+';padding:4px 10px;border-radius:99px;font-size:9px;font-weight:800;">'+escapeHtml(a.badge||'FREE')+'</span></div>';
       });
       html+='</div>';
-      setTimeout(()=>{
-        const sc=document.getElementById('featuredScroll');if(!sc)return;
-        if(window._featuredTimer)clearInterval(window._featuredTimer);
-        let pausedUntil=0;
-        sc.addEventListener('pointerdown',()=>{pausedUntil=Date.now()+20000;});
-        window._featuredTimer=setInterval(()=>{
-          if(!document.body.contains(sc)){clearInterval(window._featuredTimer);return;}
-          if(Date.now()<pausedUntil)return;
-          const max=sc.scrollWidth-sc.clientWidth;
-          if(sc.scrollLeft>=max-10)sc.scrollTo({left:0,behavior:'smooth'});
-          else sc.scrollBy({left:sc.clientWidth*0.86,behavior:'smooth'});
-        },11000);
-      },500);
+      setupStepScroll('featuredScroll');
     }
     /* TOP CHARTS */
     html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:10px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Top Charts</h3><button class="see-all" onclick="switchTab(\'charts\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
@@ -1319,7 +1329,7 @@ function renderCategories(){
   const scrollApps=list.slice(active==='All'?18:9,(active==='All'?18:9)+24);
   if(scrollApps.length>0){
     html+='<div style="padding:0 16px 10px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">More to Explore</h3></div>';
-    html+='<div style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:78%;gap:2px 14px;overflow-x:auto;padding:0 16px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
+    html+='<div id="exploreMoreScroll" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:78%;gap:2px 14px;overflow-x:auto;padding:0 16px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
     scrollApps.forEach(a=>{html+='<div style="scroll-snap-align:start;">'+appRowHTML(a)+'</div>';});
     html+='</div>';
   }
@@ -1330,6 +1340,7 @@ function renderCategories(){
   }
   el.innerHTML=html;
   setupAutoScroll('allRowScroll');
+  setupStepScroll('exploreMoreScroll');
 }
 
 /* ════ CHARTS ════ */
