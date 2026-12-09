@@ -1108,6 +1108,32 @@ function formatRealDownloads(raw){
   if(v>=1000)return Math.floor(v/1000)+'K+';
   return null;
 }
+
+/* Smooth continuous auto-scroll: rukta hai jab user chhoye/drag kare,
+   12 second chhodne ke baad khud dobara shuru ho jata hai. */
+function setupAutoScroll(id){
+  setTimeout(()=>{
+    const sc=document.getElementById(id);if(!sc)return;
+    if(sc._autoScroll)return;sc._autoScroll=true;
+    let pausedUntil=0,last=performance.now(),pos=sc.scrollLeft;
+    const pause=()=>{pausedUntil=Date.now()+12000;pos=sc.scrollLeft;};
+    sc.addEventListener('pointerdown',pause);
+    sc.addEventListener('touchstart',pause,{passive:true});
+    sc.addEventListener('wheel',pause,{passive:true});
+    function step(now){
+      if(!document.body.contains(sc))return;
+      const dt=Math.min(now-last,50);last=now;
+      if(Date.now()>=pausedUntil){
+        pos+=dt*0.035;
+        const half=sc.scrollWidth/2;
+        if(pos>=half)pos-=half;
+        sc.scrollLeft=pos;
+      }else{pos=sc.scrollLeft;}
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  },400);
+}
 function officialApps(){return apps.filter(a=>a.externalUrl&&a.iconUrl);}
 const POPULAR_PKGS=['com.lemon.lvoverseas','com.dts.freefireth','com.tencent.ig','com.openai.chatgpt','com.canva.editor','com.camerasideas.instashot','com.adobe.lrmobile','com.picsart.studio','com.roblox.client','com.kiloo.subwaysurf','com.king.candycrushsaga','com.spotify.music','com.netflix.mediaclient','com.duolingo','com.einnovation.temu','com.instagram.android','com.zhiliaoapp.musically','com.supercell.clashofclans','com.activision.callofduty.shooter','org.telegram.messenger'];
 function popularApps(n,skip){
@@ -1142,10 +1168,10 @@ function renderHome(){
     html+='<div class="hero-card" style="padding-top:14px;">'+'<div class="hero-orb-1"></div><div class="hero-orb-2"></div>'+'<h2 class="hero-title" style="animation:slideRight .5s ease both;">Discover<br/>Amazing Apps</h2>'+'<p class="hero-sub" style="animation:slideRight .5s .1s ease both;">Explore free apps and games</p>'+'<div class="hero-actions" style="animation:fadeUp .5s .2s ease both;"><button class="hero-btn-primary" onclick="switchTab(\'categories\')">Explore Now</button><button class="hero-btn-sec" onclick="switchTab(\'charts\')">Top Charts</button></div>'+'<div class="hero-float-icon">📱</div>'+'</div>';
     /* RECOMMENDED */
     html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">'+(topInterestCategory()?'Recommended For You':'Recommended')+'</h3><button class="see-all" onclick="switchTab(\'charts\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
-    html+='<div style="display:flex;gap:14px;overflow-x:auto;padding:0 16px 18px;scrollbar-width:none;scroll-padding-left:16px;-webkit-overflow-scrolling:touch;">';
+    html+='<div id="recScroll" style="display:flex;gap:14px;overflow-x:auto;padding:0 16px 18px;scrollbar-width:none;scroll-padding-left:16px;-webkit-overflow-scrolling:touch;">';
     /* Recommended: is_recommended flag se ya fallback to first 6 */
     const recList=recommendedApps(10);
-    recList.forEach(a=>{
+    recList.concat(recList).forEach(a=>{
       const icon=a.iconUrl?'<div style="width:68px;height:68px;border-radius:20px;overflow:hidden;margin:0 auto 6px;box-shadow:0 4px 14px rgba(0,0,0,.12);background:#E8EDF5;"><img src="'+a.iconUrl+'" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.style.background=\''+a.color+'15\';this.outerHTML=\'<div style=&quot;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:36px;&quot;>'+a.icon+'</div>\'"/></div>':'<div class="rec-icon" style="background:'+a.color+'15;border:1px solid '+a.color+'20;">'+a.icon+'</div>';
       html+='<div class="rec-card" onclick="openApp('+a.id+')">'+icon+'<p style="font-size:10px;color:#374151;font-weight:700;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9px;color:#94A3B8;font-weight:500;">⭐ '+a.rating+'</p></div>';
     });
@@ -1221,6 +1247,7 @@ function renderHome(){
     html+='<section class="seo-home-block" aria-label="About OurApps"><h2>Discover apps and games on OurApps</h2><p>OurApps helps you discover apps across Games, Entertainment, Social, Education, Health, Art &amp; Design and Shopping. Explore app details, ratings, categories, charts and download information.</p><ul><li>Browse apps by category and discover new releases.</li><li>Compare app information, ratings and download counts.</li><li>Explore top charts and featured apps.</li></ul></section>';
   }
   el.innerHTML=html;
+  setupAutoScroll('recScroll');
   if(showSearch){const inp=document.getElementById('search-input');if(inp)inp.focus();}
 }
 
@@ -1275,8 +1302,8 @@ function renderCategories(){
   /* All mein: sirf 1 row, right side scroll, sirf icon. Baqi categories: 3 rows x 3 */
   if(active==='All'){
     const rowApps=list.slice(0,18);
-    html+='<div style="display:flex;gap:12px;overflow-x:auto;padding:2px 16px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
-    rowApps.forEach(a=>{
+    html+='<div id="allRowScroll" style="display:flex;gap:12px;overflow-x:auto;padding:2px 16px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding-left:16px;">';
+    rowApps.concat(rowApps).forEach(a=>{
       html+='<div onclick="openApp('+a.id+')" aria-label="'+escapeHtml(a.name)+'" style="flex:0 0 auto;scroll-snap-align:start;background:#fff;border:1px solid #EEF2F7;border-radius:20px;padding:16px 18px;cursor:pointer;box-shadow:0 3px 12px rgba(15,23,42,.05);display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div>';
     });
     html+='</div>';
@@ -1302,6 +1329,7 @@ function renderCategories(){
     html+='<div style="padding:0 16px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;margin-bottom:10px;">All '+(active==='All'?'Apps':escapeHtml(active))+'</h3>'+appRowsHTML(restApps,false)+'</div>';
   }
   el.innerHTML=html;
+  setupAutoScroll('allRowScroll');
 }
 
 /* ════ CHARTS ════ */
