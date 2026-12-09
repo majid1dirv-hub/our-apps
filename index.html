@@ -1140,7 +1140,7 @@ function setupAutoScroll(id){
 function setupStepScroll(id){
   setTimeout(()=>{
     const sc=document.getElementById(id);if(!sc||sc._stepScroll)return;sc._stepScroll=true;
-    let pausedUntil=Date.now()+6000;
+    let pausedUntil=Date.now()+5000;
     const pause=()=>{pausedUntil=Date.now()+9000;};
     sc.addEventListener('pointerdown',pause);
     sc.addEventListener('pointerup',pause);
@@ -1153,8 +1153,17 @@ function setupStepScroll(id){
       const max=sc.scrollWidth-sc.clientWidth;
       if(sc.scrollLeft>=max-10)sc.scrollTo({left:0,behavior:'smooth'});
       else sc.scrollBy({left:sc.clientWidth*0.86,behavior:'smooth'});
-    },7000);
+    },5000);
   },400);
+}
+
+function podiumHTML(list){
+  let h='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;">';
+  list.slice(0,3).forEach((a,i)=>{
+    const medal=['#F59E0B','#94A3B8','#D97706'][i];
+    h+='<div onclick="openApp('+a.id+')" style="background:#fff;border:1.5px solid '+medal+'44;border-radius:18px;padding:14px 8px;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);"><div style="display:flex;justify-content:center;">'+appIconHTML(a,56,16)+'</div><p style="font-size:11px;font-weight:800;color:'+medal+';margin-top:8px;">#'+(i+1)+'</p><p style="font-size:11.5px;font-weight:800;color:#0F172A;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:10px;color:#94A3B8;font-weight:600;">⭐ '+a.rating+'</p></div>';
+  });
+  return h+'</div>';
 }
 function officialApps(){return apps.filter(a=>a.externalUrl&&a.iconUrl);}
 const POPULAR_PKGS=['com.lemon.lvoverseas','com.dts.freefireth','com.tencent.ig','com.openai.chatgpt','com.canva.editor','com.camerasideas.instashot','com.adobe.lrmobile','com.picsart.studio','com.roblox.client','com.kiloo.subwaysurf','com.king.candycrushsaga','com.spotify.music','com.netflix.mediaclient','com.duolingo','com.einnovation.temu','com.instagram.android','com.zhiliaoapp.musically','com.supercell.clashofclans','com.activision.callofduty.shooter','org.telegram.messenger'];
@@ -1378,7 +1387,7 @@ function renderCharts(){
     html+='<div style="padding:0 16px 8px;">';
     html+='<div style="background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border-radius:16px;padding:12px 14px;margin-bottom:14px;border:1px solid #FED7AA;display:flex;align-items:center;gap:10px;">';
     html+='<span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#EA580C22;flex-shrink:0;">'+chartSvg('grossing',20,'#EA580C')+'</span><div><div style="font-size:13px;font-weight:800;color:#9A3412;">Top Grossing</div><div style="font-size:11px;color:#EA580C;font-weight:500;margin-top:1px;">سب سے مقبول اور زیادہ استعمال ہونے والی ایپس</div></div></div>';
-    html+=appRowsHTML(grossApps,true);
+    html+=podiumHTML(grossApps);grossApps.slice(3).forEach((a,i)=>{html+=appRowHTML(a,i+4);});
     html+='</div>';
   }
 
@@ -1417,7 +1426,7 @@ function renderCharts(){
     } else {
       trendApps=popularApps(100,0).slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
     }
-    html+=appRowsHTML(trendApps,true);
+    html+=podiumHTML(trendApps);trendApps.slice(3).forEach((a,i)=>{html+=appRowHTML(a,i+4);});
     html+='</div>';
   }
 
