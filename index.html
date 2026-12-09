@@ -1096,7 +1096,8 @@ function rotatingApps(n){
   const pool=officialApps().slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
   if(pool.length<=n)return pool;
   const period=Math.floor(Date.now()/(6*60*60*1000));
-  const start=(period*n)%pool.length;
+  let seed=0;try{seed=Number(localStorage.getItem('ourapps_visitor_seed')||0);if(!seed){seed=Math.floor(Math.random()*100000);localStorage.setItem('ourapps_visitor_seed',String(seed));}}catch(e){}
+  const start=((period*n)+seed)%pool.length;
   const out=[];
   for(let i=0;i<n;i++)out.push(pool[(start+i)%pool.length]);
   return out;
@@ -1186,14 +1187,27 @@ function renderHome(){
       },400);
     }
     /* FEATURED BADGE APPS — Admin se is_featured=true mark ki gayi apps */
-    const featured=rotatingApps(5);
+    const featured=rotatingApps(24);
     if(featured.length>0){
       html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Featured Free</h3><span style="font-size:10px;background:#EFF6FF;color:#1A73E8;padding:3px 10px;border-radius:99px;font-weight:700;">FREE</span></div>';
-      html+='<div style="padding:0 16px;margin-bottom:16px;">';
+      html+='<div id="featuredScroll" style="display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-auto-columns:86%;gap:10px 12px;overflow-x:auto;padding:2px 16px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;">';
       featured.forEach((a,idx)=>{
-        html+='<div onclick="openApp('+a.id+')" style="background:linear-gradient(135deg,'+a.color+'12,'+a.color+'06);border:1px solid '+a.color+'20;border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;cursor:pointer;animation:fadeUp .3s '+(idx*.1)+'s ease both;transition:all .2s;">'+appIconHTML(a,52,14)+'<div style="flex:1;"><p style="font-size:13px;font-weight:800;color:#0F172A;">'+escapeHtml(a.name)+'</p><p style="font-size:11px;color:#64748B;margin:2px 0;font-weight:500;">'+escapeHtml(a.developer)+'</p><p style="font-size:10px;color:#94A3B8;">⭐ '+a.rating+' • '+a.downloads+'</p></div><span style="background:'+a.color+'18;color:'+a.color+';padding:4px 10px;border-radius:99px;font-size:9px;font-weight:800;">'+escapeHtml(a.badge)+'</span></div>';
+        html+='<div onclick="openApp('+a.id+')" style="scroll-snap-align:start;background:linear-gradient(135deg,'+a.color+'12,'+a.color+'06);border:1px solid '+a.color+'20;border-radius:18px;padding:12px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;">'+appIconHTML(a,48,14)+'<div style="flex:1;min-width:0;"><p style="font-size:13px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(a.name)+'</p><p style="font-size:11px;color:#64748B;margin:2px 0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(a.developer)+'</p><p style="font-size:10px;color:#94A3B8;">⭐ '+a.rating+' • '+escapeHtml(a.category)+'</p></div><span style="background:'+a.color+'18;color:'+a.color+';padding:4px 10px;border-radius:99px;font-size:9px;font-weight:800;">'+escapeHtml(a.badge||'FREE')+'</span></div>';
       });
       html+='</div>';
+      setTimeout(()=>{
+        const sc=document.getElementById('featuredScroll');if(!sc)return;
+        if(window._featuredTimer)clearInterval(window._featuredTimer);
+        let pausedUntil=0;
+        sc.addEventListener('pointerdown',()=>{pausedUntil=Date.now()+20000;});
+        window._featuredTimer=setInterval(()=>{
+          if(!document.body.contains(sc)){clearInterval(window._featuredTimer);return;}
+          if(Date.now()<pausedUntil)return;
+          const max=sc.scrollWidth-sc.clientWidth;
+          if(sc.scrollLeft>=max-10)sc.scrollTo({left:0,behavior:'smooth'});
+          else sc.scrollBy({left:sc.clientWidth*0.86,behavior:'smooth'});
+        },11000);
+      },500);
     }
     /* TOP CATEGORIES */
     html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Top Categories</h3><button class="see-all" onclick="switchTab(\'categories\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
