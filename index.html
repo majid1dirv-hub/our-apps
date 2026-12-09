@@ -1142,7 +1142,7 @@ function renderHome(){
     html+='<div class="hero-card" style="padding-top:14px;">'+'<div class="hero-orb-1"></div><div class="hero-orb-2"></div>'+'<h2 class="hero-title" style="animation:slideRight .5s ease both;">Discover<br/>Amazing Apps</h2>'+'<p class="hero-sub" style="animation:slideRight .5s .1s ease both;">Explore free apps and games</p>'+'<div class="hero-actions" style="animation:fadeUp .5s .2s ease both;"><button class="hero-btn-primary" onclick="switchTab(\'categories\')">Explore Now</button><button class="hero-btn-sec" onclick="switchTab(\'charts\')">Top Charts</button></div>'+'<div class="hero-float-icon">📱</div>'+'</div>';
     /* RECOMMENDED */
     html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">'+(topInterestCategory()?'Recommended For You':'Recommended')+'</h3><button class="see-all" onclick="switchTab(\'charts\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
-    html+='<div style="display:flex;gap:14px;overflow-x:auto;padding:0 16px 18px;scrollbar-width:none;">';
+    html+='<div style="display:flex;gap:14px;overflow-x:auto;padding:0 16px 18px;scrollbar-width:none;scroll-padding-left:16px;-webkit-overflow-scrolling:touch;">';
     /* Recommended: is_recommended flag se ya fallback to first 6 */
     const recList=recommendedApps(10);
     recList.forEach(a=>{
@@ -1190,7 +1190,7 @@ function renderHome(){
     const featured=rotatingApps(24);
     if(featured.length>0){
       html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Featured Free</h3><span style="font-size:10px;background:#EFF6FF;color:#1A73E8;padding:3px 10px;border-radius:99px;font-weight:700;">FREE</span></div>';
-      html+='<div id="featuredScroll" style="display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-auto-columns:86%;gap:10px 12px;overflow-x:auto;padding:2px 16px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;">';
+      html+='<div id="featuredScroll" style="display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-auto-columns:86%;gap:10px 12px;overflow-x:auto;padding:2px 16px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
       featured.forEach((a,idx)=>{
         html+='<div onclick="openApp('+a.id+')" style="scroll-snap-align:start;background:linear-gradient(135deg,'+a.color+'12,'+a.color+'06);border:1px solid '+a.color+'20;border-radius:18px;padding:12px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;">'+appIconHTML(a,48,14)+'<div style="flex:1;min-width:0;"><p style="font-size:13px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(a.name)+'</p><p style="font-size:11px;color:#64748B;margin:2px 0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(a.developer)+'</p><p style="font-size:10px;color:#94A3B8;">⭐ '+a.rating+' • '+escapeHtml(a.category)+'</p></div><span style="background:'+a.color+'18;color:'+a.color+';padding:4px 10px;border-radius:99px;font-size:9px;font-weight:800;">'+escapeHtml(a.badge||'FREE')+'</span></div>';
       });
@@ -1283,7 +1283,7 @@ function renderCategories(){
   const scrollApps=list.slice(8,8+24);
   if(scrollApps.length>0){
     html+='<div style="padding:0 16px 10px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">More to Explore</h3></div>';
-    html+='<div style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:78%;gap:2px 14px;overflow-x:auto;padding:0 16px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;">';
+    html+='<div style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:78%;gap:2px 14px;overflow-x:auto;padding:0 16px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
     scrollApps.forEach(a=>{html+='<div style="scroll-snap-align:start;">'+appRowHTML(a)+'</div>';});
     html+='</div>';
   }
