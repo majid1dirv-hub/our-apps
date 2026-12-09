@@ -1165,6 +1165,41 @@ function podiumHTML(list){
   });
   return h+'</div>';
 }
+
+/* Category grid rotation: 6 icons upar se aate hain, neeche ja kar ghayab,
+   phir agle 6 — step by step, magic style. */
+function catGridHTML(list){
+  return list.map(a=>'<div onclick="openApp('+a.id+')" aria-label="'+escapeHtml(a.name)+'" style="background:#fff;border:1px solid #EEF2F7;border-radius:20px;padding:16px 8px;cursor:pointer;box-shadow:0 3px 12px rgba(15,23,42,.05);display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div>').join('');
+}
+function setupCatRotation(appsList){
+  setTimeout(()=>{
+    const grid=document.getElementById('catGrid');if(!grid||appsList.length<=6)return;
+    if(window._catRotateTimer)clearInterval(window._catRotateTimer);
+    let idx=6,pausedUntil=Date.now()+5000;
+    const pause=()=>{pausedUntil=Date.now()+9000;};
+    grid.addEventListener('pointerdown',pause);
+    grid.addEventListener('touchstart',pause,{passive:true});
+    window._catRotateTimer=setInterval(()=>{
+      if(!document.body.contains(grid)){clearInterval(window._catRotateTimer);return;}
+      if(Date.now()<pausedUntil)return;
+      grid.style.transition='transform .55s ease,opacity .55s ease';
+      grid.style.transform='translateY(26px)';grid.style.opacity='0';
+      setTimeout(()=>{
+        if(!document.body.contains(grid))return;
+        const next=[];
+        for(let i=0;i<6;i++)next.push(appsList[(idx+i)%appsList.length]);
+        idx=(idx+6)%appsList.length;
+        grid.innerHTML=catGridHTML(next);
+        grid.style.transition='none';
+        grid.style.transform='translateY(-26px)';grid.style.opacity='0';
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          grid.style.transition='transform .55s ease,opacity .55s ease';
+          grid.style.transform='translateY(0)';grid.style.opacity='1';
+        }));
+      },560);
+    },5000);
+  },400);
+}
 function officialApps(){return apps.filter(a=>a.externalUrl&&a.iconUrl);}
 const POPULAR_PKGS=['com.lemon.lvoverseas','com.dts.freefireth','com.tencent.ig','com.openai.chatgpt','com.canva.editor','com.camerasideas.instashot','com.adobe.lrmobile','com.picsart.studio','com.roblox.client','com.kiloo.subwaysurf','com.king.candycrushsaga','com.spotify.music','com.netflix.mediaclient','com.duolingo','com.einnovation.temu','com.instagram.android','com.zhiliaoapp.musically','com.supercell.clashofclans','com.activision.callofduty.shooter','org.telegram.messenger'];
 function popularApps(n,skip){
@@ -1327,15 +1362,11 @@ function renderCategories(){
     });
     html+='</div>';
   }else{
-    const gridApps=list.slice(0,9);
-    html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:0 16px 18px;">';
-    gridApps.forEach(a=>{
-      html+='<div onclick="openApp('+a.id+')" aria-label="'+escapeHtml(a.name)+'" style="background:#fff;border:1px solid #EEF2F7;border-radius:20px;padding:16px 8px;cursor:pointer;box-shadow:0 3px 12px rgba(15,23,42,.05);display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div>';
-    });
-    html+='</div>';
+    html+='<div id="catGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:0 16px 18px;">'+catGridHTML(list.slice(0,6))+'</div>';
+    window._catRotateList=list;
   }
   /* Phir Play Store style: 3 rows, left/right scroll */
-  const scrollApps=list.slice(active==='All'?18:9,(active==='All'?18:9)+24);
+  const scrollApps=list.slice(active==='All'?18:6,(active==='All'?18:6)+24);
   if(scrollApps.length>0){
     html+='<div style="padding:0 16px 10px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">More to Explore</h3></div>';
     html+='<div id="exploreMoreScroll" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:78%;gap:2px 14px;overflow-x:auto;padding:0 16px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
@@ -1343,13 +1374,14 @@ function renderCategories(){
     html+='</div>';
   }
   /* Baqi apps neeche row by row */
-  const restApps=list.slice((active==='All'?18:9)+24,(active==='All'?18:9)+24+30);
+  const restApps=list.slice((active==='All'?18:6)+24,(active==='All'?18:6)+24+30);
   if(restApps.length>0){
     html+='<div style="padding:0 16px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;margin-bottom:10px;">All '+(active==='All'?'Apps':escapeHtml(active))+'</h3>'+appRowsHTML(restApps,false)+'</div>';
   }
   el.innerHTML=html;
   setupAutoScroll('allRowScroll');
   setupStepScroll('exploreMoreScroll');
+  if(window._catRotateList)setupCatRotation(window._catRotateList);
 }
 
 /* ════ CHARTS ════ */
