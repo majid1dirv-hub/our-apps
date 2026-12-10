@@ -1116,7 +1116,7 @@ function setupAutoScroll(id){
     const sc=document.getElementById(id);if(!sc)return;
     if(sc._autoScroll)return;sc._autoScroll=true;
     let pausedUntil=0,last=performance.now(),pos=sc.scrollLeft;
-    const pause=()=>{pausedUntil=Date.now()+12000;pos=sc.scrollLeft;};
+    const pause=()=>{pausedUntil=Date.now()+3000;pos=sc.scrollLeft;};
     sc.addEventListener('pointerdown',pause);
     sc.addEventListener('touchstart',pause,{passive:true});
     sc.addEventListener('wheel',pause,{passive:true});
@@ -1141,7 +1141,7 @@ function setupStepScroll(id){
   setTimeout(()=>{
     const sc=document.getElementById(id);if(!sc||sc._stepScroll)return;sc._stepScroll=true;
     let pausedUntil=Date.now()+5000;
-    const pause=()=>{pausedUntil=Date.now()+9000;};
+    const pause=()=>{pausedUntil=Date.now()+3000;};
     sc.addEventListener('pointerdown',pause);
     sc.addEventListener('pointerup',pause);
     sc.addEventListener('touchstart',pause,{passive:true});
@@ -1176,7 +1176,7 @@ function setupCatRotation(appsList){
     const grid=document.getElementById('catGrid');if(!grid||appsList.length<=6)return;
     if(window._catRotateTimer)clearInterval(window._catRotateTimer);
     let idx=6,pausedUntil=Date.now()+5000;
-    const pause=()=>{pausedUntil=Date.now()+9000;};
+    const pause=()=>{pausedUntil=Date.now()+3000;};
     grid.addEventListener('pointerdown',pause);
     grid.addEventListener('touchstart',pause,{passive:true});
     window._catRotateTimer=setInterval(()=>{
