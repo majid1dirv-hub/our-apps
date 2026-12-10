@@ -32,7 +32,7 @@ html,body{
   overflow:hidden;
 }
 body{
-  background:#F8FAFF;
+  background:#FFFFFF;
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;
   display:flex;align-items:center;justify-content:center;
   position:fixed;inset:0;width:100%;
@@ -119,7 +119,7 @@ select{appearance:none;}
    شامل نہ کریں۔ */
 #phone{
   width:100%;height:100%;
-  background:#F8FAFF;
+  background:#FFFFFF;
   overflow:hidden;
   position:relative;display:flex;flex-direction:column;
   flex-shrink:0;
@@ -1294,13 +1294,13 @@ function renderHome(){
     const promoBanners=(typeof HOME_BANNERS!=='undefined'?HOME_BANNERS:[]).filter(b=>b.app_id);
     const heroApps=promoBanners.length?promoBanners.map(b=>apps.find(a=>a.id===b.app_id)).filter(Boolean):popularApps(3,0);
     const heroThemes={blue:'linear-gradient(135deg,#1A73E8,#7C3AED)',orange:'linear-gradient(135deg,#EA580C,#DB2777)',green:'linear-gradient(135deg,#059669,#0891B2)',dark:'linear-gradient(135deg,#0F172A,#334155)',pink:'linear-gradient(135deg,#DB2777,#9333EA)',gold:'linear-gradient(135deg,#D97706,#B45309)'};
-    html+='<div id="heroCarousel" style="display:flex;gap:12px;overflow-x:auto;padding:4px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
+    html+='<div id="heroCarousel" style="background:#FFFFFF;display:flex;gap:12px;overflow-x:auto;padding:4px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
     heroApps.forEach((a,hi)=>{
       const grads=(promoBanners[hi]&&heroThemes[promoBanners[hi].theme])||['linear-gradient(135deg,#1A73E8,#7C3AED)','linear-gradient(135deg,#EA580C,#DB2777)','linear-gradient(135deg,#059669,#0891B2)'][hi%3];
       html+='<div onclick="openApp('+a.id+')" style="scroll-snap-align:start;flex:0 0 88%;background:'+grads+';border-radius:24px;padding:22px;color:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 12px 28px rgba(26,115,232,.28);">'
         +'<div style="position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.14);"></div>'
         +'<div style="display:flex;align-items:center;gap:14px;position:relative;">'+appIconHTML(a,64,18)
-        +'<div style="min-width:0;"><p style="font-size:11px;font-weight:800;letter-spacing:1.5px;opacity:.85;">'+(promoBanners.length?'PROMOTED • DOWNLOAD FREE':'#'+(hi+1)+' TRENDING')+'</p>'
+        +'<div style="min-width:0;"><p style="font-size:11px;font-weight:800;letter-spacing:1.5px;opacity:.85;">'+(promoBanners.length?'DOWNLOAD FREE':'#'+(hi+1)+' TRENDING')+'</p>'
         +'<p style="font-size:20px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(shortAppName(a.name))+'</p>'
         +'<p style="font-size:12px;opacity:.9;font-weight:600;">⭐ '+a.rating+' • '+escapeHtml(a.category)+'</p></div></div>'
         +'<button style="margin-top:16px;background:#fff;color:#1A73E8;border:none;padding:10px 22px;border-radius:99px;font-size:13px;font-weight:800;cursor:pointer;position:relative;">Install — Free</button></div>';
