@@ -4062,7 +4062,7 @@ function renderDashboard() {
     const sorted=[...store.apps].sort((a,b)=>(b.downloads||0)-(a.downloads||0)).slice(0,4);
     ta.innerHTML=sorted.map((a,i)=>`
       <div class="flex items-center gap-12" style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04)${i===sorted.length-1?';border:none':''}">
-        <div style="font-size:20px">${a.icon||'📱'}</div>
+        <div style="width:42px;height:42px;border-radius:12px;overflow:hidden;background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${a.iconUrl?`<img src="${a.iconUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.outerHTML='📱'">`:(a.icon||'📱')}</div>
         <div style="flex:1">
           <div style="font-size:13px;font-weight:600;color:var(--text-primary)">${a.name}</div>
           <div style="font-size:11px;color:var(--text-muted)">${(a.downloads||0).toLocaleString()} downloads</div>
@@ -4131,7 +4131,7 @@ function renderAppsTable() {
     return `<tr data-app-id="${app.id}" class="${isSelected?'selected-row':''}">
       <td class="cb-cell"><div class="row-checkbox-wrap"><input type="checkbox" class="row-checkbox app-row-cb" data-id="${app.id}" ${isSelected?'checked':''} onchange="toggleAppRow(${app.id},this.checked)"></div></td>
       <td><div class="app-info">
-        <div class="app-row-icon">${app.icon||'📱'}</div>
+        <div class="app-row-icon" style="overflow:hidden;padding:0;">${app.iconUrl?`<img src="${app.iconUrl}" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.outerHTML='📱'">`:(app.icon||'📱')}</div>
         <div><div class="app-name">${sanitize(app.name)}</div><div class="app-pkg">${sanitize(app.pkg)}</div></div>
       </div></td>
       <td><span style="font-size:13px;color:var(--text-secondary)">${sanitize(app.vname)} <span style="color:var(--text-muted)">(${app.vcode})</span></span></td>
