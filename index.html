@@ -1210,6 +1210,39 @@ function fitScreenshot(img){
   else if(ratio>0.85){card.style.width='220px';card.style.height='220px';}
   else{card.style.width='148px';card.style.height='264px';}
 }
+
+/* Home endless feed: neeche jate jao, apps aati rahengi, darmiyan mein left-right rows */
+function setupHomeFeed(){
+  const feed=document.getElementById('homeFeed'),sent=document.getElementById('homeFeedSentinel');
+  if(!feed||!sent||feed._ready)return;feed._ready=true;
+  const pool=officialApps().slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
+  const cats=[...new Set(pool.map(a=>a.category).filter(Boolean))];
+  let batch=0;
+  function addBatch(){
+    if(!document.body.contains(feed))return;
+    const cat=cats[batch%cats.length];
+    const start=(batch*17)%Math.max(pool.length,1);
+    const slice=[];for(let i=0;i<10;i++)slice.push(pool[(start+i)%pool.length]);
+    const stripApps=pool.filter(a=>a.category===cat).slice(0,12);
+    let h='<div style="display:flex;justify-content:space-between;align-items:center;padding:16px 16px 10px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">'+escapeHtml(cat)+'</h3><button onclick="openCat(\''+escapeHtml(cat)+'\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
+    h+='<div class="feedStrip" style="display:flex;gap:14px;overflow-x:auto;padding:2px 16px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding-left:16px;">';
+    stripApps.concat(stripApps).forEach(a=>{
+      h+='<div onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">⭐ '+a.rating+'</p></div>';
+    });
+    h+='</div><div style="padding:0 16px;">';
+    slice.forEach(a=>{h+=appRowHTML(a);});
+    h+='</div>';
+    const div=document.createElement('div');div.innerHTML=h;feed.appendChild(div);
+    const strip=div.querySelector('.feedStrip');
+    if(strip){strip.id='feedStrip'+batch;setupAutoScroll(strip.id);}
+    batch++;
+  }
+  addBatch();addBatch();
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting)addBatch();});
+  },{rootMargin:'600px'});
+  io.observe(sent);
+}
 function officialApps(){return apps.filter(a=>a.externalUrl&&a.iconUrl);}
 const POPULAR_PKGS=['com.lemon.lvoverseas','com.dts.freefireth','com.tencent.ig','com.openai.chatgpt','com.canva.editor','com.camerasideas.instashot','com.adobe.lrmobile','com.picsart.studio','com.roblox.client','com.kiloo.subwaysurf','com.king.candycrushsaga','com.spotify.music','com.netflix.mediaclient','com.duolingo','com.einnovation.temu','com.instagram.android','com.zhiliaoapp.musically','com.supercell.clashofclans','com.activision.callofduty.shooter','org.telegram.messenger'];
 function popularApps(n,skip){
@@ -1307,11 +1340,11 @@ function renderHome(){
     });
     html+='</div><div style="padding:0 16px;">';
     popularApps(10,0).forEach((a,i)=>{html+=appRowHTML(a,i+1);});
-    html+='</div>';
-    html+='<section class="seo-home-block" aria-label="About OurApps"><h2>Discover apps and games on OurApps</h2><p>OurApps helps you discover apps across Games, Entertainment, Social, Education, Health, Art &amp; Design and Shopping. Explore app details, ratings, categories, charts and download information.</p><ul><li>Browse apps by category and discover new releases.</li><li>Compare app information, ratings and download counts.</li><li>Explore top charts and featured apps.</li></ul></section>';
+    html+='</div><div id="homeFeed"></div><div id="homeFeedSentinel" style="height:30px;"></div>';
   }
   el.innerHTML=html;
   setupAutoScroll('recScroll');
+  setupHomeFeed();
   if(showSearch){const inp=document.getElementById('search-input');if(inp)inp.focus();}
 }
 
