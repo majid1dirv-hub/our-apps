@@ -3,8 +3,8 @@ self.addEventListener('push',function(e){
   try{d=Object.assign(d,e.data.json());}catch(err){}
   e.waitUntil(self.registration.showNotification(d.title,{
     body:d.body,
-    icon:'https://our-apps.pages.dev/favicon.ico',
-    badge:'https://our-apps.pages.dev/favicon.ico',
+    icon:'https://our-apps.pages.dev/icon.svg',
+    badge:'https://our-apps.pages.dev/icon.svg',
     data:{url:d.url}
   }));
 });

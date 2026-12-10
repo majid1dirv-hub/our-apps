@@ -2152,7 +2152,7 @@ tr.selected-row td{background:rgba(124,58,237,0.07) !important}
             </div>
           </div>
 
-          <button class="btn btn-primary" id="notifSendBtn" onclick="sendNotification();sendPushNotification()"><i class="fa fa-paper-plane"></i> Send to User App</button>
+          <button class="btn btn-primary" id="notifSendBtn" onclick="sendNotification();if(typeof notifMode==='undefined'||notifMode!=='schedule')sendPushNotification()"><i class="fa fa-paper-plane"></i> Send to User App</button>
         </div>
 
         <div class="card mb-16" style="padding:0;overflow:hidden" id="scheduledNotifCard">
