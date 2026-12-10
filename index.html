@@ -1365,15 +1365,7 @@ setupStepScroll('heroCarousel',2500);
       html+='</div>';
       setupStepScroll('featuredScroll');
     }
-    /* TOP CHARTS */
-    html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:10px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Top Charts</h3><button class="see-all" onclick="switchTab(\'charts\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
-    html+='<div style="display:flex;gap:6px;padding:0 16px 12px;">';
-    [['free','Top Free'],['grossing','Grossing'],['trending','Trending']].forEach(([k,l])=>{
-      html+='<button class="chart-tab '+(chartTab===k?'active':'')+'" onclick="setChartTab(\''+k+'\')" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 6px;">'+chartSvg(k,13)+'<span>'+l+'</span></button>';
-    });
-    html+='</div><div style="padding:0 16px;">';
-    popularApps(10,0).forEach((a,i)=>{html+=appRowHTML(a,i+1);});
-    html+='</div><div id="homeFeed"></div><div id="homeFeedSentinel" style="height:30px;"></div>';
+    html+='<div id="homeFeed"></div><div id="homeFeedSentinel" style="height:30px;"></div>';
   }
   el.innerHTML=html;
   setupAutoScroll('recScroll');
