@@ -3828,7 +3828,7 @@ function previewPromoBanner(){
 async function sendPushNotification(){
   try{
     const title=(document.getElementById('notif_title')||{}).value||'OurApps';
-    const body=(document.getElementById('notif_body')||document.getElementById('notif_message')||{}).value||'';
+    const body=(document.getElementById('notif_msg')||{}).value||'';
     const {data,error}=await supabaseClient.functions.invoke('send-push',{body:{title:title,body:body,url:'https://our-apps.pages.dev/'}});
     if(error)throw error;
     showToast('Push notification bhej diya: '+(data?data.sent:0)+' phones par ✅','success');
