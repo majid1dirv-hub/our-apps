@@ -632,7 +632,7 @@ select{appearance:none;}
   </div>
 
   <!-- ══ MAIN ══ -->
-  <div id="screen-main" class="screen active" style="background:#F8FAFF;">
+  <div id="screen-main" class="screen active" style="background:#FFFFFF;">
     <div id="tab-home"       class="scroll-area" style="padding-bottom:72px;"></div>
     <div id="tab-categories" class="scroll-area" style="padding-bottom:72px;display:none;"></div>
     <div id="tab-charts"     class="scroll-area" style="padding-bottom:72px;display:none;"></div>
@@ -1271,7 +1271,7 @@ function popularApps(n,skip){
 function renderHome(){
   const el=document.getElementById('tab-home');
   if(!firebaseLoaded){
-    el.innerHTML='<div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:#F8FAFF;border-bottom:1px solid #F1F5F9;">'+BRAND_HTML+'</div>'
+    el.innerHTML='<div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:#FFFFFF;border-bottom:1px solid #F1F5F9;">'+BRAND_HTML+'</div>'
       +'<div class="skel-hero skeleton"></div>'
       +'<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><div class="skeleton skel-line med" style="width:110px;height:15px;"></div></div>'
       +'<div class="skel-rec-row">'+'<div class="skel-rec-item"><div class="skeleton skel-rec"></div><div class="skeleton skel-line short" style="width:50px;margin:0 auto;height:10px;"></div></div>'.repeat(5)+'</div>'
@@ -1279,7 +1279,7 @@ function renderHome(){
     return;
   }
   const filtered=apps.filter(a=>a.name.toLowerCase().includes(searchQ.toLowerCase())||a.developer.toLowerCase().includes(searchQ.toLowerCase())||a.category.toLowerCase().includes(searchQ.toLowerCase()));
-  let html='<div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:#F8FAFF;border-bottom:1px solid #F1F5F9;">'+BRAND_HTML+'<div style="display:flex;gap:6px;align-items:center;"><button class="icon-btn" onclick="switchTab(\'search\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button><button class="icon-btn" id="refresh-btn" onclick="refreshApp()" title="Refresh" style="transition:all .2s;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button><button class="icon-btn" style="position:relative;" onclick="toggleNotifPanel()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span id="notif-badge" style="display:'+(notifCount>0?'flex':'none')+';position:absolute;top:-4px;right:-4px;background:#EF4444;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:99px;align-items:center;justify-content:center;padding:0 3px;">'+notifCount+'</span></button></div></div>';
+  let html='<div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:#FFFFFF;border-bottom:1px solid #F1F5F9;">'+BRAND_HTML+'<div style="display:flex;gap:6px;align-items:center;"><button class="icon-btn" onclick="switchTab(\'search\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button><button class="icon-btn" id="refresh-btn" onclick="refreshApp()" title="Refresh" style="transition:all .2s;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button><button class="icon-btn" style="position:relative;" onclick="toggleNotifPanel()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span id="notif-badge" style="display:'+(notifCount>0?'flex':'none')+';position:absolute;top:-4px;right:-4px;background:#EF4444;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:99px;align-items:center;justify-content:center;padding:0 3px;">'+notifCount+'</span></button></div></div>';
   if(showSearch){
     html+='<div style="padding:0 16px 12px;display:flex;gap:8px;animation:fadeUp .25s ease;"><input id="search-input" placeholder="Search apps & games..." value="'+searchQ+'" oninput="onSearch(this.value)" style="flex:1;padding:11px 14px;background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;font-size:14px;outline:none;color:#0F172A;font-family:inherit;box-shadow:0 2px 8px rgba(15,23,42,.06);"/><button class="icon-btn" onclick="closeSearch()">✕</button></div>';
   }
@@ -1411,7 +1411,7 @@ function renderCategories(){
   const el=document.getElementById('tab-categories');
   if(!firebaseLoaded){el.innerHTML=skeletonHTML();return;}
   const active=selCat||'All';
-  let html='<div style="position:sticky;top:0;z-index:50;background:#F8FAFF;border-bottom:1px solid #F1F5F9;"><div style="padding:14px 16px 10px;display:flex;align-items:center;gap:10px;">'+BRAND_HTML+'<span style="flex:1;"></span><button class="icon-btn" onclick="switchTab(\'search\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button></div>';
+  let html='<div style="position:sticky;top:0;z-index:50;background:#FFFFFF;border-bottom:1px solid #F1F5F9;"><div style="padding:14px 16px 10px;display:flex;align-items:center;gap:10px;">'+BRAND_HTML+'<span style="flex:1;"></span><button class="icon-btn" onclick="switchTab(\'search\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button></div>';
   /* Categories upar — left/right scroll */
   html+='<div style="display:flex;gap:8px;padding:2px 16px 14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;">';
   const chip=(name,label,iconHtml)=>{
@@ -1474,7 +1474,7 @@ function renderCharts(){
   if(!firebaseLoaded){el.innerHTML=skeletonHTML();return;}
 
   // ── header + main tabs ──
-  let html='<div style="position:sticky;top:0;z-index:50;background:#F8FAFF;border-bottom:1px solid #F1F5F9;padding:14px 16px 0;">'+BRAND_HTML;
+  let html='<div style="position:sticky;top:0;z-index:50;background:#FFFFFF;border-bottom:1px solid #F1F5F9;padding:14px 16px 0;">'+BRAND_HTML;
   html+='<div style="display:flex;gap:6px;margin:12px 0;padding-bottom:2px;">';
   [['free','Top Free'],['grossing','Top Grossing'],['trending','Trending']].forEach(([k,l])=>{
     html+='<button class="chart-tab '+(chartTab===k?'active':'')+'" style="flex:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 4px;" onclick="chartTab=\''+k+'\';renderCharts()">'+chartSvg(k,13)+'<span>'+l+'</span></button>';
@@ -1660,7 +1660,7 @@ function searchIdleHTML(){
 function renderSearch(){
   const el=document.getElementById('tab-search');
   if(!firebaseLoaded){el.innerHTML=skeletonHTML();return;}
-  let html='<div style="padding:12px 16px 10px;position:sticky;top:0;z-index:50;background:#F8FAFF;border-bottom:1px solid #F1F5F9;">';
+  let html='<div style="padding:12px 16px 10px;position:sticky;top:0;z-index:50;background:#FFFFFF;border-bottom:1px solid #F1F5F9;">';
   html+=BRAND_HTML;
   html+='<div style="display:flex;align-items:center;gap:8px;margin-top:12px;">';
   html+='<div style="flex:1;position:relative;display:flex;align-items:center;">';
@@ -2677,7 +2677,7 @@ function showOfflineScreen(){
   const el=document.getElementById('tab-home');
   if(!el)return;
   el.innerHTML=`
-    <div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:#F8FAFF;border-bottom:1px solid #F1F5F9;">${BRAND_HTML}</div>
+    <div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:#FFFFFF;border-bottom:1px solid #F1F5F9;">${BRAND_HTML}</div>
     <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px;text-align:center;animation:fadeInUp .4s ease;height:60%;">
       <div style="font-size:68px;margin-bottom:18px;filter:grayscale(.1);animation:floatBob 3s ease-in-out infinite;">📡</div>
       <div style="font-size:18px;font-weight:800;color:#0F172A;margin-bottom:8px;">انٹرنیٹ نہیں ہے</div>
