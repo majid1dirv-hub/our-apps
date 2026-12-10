@@ -1249,6 +1249,17 @@ function setupHomeFeed(){
   },{rootMargin:'600px'});
   io.observe(sent);
 }
+
+function skeletonHTML(){
+  let h='<div style="padding:14px 16px;">';
+  h+='<div class="img-loading" style="height:170px;border-radius:24px;margin-bottom:18px;"></div>';
+  h+='<div class="img-loading" style="height:22px;width:55%;border-radius:8px;margin-bottom:14px;"></div>';
+  h+='<div style="display:flex;gap:14px;margin-bottom:22px;">';
+  for(let i=0;i<4;i++)h+='<div style="flex:1;"><div class="img-loading" style="height:72px;border-radius:20px;"></div><div class="img-loading" style="height:12px;border-radius:6px;margin-top:8px;"></div></div>';
+  h+='</div><div class="img-loading" style="height:22px;width:45%;border-radius:8px;margin-bottom:14px;"></div>';
+  for(let i=0;i<4;i++)h+='<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;"><div class="img-loading" style="width:52px;height:52px;border-radius:15px;flex-shrink:0;"></div><div style="flex:1;"><div class="img-loading" style="height:14px;width:65%;border-radius:7px;margin-bottom:7px;"></div><div class="img-loading" style="height:11px;width:40%;border-radius:6px;"></div></div></div>';
+  return h+'</div>';
+}
 function officialApps(){return apps.filter(a=>a.externalUrl&&a.iconUrl);}
 const POPULAR_PKGS=['com.lemon.lvoverseas','com.dts.freefireth','com.tencent.ig','com.openai.chatgpt','com.canva.editor','com.camerasideas.instashot','com.adobe.lrmobile','com.picsart.studio','com.roblox.client','com.kiloo.subwaysurf','com.king.candycrushsaga','com.spotify.music','com.netflix.mediaclient','com.duolingo','com.einnovation.temu','com.instagram.android','com.zhiliaoapp.musically','com.supercell.clashofclans','com.activision.callofduty.shooter','org.telegram.messenger'];
 function popularApps(n,skip){
@@ -1293,11 +1304,7 @@ function renderHome(){
         +'<button style="margin-top:16px;background:#fff;color:#1A73E8;border:none;padding:10px 22px;border-radius:99px;font-size:13px;font-weight:800;cursor:pointer;position:relative;">Install — Free</button></div>';
     });
     html+='</div>';
-    html+='<div style="display:flex;gap:10px;padding:12px 16px 4px;">'
-      +'<div style="flex:1;background:#fff;border:1px solid #EEF2F7;border-radius:16px;padding:12px;text-align:center;box-shadow:0 3px 12px rgba(15,23,42,.05);"><p style="font-size:17px;font-weight:900;color:#1A73E8;">500+</p><p style="font-size:10px;color:#94A3B8;font-weight:700;">APPS & GAMES</p></div>'
-      +'<div style="flex:1;background:#fff;border:1px solid #EEF2F7;border-radius:16px;padding:12px;text-align:center;box-shadow:0 3px 12px rgba(15,23,42,.05);"><p style="font-size:17px;font-weight:900;color:#7C3AED;">100%</p><p style="font-size:10px;color:#94A3B8;font-weight:700;">FREE & OFFICIAL</p></div>'
-      +'<div style="flex:1;background:#fff;border:1px solid #EEF2F7;border-radius:16px;padding:12px;text-align:center;box-shadow:0 3px 12px rgba(15,23,42,.05);"><p style="font-size:17px;font-weight:900;color:#059669;">Daily</p><p style="font-size:10px;color:#94A3B8;font-weight:700;">NEW UPDATES</p></div></div>';
-    setupStepScroll('heroCarousel');
+setupStepScroll('heroCarousel');
     /* RECOMMENDED */
     html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">'+(topInterestCategory()?'Recommended For You':'Recommended')+'</h3><button class="see-all" onclick="switchTab(\'charts\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
     html+='<div id="recScroll" style="display:flex;gap:14px;overflow-x:auto;padding:0 16px 18px;scrollbar-width:none;scroll-padding-left:16px;-webkit-overflow-scrolling:touch;">';
@@ -1399,7 +1406,7 @@ function openCat(name){selCat=name;trackCategoryInterest(name,1);switchTab('cate
 /* ════ CATEGORIES ════ */
 function renderCategories(){
   const el=document.getElementById('tab-categories');
-  if(!firebaseLoaded){el.innerHTML='<div class="fb-loading"><div class="fb-spinner"></div><p class="fb-loading-text">Loading...</p></div>';return;}
+  if(!firebaseLoaded){el.innerHTML=skeletonHTML();return;}
   const active=selCat||'All';
   let html='<div style="position:sticky;top:0;z-index:50;background:#F8FAFF;border-bottom:1px solid #F1F5F9;"><div style="padding:14px 16px 10px;display:flex;align-items:center;gap:10px;">'+BRAND_HTML+'<span style="flex:1;"></span><button class="icon-btn" onclick="switchTab(\'search\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button></div>';
   /* Categories upar — left/right scroll */
@@ -1453,7 +1460,7 @@ function renderCategories(){
 /* ════ CHARTS ════ */
 function renderCharts(){
   const el=document.getElementById('tab-charts');
-  if(!firebaseLoaded){el.innerHTML='<div class="fb-loading"><div class="fb-spinner"></div><p class="fb-loading-text">Loading...</p></div>';return;}
+  if(!firebaseLoaded){el.innerHTML=skeletonHTML();return;}
 
   // ── header + main tabs ──
   let html='<div style="position:sticky;top:0;z-index:50;background:#F8FAFF;border-bottom:1px solid #F1F5F9;padding:14px 16px 0;">'+BRAND_HTML;
@@ -1633,7 +1640,7 @@ function searchIdleHTML(){
 }
 function renderSearch(){
   const el=document.getElementById('tab-search');
-  if(!firebaseLoaded){el.innerHTML='<div class="fb-loading"><div class="fb-spinner"></div><p class="fb-loading-text">Loading...</p></div>';return;}
+  if(!firebaseLoaded){el.innerHTML=skeletonHTML();return;}
   let html='<div style="padding:12px 16px 10px;position:sticky;top:0;z-index:50;background:#F8FAFF;border-bottom:1px solid #F1F5F9;">';
   html+=BRAND_HTML;
   html+='<div style="display:flex;align-items:center;gap:8px;margin-top:12px;">';
