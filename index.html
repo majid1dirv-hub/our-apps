@@ -1575,12 +1575,22 @@ function clearSearchTab(){
   const inp=document.getElementById('search-tab-input');if(inp){inp.value='';inp.focus();}
   renderSearch();
 }
+let searchMinRating=0,searchSort='popular',searchFilterOpen=false;
+function toggleSearchFilter(){searchFilterOpen=!searchFilterOpen;renderSearch();}
+function setSearchRating(r){searchMinRating=r;renderSearch();}
+function setSearchSort(v){searchSort=v;renderSearch();}
 function getSearchResults(){
   const q=searchQ.trim().toLowerCase();
   return apps.filter(a=>{
     const matchesQ=!q||a.name.toLowerCase().includes(q)||a.developer.toLowerCase().includes(q)||a.category.toLowerCase().includes(q)||(a.tags&&a.tags.some(t=>t.toLowerCase().includes(q)));
     const matchesCat=searchCat==='All'||a.category===searchCat;
-    return matchesQ&&matchesCat;
+    const matchesRating=(a.rating||0)>=searchMinRating;
+    return matchesQ&&matchesCat&&matchesRating;
+  }).sort((a,b)=>{
+    if(searchSort==='rating')return (b.rating||0)-(a.rating||0);
+    if(searchSort==='az')return a.name.localeCompare(b.name);
+    if(searchSort==='downloads')return (b.downloads||0)-(a.downloads||0);
+    return (b.rating||0)-(a.rating||0);
   });
 }
 function renderSearchResults(){
@@ -1631,7 +1641,22 @@ function renderSearch(){
   html+='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" style="position:absolute;left:13px;pointer-events:none;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>';
   html+='<input id="search-tab-input" placeholder="Search apps & games..." value="'+searchQ+'" oninput="onSearchTabInput(this.value)" onkeydown="if(event.key===\'Enter\')runSearchTab(this.value)" style="width:100%;padding:11px 14px 11px 36px;background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;font-size:14px;outline:none;color:#0F172A;font-family:inherit;box-shadow:0 2px 8px rgba(15,23,42,.06);"/>';
   if(searchQ){html+='<button onclick="clearSearchTab()" style="position:absolute;right:10px;background:none;border:none;color:#94A3B8;font-size:15px;cursor:pointer;padding:4px;">✕</button>';}
-  html+='</div></div>';
+  html+='</div>';
+  const filterActive=searchMinRating>0||searchSort!=='popular';
+  html+='<button onclick="toggleSearchFilter()" aria-label="Filter" style="flex-shrink:0;width:46px;height:46px;border-radius:14px;border:1.5px solid '+(filterActive?'#1A73E8':'#E2E8F0')+';background:'+(filterActive?'linear-gradient(135deg,#1A73E8,#7C3AED)':'#fff')+';color:'+(filterActive?'#fff':'#64748B')+';cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(15,23,42,.06);"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h13M21 18h-1"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="19" cy="18" r="2.2"/></svg></button>';
+  html+='</div>';
+  if(searchFilterOpen){
+    html+='<div style="margin-top:12px;background:#fff;border:1px solid #EEF2F7;border-radius:18px;padding:14px;box-shadow:0 8px 24px rgba(15,23,42,.08);animation:fadeUp .2s ease;">';
+    html+='<p style="font-size:12px;font-weight:800;color:#0F172A;margin-bottom:8px;">Rating</p><div style="display:flex;gap:6px;flex-wrap:wrap;">';
+    [[0,'All'],[4,'4.0+ ⭐'],[4.5,'4.5+ ⭐'],[4.8,'4.8+ ⭐']].forEach(([r,l])=>{
+      html+='<button class="chart-tab '+(searchMinRating===r?'active':'')+'" onclick="setSearchRating('+r+')">'+l+'</button>';
+    });
+    html+='</div><p style="font-size:12px;font-weight:800;color:#0F172A;margin:14px 0 8px;">Sort by</p><div style="display:flex;gap:6px;flex-wrap:wrap;">';
+    [['popular','Popular'],['rating','Top Rated'],['downloads','Most Downloaded'],['az','A to Z']].forEach(([v,l])=>{
+      html+='<button class="chart-tab '+(searchSort===v?'active':'')+'" onclick="setSearchSort(\''+v+'\')">'+l+'</button>';
+    });
+    html+='</div></div>';
+  }
   html+='<div style="display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none;">';
   html+='<button class="chart-tab '+(searchCat==='All'?'active':'')+'" data-cat="All" onclick="setSearchCat(\'All\')" style="white-space:nowrap;">All</button>';
   CATEGORIES.forEach(cat=>{
