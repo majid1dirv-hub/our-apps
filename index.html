@@ -1319,9 +1319,10 @@ setupStepScroll('heroCarousel');
     html+='</div>';
     /* HOME BANNERS — height (width-from-top-to-bottom) fixed at 130px,
        length (left-to-right) is custom per banner = real image's own aspect ratio */
-    if(HOME_BANNERS.length>0){
+    const plainBanners=HOME_BANNERS.filter(b=>!b.app_id);
+    if(plainBanners.length>0){
       html+='<div class="banners-section"><div class="banners-scroll" id="bannersScroll">';
-      HOME_BANNERS.forEach((b,i)=>{
+      plainBanners.forEach((b,i)=>{
         const clickAttr=b.link?'onclick="window.open(\''+b.link+'\',\'_blank\')"':'';
         html+='<div class="banner-card" id="banner-card-'+i+'" '+clickAttr+'>';
         if(b.image_url){
@@ -1333,19 +1334,19 @@ setupStepScroll('heroCarousel');
         html+='</div>';
       });
       html+='</div>';
-      if(HOME_BANNERS.length>1){
+      if(plainBanners.length>1){
         html+='<div class="banner-dots">';
-        HOME_BANNERS.forEach((_,i)=>{ html+='<div class="banner-dot'+(i===0?' active':'')+'" id="bdot-'+i+'"></div>'; });
+        plainBanners.forEach((_,i)=>{ html+='<div class="banner-dot'+(i===0?' active':'')+'" id="bdot-'+i+'"></div>'; });
         html+='</div>';
       }
       html+='</div>';
       // auto-scroll banners — uses each card's own (custom) width, not a fixed full-width assumption
       setTimeout(()=>{
         const sc=document.getElementById('bannersScroll');
-        if(!sc||HOME_BANNERS.length<2)return;
+        if(!sc||plainBanners.length<2)return;
         let cur=0;
         setInterval(()=>{
-          cur=(cur+1)%HOME_BANNERS.length;
+          cur=(cur+1)%plainBanners.length;
           const card=document.getElementById('banner-card-'+cur);
           const left=card?card.offsetLeft:0;
           sc.scrollTo({left:left,behavior:'smooth'});
