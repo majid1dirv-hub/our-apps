@@ -1137,7 +1137,7 @@ function setupAutoScroll(id,reverse){
 
 /* Step-by-step page scroll: 7 second stable, phir agla group, 7 second stable...
    Finger uthane ke 9 second baad dobara shuru. Shuruaat 6 second baad. */
-function setupStepScroll(id){
+function setupStepScroll(id,intervalMs){
   setTimeout(()=>{
     const sc=document.getElementById(id);if(!sc||sc._stepScroll)return;sc._stepScroll=true;
     let pausedUntil=Date.now()+5000;
@@ -1306,7 +1306,7 @@ function renderHome(){
         +'<button style="margin-top:16px;background:#fff;color:#1A73E8;border:none;padding:10px 22px;border-radius:99px;font-size:13px;font-weight:800;cursor:pointer;position:relative;">Install — Free</button></div>';
     });
     html+='</div>';
-setupStepScroll('heroCarousel');
+setupStepScroll('heroCarousel',2500);
     /* RECOMMENDED */
     html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">'+(topInterestCategory()?'Recommended For You':'Recommended')+'</h3><button class="see-all" onclick="switchTab(\'charts\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
     html+='<div id="recScroll" style="display:flex;gap:14px;overflow-x:auto;padding:0 16px 18px;scrollbar-width:none;scroll-padding-left:16px;-webkit-overflow-scrolling:touch;">';
