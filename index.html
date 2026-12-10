@@ -1260,6 +1260,24 @@ function skeletonHTML(){
   for(let i=0;i<4;i++)h+='<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;"><div class="img-loading" style="width:52px;height:52px;border-radius:15px;flex-shrink:0;"></div><div style="flex:1;"><div class="img-loading" style="height:14px;width:65%;border-radius:7px;margin-bottom:7px;"></div><div class="img-loading" style="height:11px;width:40%;border-radius:6px;"></div></div></div>';
   return h+'</div>';
 }
+
+/* Push notifications: visitor allow kare to real-time notification */
+const VAPID_PUBLIC='BF2dfrff9Tp3o3sI0jRl8449_7OXVYhfjmshLuQKMXwNwPRdz3-k-9FWorj_ocmeStzEk-ZBLdxexxdJiwtSKsc';
+function urlB64ToUint8(b64){const pad='='.repeat((4-b64.length%4)%4);const raw=atob((b64+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
+async function enablePushNotifications(){
+  try{
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)){notify('Is browser mein notifications support nahi');return;}
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){notify('Notifications allow nahi hui');return;}
+    const reg=await navigator.serviceWorker.register('/sw.js');
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8(VAPID_PUBLIC)});
+    const j=sub.toJSON();
+    await supabaseClient.from('push_subscriptions').insert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth});
+    localStorage.setItem('ourapps_push','on');
+    notify('Notifications ON ho gayi hain 🔔');
+  }catch(e){notify('Notifications on nahi ho sakin');}
+}
 function officialApps(){return apps.filter(a=>a.externalUrl&&a.iconUrl);}
 const POPULAR_PKGS=['com.lemon.lvoverseas','com.dts.freefireth','com.tencent.ig','com.openai.chatgpt','com.canva.editor','com.camerasideas.instashot','com.adobe.lrmobile','com.picsart.studio','com.roblox.client','com.kiloo.subwaysurf','com.king.candycrushsaga','com.spotify.music','com.netflix.mediaclient','com.duolingo','com.einnovation.temu','com.instagram.android','com.zhiliaoapp.musically','com.supercell.clashofclans','com.activision.callofduty.shooter','org.telegram.messenger'];
 function popularApps(n,skip){
@@ -1279,7 +1297,7 @@ function renderHome(){
     return;
   }
   const filtered=apps.filter(a=>a.name.toLowerCase().includes(searchQ.toLowerCase())||a.developer.toLowerCase().includes(searchQ.toLowerCase())||a.category.toLowerCase().includes(searchQ.toLowerCase()));
-  let html='<div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:#FFFFFF;border-bottom:1px solid #F1F5F9;">'+BRAND_HTML+'<div style="display:flex;gap:6px;align-items:center;"><button class="icon-btn" onclick="switchTab(\'search\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button><button class="icon-btn" id="refresh-btn" onclick="refreshApp()" title="Refresh" style="transition:all .2s;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button><button class="icon-btn" style="position:relative;" onclick="toggleNotifPanel()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span id="notif-badge" style="display:'+(notifCount>0?'flex':'none')+';position:absolute;top:-4px;right:-4px;background:#EF4444;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:99px;align-items:center;justify-content:center;padding:0 3px;">'+notifCount+'</span></button></div></div>';
+  let html='<div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:#FFFFFF;border-bottom:1px solid #F1F5F9;">'+BRAND_HTML+'<div style="display:flex;gap:6px;align-items:center;"><button class="icon-btn" onclick="switchTab(\'search\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button><button class="icon-btn" id="refresh-btn" onclick="refreshApp()" title="Refresh" style="transition:all .2s;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button><button class="icon-btn" style="position:relative;" onclick="if(localStorage.getItem(\'ourapps_push\')!==\'on\')enablePushNotifications();toggleNotifPanel()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span id="notif-badge" style="display:'+(notifCount>0?'flex':'none')+';position:absolute;top:-4px;right:-4px;background:#EF4444;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:99px;align-items:center;justify-content:center;padding:0 3px;">'+notifCount+'</span></button></div></div>';
   if(showSearch){
     html+='<div style="padding:0 16px 12px;display:flex;gap:8px;animation:fadeUp .25s ease;"><input id="search-input" placeholder="Search apps & games..." value="'+searchQ+'" oninput="onSearch(this.value)" style="flex:1;padding:11px 14px;background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;font-size:14px;outline:none;color:#0F172A;font-family:inherit;box-shadow:0 2px 8px rgba(15,23,42,.06);"/><button class="icon-btn" onclick="closeSearch()">✕</button></div>';
   }
