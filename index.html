@@ -1291,14 +1291,16 @@ function renderHome(){
     html+='</div>';
   }else{
     /* HERO */
-    const heroApps=popularApps(3,0);
+    const promoBanners=(typeof HOME_BANNERS!=='undefined'?HOME_BANNERS:[]).filter(b=>b.app_id);
+    const heroApps=promoBanners.length?promoBanners.map(b=>apps.find(a=>a.id===b.app_id)).filter(Boolean):popularApps(3,0);
+    const heroThemes={blue:'linear-gradient(135deg,#1A73E8,#7C3AED)',orange:'linear-gradient(135deg,#EA580C,#DB2777)',green:'linear-gradient(135deg,#059669,#0891B2)',dark:'linear-gradient(135deg,#0F172A,#334155)',pink:'linear-gradient(135deg,#DB2777,#9333EA)',gold:'linear-gradient(135deg,#D97706,#B45309)'};
     html+='<div id="heroCarousel" style="display:flex;gap:12px;overflow-x:auto;padding:4px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
     heroApps.forEach((a,hi)=>{
-      const grads=['linear-gradient(135deg,#1A73E8,#7C3AED)','linear-gradient(135deg,#EA580C,#DB2777)','linear-gradient(135deg,#059669,#0891B2)'][hi%3];
+      const grads=(promoBanners[hi]&&heroThemes[promoBanners[hi].theme])||['linear-gradient(135deg,#1A73E8,#7C3AED)','linear-gradient(135deg,#EA580C,#DB2777)','linear-gradient(135deg,#059669,#0891B2)'][hi%3];
       html+='<div onclick="openApp('+a.id+')" style="scroll-snap-align:start;flex:0 0 88%;background:'+grads+';border-radius:24px;padding:22px;color:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 12px 28px rgba(26,115,232,.28);">'
         +'<div style="position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.14);"></div>'
         +'<div style="display:flex;align-items:center;gap:14px;position:relative;">'+appIconHTML(a,64,18)
-        +'<div style="min-width:0;"><p style="font-size:11px;font-weight:800;letter-spacing:1.5px;opacity:.85;">#'+(hi+1)+' TRENDING</p>'
+        +'<div style="min-width:0;"><p style="font-size:11px;font-weight:800;letter-spacing:1.5px;opacity:.85;">'+(promoBanners.length?'PROMOTED • DOWNLOAD FREE':'#'+(hi+1)+' TRENDING')+'</p>'
         +'<p style="font-size:20px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(shortAppName(a.name))+'</p>'
         +'<p style="font-size:12px;opacity:.9;font-weight:600;">⭐ '+a.rating+' • '+escapeHtml(a.category)+'</p></div></div>'
         +'<button style="margin-top:16px;background:#fff;color:#1A73E8;border:none;padding:10px 22px;border-radius:99px;font-size:13px;font-weight:800;cursor:pointer;position:relative;">Install — Free</button></div>';
@@ -1497,8 +1499,16 @@ function renderCharts(){
       html+='<div onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">⭐ '+a.rating+'</p></div>';
     });
     html+='</div>';
-    freeApps.slice(10).forEach((a,i)=>{html+=appRowHTML(a,i+11);});
+    freeApps.slice(10,20).forEach((a,i)=>{html+=appRowHTML(a,i+11);});
+    html+='<div style="margin:14px 0 6px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Trending Now</h3></div>';
+    html+='<div id="chartsTrending" style="display:flex;gap:14px;overflow-x:auto;padding:2px 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;">';
+    rotatingApps(12).concat(rotatingApps(12)).forEach(a=>{
+      html+='<div onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">⭐ '+a.rating+'</p></div>';
+    });
+    html+='</div>';
+    freeApps.slice(20).forEach((a,i)=>{html+=appRowHTML(a,i+21);});
     setupAutoScroll('chartsDiscover');
+    setupAutoScroll('chartsTrending',true);
     html+='</div>';
   }
 
