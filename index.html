@@ -1289,8 +1289,7 @@ function maybeShowPushBanner(){
     if(!('Notification' in window))return;
     if(Notification.permission==='granted')return;
     if(localStorage.getItem('ourapps_push')==='on')return;
-    var snooze=parseInt(localStorage.getItem('ourapps_push_snooze')||'0');
-    if(Date.now()<snooze)return;
+    if(sessionStorage.getItem('ourapps_push_dismissed')==='1')return;
     if(document.getElementById('pushBanner'))return;
     var b=document.createElement('div');
     b.id='pushBanner';
@@ -1298,7 +1297,7 @@ function maybeShowPushBanner(){
     b.innerHTML='<div style="flex:1;"><div style="font-weight:800;color:#0F172A;font-size:14px;">🔔 Notifications ON karein</div><div style="color:#64748B;font-size:12px;margin-top:2px;">Nayi apps aur offers ki khabar sab se pehle milegi.</div></div><button id="pushBannerYes" style="background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:800;">Allow</button><button id="pushBannerNo" style="background:#F1F5F9;color:#475569;border:0;border-radius:12px;padding:10px 12px;font-weight:700;">Baad mein</button>';
     document.body.appendChild(b);
     document.getElementById('pushBannerYes').onclick=function(){b.remove();enablePushNotifications();};
-    document.getElementById('pushBannerNo').onclick=function(){localStorage.setItem('ourapps_push_snooze',String(Date.now()+3*24*60*60*1000));b.remove();};
+    document.getElementById('pushBannerNo').onclick=function(){sessionStorage.setItem('ourapps_push_dismissed','1');b.remove();};
   }catch(e){}
 }
 setTimeout(maybeShowPushBanner,6000);
