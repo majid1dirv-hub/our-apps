@@ -2306,8 +2306,16 @@ function renderDetail(){
 /* ════ SUPABASE LOAD ════ */
 async function loadAppsFromSupabase(){
   try{
-    const {data,error}=await supabaseClient.from('apps').select('id,name,package_name,version_name,category,developer,tags,apk_url,external_url,icon_url,banner_url,status,downloads,rating,color,icon,badge,rank_label,is_featured,is_recommended,subtitle').eq('status','published').order('id',{ascending:true});
-    if(error||!data||data.length===0){
+    // Paginated fetch: Supabase returns max 1000 rows per request, catalogue is larger
+    let data=[];let from=0;const PAGE_SIZE=1000;
+    while(true){
+      const {data:page,error}=await supabaseClient.from('apps').select('id,name,package_name,version_name,category,developer,tags,apk_url,external_url,icon_url,banner_url,status,downloads,rating,color,icon,badge,rank_label,is_featured,is_recommended,subtitle').eq('status','published').order('id',{ascending:true}).range(from,from+PAGE_SIZE-1);
+      if(error||!page||page.length===0)break;
+      data=data.concat(page);
+      if(page.length<PAGE_SIZE)break;
+      from+=PAGE_SIZE;
+    }
+    if(!data||data.length===0){
       apps=[];
     }else{
       // normalize field names (icon_url -> iconUrl, apk_url -> apkUrl etc)
