@@ -1268,7 +1268,7 @@ async function enablePushNotifications(){
   try{
     if(!('serviceWorker' in navigator)||!('PushManager' in window)){notify('Is browser mein notifications support nahi');return;}
     const perm=await Notification.requestPermission();
-    if(perm!=='granted'){notify('Notifications allow nahi hui');return;}
+    if(perm!=='granted'){notify('Browser setting se Notifications Allow karein, phir dobara try karein');return;}
     const reg=await navigator.serviceWorker.register('/sw.js');
     let sub=await reg.pushManager.getSubscription();
     const isNewSub=!sub;
@@ -1293,8 +1293,8 @@ function maybeShowPushBanner(){
     if(document.getElementById('pushBanner'))return;
     var b=document.createElement('div');
     b.id='pushBanner';
-    b.style.cssText='position:fixed;left:14px;right:14px;bottom:84px;z-index:9998;background:#fff;border:1px solid #E2E8F0;border-radius:18px;box-shadow:0 14px 36px rgba(15,23,42,.18);padding:14px 16px;display:flex;gap:12px;align-items:center;max-width:520px;margin:0 auto;';
-    b.innerHTML='<div style="flex:1;"><div style="font-weight:800;color:#0F172A;font-size:14px;">🔔 Notifications ON karein</div><div style="color:#64748B;font-size:12px;margin-top:2px;">Nayi apps aur offers ki khabar sab se pehle milegi.</div></div><button id="pushBannerYes" style="background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:800;">Allow</button><button id="pushBannerNo" style="background:#F1F5F9;color:#475569;border:0;border-radius:12px;padding:10px 12px;font-weight:700;">Baad mein</button>';
+    b.style.cssText='position:fixed;left:14px;right:14px;bottom:84px;z-index:9998;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border:1px solid #E2E8F0;border-radius:20px;box-shadow:0 18px 44px rgba(15,23,42,.20);padding:16px 18px;display:flex;gap:12px;align-items:center;max-width:520px;margin:0 auto;';
+    b.innerHTML='<div style="flex:1;"><div style="font-weight:800;color:#0F172A;font-size:14px;">🔔 Notifications ON karein</div></div><button id="pushBannerYes" style="background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:800;">Allow</button><button id="pushBannerNo" style="background:#F1F5F9;color:#475569;border:0;border-radius:12px;padding:10px 12px;font-weight:700;">Baad mein</button>';
     document.body.appendChild(b);
     document.getElementById('pushBannerYes').onclick=function(){b.remove();enablePushNotifications();};
     document.getElementById('pushBannerNo').onclick=function(){sessionStorage.setItem('ourapps_push_dismissed','1');b.remove();};
