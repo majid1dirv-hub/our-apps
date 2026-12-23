@@ -544,7 +544,7 @@ select{appearance:none;}
 @keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(26,115,232,.3)}50%{box-shadow:0 0 0 12px rgba(26,115,232,0)}}
 .onb-title{font-size:28px;font-weight:900;color:#0F172A;margin-bottom:6px;text-align:center;animation:slideRight .5s ease both;}
 .onb-sub{font-size:15px;font-weight:700;margin-bottom:10px;text-align:center;animation:slideLeft .5s ease .1s both;}
-.onb-desc{font-size:13px;color:#64748B;line-height:1.75;max-width:260px;text-align:center;animation:fadeUp .5s ease .2s both;}
+.onb-desc{font-size:13px;color:#64748B;line-height:1.75;max-width:min(300px,calc(100vw - 24px));text-align:center;animation:fadeUp .5s ease .2s both;}
 .onb-main-btn{
   width:100%;padding:15px;border-radius:16px;border:none;
   color:#fff;font-size:15px;font-weight:800;cursor:pointer;
@@ -597,6 +597,22 @@ select{appearance:none;}
 @media (max-width:380px){
   .brand-our,.brand-store{font-size:19px;}
 }
+
+/* Professional polish 2026-12-23 */
+.icon-btn{min-width:40px;min-height:40px;padding:8px;}
+.chart-tab{min-height:40px;padding:9px 14px;display:inline-flex;align-items:center;gap:6px;}
+.nav-btn .nlabel{font-size:10.5px;}
+.free-badge{background:#EFF6FF!important;color:#1A73E8!important;border:1px solid #BFDBFE;padding:3px 9px;border-radius:99px;font-size:9px;font-weight:800;flex-shrink:0;letter-spacing:.4px;}
+.star-ico{display:inline-flex;vertical-align:-2px;}
+.media-pending{order:2!important;}
+.media-loaded{order:1;}
+.ss-box{background:linear-gradient(90deg,#E8EDF5 25%,#F4F7FC 50%,#E8EDF5 75%);background-size:400px 100%;animation:shimmer 1.2s infinite linear;}
+.ss-box img{opacity:0;transition:opacity .4s ease;}
+.ss-box.ss-loaded{background:#F8FAFF;animation:none;}
+.ss-box.ss-loaded img{opacity:1;}
+.about-skel div{height:13px;border-radius:7px;margin-bottom:10px;}
+.lang-select{flex:1;min-width:0;min-height:42px;padding:9px 12px;border:1.5px solid #BFDBFE;border-radius:12px;font-size:13px;font-weight:700;color:#0F172A;background:#fff;font-family:inherit;outline:none;}
+@media (max-width:480px){.chart-tab{font-size:11.5px;}}
 </style>
 </head>
 <body>
@@ -616,13 +632,13 @@ select{appearance:none;}
         <div class="onb-icon-wrap">
           <div class="onb-glow"></div>
           <div class="onb-icon-bg" id="onb-icon-bg">
-            <span id="onb-icon">🚀</span>
+            <span id="onb-icon"></span>
           </div>
         </div>
         <div>
           <h1 class="onb-title" id="onb-title">OurApps</h1>
           <p class="onb-sub" id="onb-sub" style="color:#1A73E8;">Free Apps & Games</p>
-          <p class="onb-desc" id="onb-desc">Free aur officially available apps — icon, screenshots aur official download link ke saath, sab ek jagah</p>
+          <p class="onb-desc" id="onb-desc">Officially available free apps with icons, screenshots and official download links, all in one place</p>
         </div>
       </div>
       <div style="width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;">
@@ -771,13 +787,13 @@ let heartbeatInterval=null;
    Default categories shown before Supabase loads.
    Productivity removed — editing apps moved to Art & Design. */
 const CATEGORIES_DEFAULT=[
-  {name:"Games",icon:"🎮",color:"#4F46E5",bg:"#EEF2FF",sub:"Action, Adventure, Puzzle"},
-  {name:"Entertainment",icon:"🎬",color:"#DB2777",bg:"#FDF2F8",sub:"Movies, Music, Videos"},
-  {name:"Social",icon:"👥",color:"#059669",bg:"#ECFDF5",sub:"Communication, Social apps"},
-  {name:"Education",icon:"📚",color:"#2563EB",bg:"#EFF6FF",sub:"Learning, Books, Reference"},
-  {name:"Health",icon:"❤️",color:"#DC2626",bg:"#FEF2F2",sub:"Health, Meditation, Fitness"},
-  {name:"Art & Design",icon:"🎨",color:"#7C3AED",bg:"#F5F3FF",sub:"Art, Design, Editing apps"},
-  {name:"Shopping",icon:"🛍️",color:"#F59E0B",bg:"#FFFBEB",sub:"Shopping, E-commerce, Deals"},
+  {name:"Games",icon:"",color:"#4F46E5",bg:"#EEF2FF",sub:"Action, Adventure, Puzzle"},
+  {name:"Entertainment",icon:"",color:"#DB2777",bg:"#FDF2F8",sub:"Movies, Music, Videos"},
+  {name:"Social",icon:"",color:"#059669",bg:"#ECFDF5",sub:"Communication, Social apps"},
+  {name:"Education",icon:"",color:"#2563EB",bg:"#EFF6FF",sub:"Learning, Books, Reference"},
+  {name:"Health",icon:"",color:"#DC2626",bg:"#FEF2F2",sub:"Health, Meditation, Fitness"},
+  {name:"Art & Design",icon:"",color:"#7C3AED",bg:"#F5F3FF",sub:"Art, Design, Editing apps"},
+  {name:"Shopping",icon:"",color:"#F59E0B",bg:"#FFFBEB",sub:"Shopping, E-commerce, Deals"},
 ];
 // Live categories (updated from Supabase — admin controls add/hide/edit)
 let CATEGORIES=[...CATEGORIES_DEFAULT];
@@ -786,18 +802,18 @@ let CATEGORIES=[...CATEGORIES_DEFAULT];
 let HOME_BANNERS=[];
 
 const ONBOARDING=[
-  {icon:"🚀",title:"OurApps",sub:"Free Apps & Games",desc:"Free aur officially available apps — icon, screenshots aur official download link ke saath, sab ek jagah",accent:"#1A73E8",bg:"linear-gradient(135deg,#EFF6FF,#fff)"},
-  {icon:"💎",title:"Premium Free",sub:"Koi Payment Nahi",desc:"Netflix, Spotify, Adobe aur hazaron apps — sab ek jagah, sab FREE",accent:"#7D2AE8",bg:"linear-gradient(135deg,#F5F3FF,#fff)"},
-  {icon:"🛡️",title:"Safe & Verified",sub:"Trusted Apps Only",desc:"Sirf admin verified apps — aapki safety hamari zimmedari",accent:"#059669",bg:"linear-gradient(135deg,#ECFDF5,#fff)"},
-  {icon:"⚡",title:"Fast Downloads",sub:"Ek Click Install",desc:"Jaldi install karein aur enjoy karein — koi complications nahi",accent:"#D97706",bg:"linear-gradient(135deg,#FFFBEB,#fff)"},
+  {icon:"",title:"OurApps",sub:"Free Apps & Games",desc:"Officially available free apps with icons, screenshots and official download links, all in one place",accent:"#1A73E8",bg:"linear-gradient(135deg,#EFF6FF,#fff)"},
+  {icon:"",title:"Free Apps",sub:"No Payment Needed",desc:"Popular apps and games in one place, with official download links",accent:"#7D2AE8",bg:"linear-gradient(135deg,#F5F3FF,#fff)"},
+  {icon:"",title:"Safe & Verified",sub:"Trusted Apps Only",desc:"Only verified listings with official links",accent:"#059669",bg:"linear-gradient(135deg,#ECFDF5,#fff)"},
+  {icon:"",title:"Fast Downloads",sub:"One-Tap Install",desc:"Install quickly through the official store, with no complications",accent:"#D97706",bg:"linear-gradient(135deg,#FFFBEB,#fff)"},
 ];
 
 const TEAMS=[
-  {name:"Abdul Majid",role:"Founder & CEO",emoji:"👨‍💼",bg:"#EFF6FF",color:"#1A73E8",badge:"Founder",badgeBg:"#EFF6FF",badgeColor:"#1A73E8",desc:"OurApps ka idea aur vision — sab kuch Abdul Majid ka diya hua hai.",social:"@abdulmajid"},
-  {name:"Abdul Majid",role:"Lead Developer",emoji:"👩‍💻",bg:"#F5F3FF",color:"#7C3AED",badge:"Dev Lead",badgeBg:"#F5F3FF",badgeColor:"#7C3AED",desc:"Store ki coding aur architecture — Abdul Majid ki mehnat ka natija.",social:"@abdulmajid_dev"},
-  {name:"",role:"",emoji:"🎨",bg:"#FDF2F8",color:"#DB2777",badge:"Designer",badgeBg:"#FDF2F8",badgeColor:"#DB2777",desc:"",social:"",freelancer:true},
-  {name:"Ayesha Noor",role:"Content Manager",emoji:"✍️",bg:"#ECFDF5",color:"#059669",badge:"Content",badgeBg:"#ECFDF5",badgeColor:"#059669",desc:"App descriptions aur content quality Ayesha maintain karti hai.",social:"@ayeshanoor"},
-  {name:"Bilal Ahmed",role:"QA Engineer",emoji:"🔍",bg:"#FFFBEB",color:"#D97706",badge:"QA",badgeBg:"#FFFBEB",badgeColor:"#D97706",desc:"Har app ko test karna aur bugs report karna Bilal ka kaam hai.",social:"@bilalqa"},
+  {name:"Abdul Majid",role:"Founder & CEO",emoji:"",bg:"#EFF6FF",color:"#1A73E8",badge:"Founder",badgeBg:"#EFF6FF",badgeColor:"#1A73E8",desc:"OurApps ka idea aur vision — sab kuch Abdul Majid ka diya hua hai.",social:"@abdulmajid"},
+  {name:"Abdul Majid",role:"Lead Developer",emoji:"",bg:"#F5F3FF",color:"#7C3AED",badge:"Dev Lead",badgeBg:"#F5F3FF",badgeColor:"#7C3AED",desc:"Store ki coding aur architecture — Abdul Majid ki mehnat ka natija.",social:"@abdulmajid_dev"},
+  {name:"",role:"",emoji:"",bg:"#FDF2F8",color:"#DB2777",badge:"Designer",badgeBg:"#FDF2F8",badgeColor:"#DB2777",desc:"",social:"",freelancer:true},
+  {name:"Ayesha Noor",role:"Content Manager",emoji:"",bg:"#ECFDF5",color:"#059669",badge:"Content",badgeBg:"#ECFDF5",badgeColor:"#059669",desc:"App descriptions aur content quality Ayesha maintain karti hai.",social:"@ayeshanoor"},
+  {name:"Bilal Ahmed",role:"QA Engineer",emoji:"",bg:"#FFFBEB",color:"#D97706",badge:"QA",badgeBg:"#FFFBEB",badgeColor:"#D97706",desc:"Har app ko test karna aur bugs report karna Bilal ka kaam hai.",social:"@bilalqa"},
 ];
 
 /* ════ SETTINGS STATE ════ */
@@ -805,11 +821,14 @@ let settingsState={notif_updates:true,notif_newreleases:true,notif_offers:false,
 try{const s=localStorage.getItem('ourstore_settings2');if(s)settingsState={...settingsState,...JSON.parse(s)};}catch(e){}
 function saveSettings(){try{localStorage.setItem('ourstore_settings2',JSON.stringify(settingsState));}catch(e){}}
 function toggleSetting(key){settingsState[key]=!settingsState[key];saveSettings();renderLeagueSettings();}
-function setLanguage(lang){settingsState.language=lang;saveSettings();renderLeagueSettings();}
+function setLanguage(lang){settingsState.language='en';saveSettings();renderLeagueSettings();}
+settingsState.language='en';
+function contentLang(){try{return localStorage.getItem('ourapps_content_lang')||'en';}catch(e){return 'en';}}
+function setContentLang(v){try{localStorage.setItem('ourapps_content_lang',v);}catch(e){}notify('Content language saved');}
 
 const L={
-  en:{league_settings:'Settings',league_sub:'Your apps preferences',notif_title:'Notifications',notif_updates:'App Updates',notif_updates_sub:'Notify when installed apps update',notif_new:'New Releases',notif_new_sub:'Alert when new apps are added',notif_offers:'Offers & Promotions',notif_offers_sub:'Special deals and free apps alerts',lang_title:'Language / زبان',privacy_title:'Privacy',dl_history:'Download History',dl_history_sub:'Save your download activity',analytics:'Usage Analytics',analytics_sub:'Help us improve OurApps',clear_data:'Clear All Data',clear_data_sub:'Remove history, wishlist & settings',about_title:'About OurApps',version:'Version 2.3.0',version_sub:'Latest stable release',terms:'Terms of Service',policy:'Privacy Policy',rate_title:'Rate & Share',rate_us:'⭐  Rate OurApps',rate_sub:'Love it? Give us 5 stars!',share:'📤  Share with Friends',share_sub:'Tell your friends about OurApps'},
-  ur:{league_settings:'سیٹنگز',league_sub:'آپ کی store ترجیحات',notif_title:'اطلاعات',notif_updates:'ایپ اپڈیٹس',notif_updates_sub:'نصب شدہ ایپس کی اپڈیٹ پر اطلاع',notif_new:'نئی ریلیزز',notif_new_sub:'نئی ایپس شامل ہونے پر الرٹ',notif_offers:'آفرز',notif_offers_sub:'خصوصی ڈیلز کی اطلاع',lang_title:'Language / زبان',privacy_title:'پرائیویسی',dl_history:'ڈاؤنلوڈ ہسٹری',dl_history_sub:'آپ کی ڈاؤنلوڈ سرگرمی',analytics:'تجزیہ',analytics_sub:'OurApps کو بہتر بنانے میں مدد',clear_data:'سب ڈیٹا صاف کریں',clear_data_sub:'ہسٹری اور سیٹنگز ہٹائیں',about_title:'OurApps کے بارے میں',version:'ورژن 2.3.0',version_sub:'تازہ ترین اپڈیٹ',terms:'سروس کی شرائط',policy:'پرائیویسی پالیسی',rate_title:'ریٹ اور شیئر',rate_us:'⭐  OurApps کو ریٹ کریں',rate_sub:'OurApps پسند آئی؟ 5 ستارے دیں!',share:'📤  دوستوں سے شیئر کریں',share_sub:'اپنے دوستوں کو OurApps کے بارے میں بتائیں'},
+  en:{league_settings:'Settings',league_sub:'Your app preferences',notif_title:'Notifications',notif_updates:'App Updates',notif_updates_sub:'Notify when installed apps update',notif_new:'New Releases',notif_new_sub:'Alert when new apps are added',notif_offers:'Offers & Promotions',notif_offers_sub:'Special deals and free apps alerts',lang_title:'Language',privacy_title:'Privacy',dl_history:'Download History',dl_history_sub:'Save your download activity',analytics:'Usage Analytics',analytics_sub:'Help us improve OurApps',clear_data:'Clear All Data',clear_data_sub:'Remove history, wishlist & settings',about_title:'About OurApps',version:'Version 2.3.0',version_sub:'Latest stable release',terms:'Terms of Service',policy:'Privacy Policy',rate_title:'Rate & Share',rate_us:'Rate OurApps',rate_sub:'Love it? Give us 5 stars!',share:'Share with Friends',share_sub:'Tell your friends about OurApps'},
+  ur:{league_settings:'سیٹنگز',league_sub:'آپ کی store ترجیحات',notif_title:'اطلاعات',notif_updates:'ایپ اپڈیٹس',notif_updates_sub:'نصب شدہ ایپس کی اپڈیٹ پر اطلاع',notif_new:'نئی ریلیزز',notif_new_sub:'نئی ایپس شامل ہونے پر الرٹ',notif_offers:'آفرز',notif_offers_sub:'خصوصی ڈیلز کی اطلاع',lang_title:'Language',privacy_title:'پرائیویسی',dl_history:'ڈاؤنلوڈ ہسٹری',dl_history_sub:'آپ کی ڈاؤنلوڈ سرگرمی',analytics:'تجزیہ',analytics_sub:'OurApps کو بہتر بنانے میں مدد',clear_data:'سب ڈیٹا صاف کریں',clear_data_sub:'ہسٹری اور سیٹنگز ہٹائیں',about_title:'OurApps کے بارے میں',version:'ورژن 2.3.0',version_sub:'تازہ ترین اپڈیٹ',terms:'سروس کی شرائط',policy:'پرائیویسی پالیسی',rate_title:'ریٹ اور شیئر',rate_us:'⭐  OurApps کو ریٹ کریں',rate_sub:'OurApps پسند آئی؟ 5 ستارے دیں!',share:'📤  دوستوں سے شیئر کریں',share_sub:'اپنے دوستوں کو OurApps کے بارے میں بتائیں'},
 };
 
 /* ════ APP STATE ════ */
@@ -901,9 +920,9 @@ function doInstall(id,e){
   if(installed.includes(id)){
     const link=app.apkUrl||app.externalUrl||'';
     if(link){
-      notify("Download page khul raha hai... 📦");
+      notify("Opening download page...");
       window.open(link,'_blank','noopener');
-    }else{notify(app.name+" already installed ✅");}
+    }else{notify(displayName(app.name)+" is already installed");}
     return;
   }
   if(installing)return;
@@ -911,7 +930,7 @@ function doInstall(id,e){
   if(directLink&&directLink.trim()){
     if(typeof app.id==='number')bumpDownloadCount(app.id);
     if(!installed.includes(id))installed.push(id);
-    notify(app.name+" download page khul raha hai... 📦");
+    notify("Opening download page for "+displayName(app.name)+"...");
     window.open(directLink,'_blank','noopener');
     updateInstallUI(id);
     return;
@@ -927,10 +946,10 @@ function doInstall(id,e){
       
       const downloadLink=app.apkUrl||app.externalUrl||app.url||app.downloadLink||'';
       if(downloadLink&&downloadLink.trim()){
-        notify(app.name+" install ho gaya! 🎉");
+        notify(displayName(app.name)+" installed");
         window.open(downloadLink,'_blank');
       }else{
-        notify(app.name+" install ho gaya! 🎉");
+        notify(displayName(app.name)+" installed");
       }
       updateInstallUI(id);
     }else{updateInstallUI(id);}
@@ -946,7 +965,7 @@ function updateInstallUI(id){
   const big=document.getElementById('big-install-'+id);
   if(big){
     const inst=installed.includes(id),instg=installing===id;
-    big.textContent=inst?'✅  Open':instg?'Installing '+installProgress+'%':'Install';
+    big.textContent=inst?'Open':instg?'Installing '+installProgress+'%':'Install';
     big.style.background=inst?'linear-gradient(135deg,#16A34A,#15803D)':'linear-gradient(135deg,#1A73E8,#2563EB)';
     big.style.color='#fff';
     const pw=document.getElementById('prog-wrap-'+id);
@@ -956,10 +975,10 @@ function updateInstallUI(id){
 }
 function toggleWish(id,e){
   if(e)e.stopPropagation();
-  if(wishlist.includes(id)){wishlist=wishlist.filter(x=>x!==id);notify('Wishlist se remove kiya 🗑️');}
-  else{wishlist.push(id);notify('Wishlist mein add kiya 🔖');}
+  if(wishlist.includes(id)){wishlist=wishlist.filter(x=>x!==id);notify('Removed from wishlist');}
+  else{wishlist.push(id);notify('Added to wishlist');}
   const wb=document.getElementById('wish-btn-'+id);
-  if(wb)wb.textContent='🔖  '+(wishlist.includes(id)?'Wishlist mein hai':'Add to wishlist');
+  if(wb)wb.textContent=wishlist.includes(id)?'In wishlist':'Add to wishlist';
 }
 
 /* ════ TAB SWITCH ════ */
@@ -1010,27 +1029,54 @@ function catIconSVG(name,color,size){
     'Art & Design':'<circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="10" r="1.3" fill="'+color+'" stroke="none"/><circle cx="12" cy="7.5" r="1.3" fill="'+color+'" stroke="none"/><circle cx="15.5" cy="10" r="1.3" fill="'+color+'" stroke="none"/><path d="M12 22c4 0 5-2 5-3.5 0-1.2-1-2-2.2-2H12a2 2 0 0 1-2-2"/>',
     'Shopping':'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
     'Sports':'<circle cx="12" cy="12" r="10"/><path d="M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20M2 12h20"/>',
-    'Ai':'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1.4"/><circle cx="9" cy="14" r="1.2" fill="'+color+'" stroke="none"/><circle cx="15" cy="14" r="1.2" fill="'+color+'" stroke="none"/>',
-    'Business':'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>'
+    'AI':'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1.4"/><circle cx="9" cy="14" r="1.2" fill="'+color+'" stroke="none"/><circle cx="15" cy="14" r="1.2" fill="'+color+'" stroke="none"/>',
+    'Business':'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+    'Music':'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    'Tools':'<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/>',
+    'Productivity':'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>',
+    'Finance':'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>',
+    'Travel':'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    'News':'<path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V9"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>',
+    'Books':'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    'Weather':'<path d="M17.5 19a4.5 4.5 0 0 0 0-9h-1.8A7 7 0 1 0 4 14.9"/>',
+    'Food & Drink':'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
+    'Food':'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>',
+    'Beauty':'<path d="M12 22c4-3 8-7.5 8-12a8 8 0 1 0-16 0c0 4.5 4 9 8 12z"/><circle cx="12" cy="10" r="3"/>',
+    'Lifestyle':'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+    'Personalization':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>'
   };
-  const p=paths[name]||'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>';
+  const p=paths[displayCat(name)]||paths[name]||'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>';
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto;">'+p+'</svg>';
 }
 
 function appIconHTML(app,size,radius){
   size=size||56;radius=radius||16;
-  if(app.iconUrl)return '<div class="img-loading" style="width:'+size+'px;height:'+size+'px;border-radius:'+radius+'px;overflow:hidden;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.12);"><img src="'+app.iconUrl+'" loading="lazy" onload="this.parentElement.classList.remove(\'img-loading\');this.parentElement.classList.add(\'img-loaded\')" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.style.background=\''+(app.color||'#1A73E8')+'18\';this.outerHTML=\'<div style=&quot;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:'+Math.round(size*.55)+'px;&quot;>'+(app.icon||'📱')+'</div>\'"/></div>';
-  return '<div style="width:'+size+'px;height:'+size+'px;border-radius:'+radius+'px;background:'+(app.color||'#1A73E8')+'15;border:1px solid '+(app.color||'#1A73E8')+'20;display:flex;align-items:center;justify-content:center;font-size:'+Math.round(size*.55)+'px;flex-shrink:0;box-shadow:0 4px 12px '+(app.color||'#1A73E8')+'20;">'+(app.icon||'📱')+'</div>';
+  const init=escapeHtml(String(app.name||'A').trim().charAt(0).toUpperCase()||'A');
+  const fallback='<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:'+Math.round(size*.42)+'px;font-weight:900;color:'+(app.color||'#1A73E8')+';background:'+(app.color||'#1A73E8')+'15;">'+init+'</div>';
+  if(app.iconUrl)return '<div class="img-loading" style="width:'+size+'px;height:'+size+'px;border-radius:'+radius+'px;overflow:hidden;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.12);"><img src="'+app.iconUrl+'" alt="" loading="lazy" onload="this.parentElement.classList.remove(\'img-loading\');this.parentElement.classList.add(\'img-loaded\');mediaLoaded(this)" onerror="mediaLoaded(this);this.outerHTML=\''+fallback.replace(/'/g,"\'")+'\'" style="width:100%;height:100%;object-fit:cover;display:block;"/></div>';
+  return '<div style="width:'+size+'px;height:'+size+'px;border-radius:'+radius+'px;overflow:hidden;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.10);">'+fallback+'</div>';
 }
 
 /* ════ APP ROW ════ */
 function escapeHtml(v){return String(v??'').replace(/[&<>\"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[m]));}
 
+
+function displayCat(c){return c==='Ai'?'AI':String(c||'');}
+function displayName(n){let t=String(n||'');if(t.toLowerCase()==='lichess')return 'Lichess';return t.replace(/Inshot lnc/gi,'InShot Inc.').replace(/\bInshot\b/g,'InShot');}
+function displayDev(app){const d=String(app.developer||'').trim();if(!d)return '';if(d.toLowerCase()===String(app.name||'').trim().toLowerCase())return '';return d.replace(/Inshot lnc/gi,'InShot Inc.');}
+function ratingFmt(r){const v=Number(r);return isNaN(v)?'—':v.toFixed(1);}
+function starSvg(size){size=size||12;return '<span class="star-ico"><svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="#F59E0B"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>';}
+function freeBadge(app){const b=(app&&app.badge)||'FREE';return '<span class="free-badge">'+escapeHtml(b)+'</span>';}
+function appInitial(app){return escapeHtml(String(app.name||'A').trim().charAt(0).toUpperCase()||'A');}
+function mediaLoaded(img){try{const card=img.closest('.app-row,.rec-card,.feat-card,.strip-card,.icon-tile,.hero-cardx,.cat-grid-card');if(card){card.classList.remove('media-pending');card.classList.add('media-loaded');}}catch(e){}}
+const LANG_OPTIONS=[['en','English'],['ur','Urdu'],['hi','Hindi'],['ar','Arabic'],['zh-CN','Chinese'],['es','Spanish'],['fr','French'],['pt','Portuguese'],['ru','Russian'],['de','German'],['ja','Japanese'],['ps','Pashto']];
+function langOptionsHTML(sel){return LANG_OPTIONS.map(([v,l])=>'<option value="'+v+'"'+(v===sel?' selected':'')+'>'+l+'</option>').join('');}
+
 function appSlug(app){return String(app.name||'app').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'app';}
 function appPath(app){return '/app/'+app.id+'-'+appSlug(app);}
 function appRowHTML(app,rank){
-  const href=appPath(app);
-  return '<a class="app-row" href="'+href+'" aria-label="View '+escapeHtml(app.name)+' details" onclick="event.preventDefault();openApp('+app.id+')">'+(rank?'<span style="font-size:13px;font-weight:800;color:#CBD5E1;min-width:22px;text-align:center;">'+rank+'</span>':'')+appIconHTML(app,54,16)+'<div class="app-row-info"><div class="app-row-name">'+escapeHtml(app.name)+'</div><div class="app-row-dev">'+escapeHtml(app.developer)+'</div><div class="app-row-meta"><span>⭐ '+app.rating+'</span><span style="color:#E2E8F0;">•</span><span>'+(formatRealDownloads(app.downloadsRaw)?formatRealDownloads(app.downloadsRaw)+' downloads':escapeHtml(app.category))+'</span></div></div>'+(((app.badge||(app.externalUrl?'FREE':'')))?'<span style="background:'+app.color+'18;color:'+app.color+';padding:2px 8px;border-radius:99px;font-size:9px;font-weight:800;margin-right:6px;">'+escapeHtml(app.badge||'FREE')+'</span>':'')+'</a>';
+  const href=appPath(app);const dev=displayDev(app);const dl=formatRealDownloads(app.downloadsRaw);
+  return '<a class="app-row media-pending" href="'+href+'" aria-label="View '+escapeHtml(displayName(app.name))+' details" onclick="event.preventDefault();openApp('+app.id+')">'+(rank?'<span style="font-size:13px;font-weight:800;color:#CBD5E1;min-width:22px;text-align:center;">'+rank+'</span>':'')+appIconHTML(app,54,16)+'<div class="app-row-info"><div class="app-row-name">'+escapeHtml(displayName(app.name))+'</div>'+(dev?'<div class="app-row-dev">'+escapeHtml(dev)+'</div>':'')+'<div class="app-row-meta"><span>'+starSvg(11)+' '+ratingFmt(app.rating)+'</span><span style="color:#E2E8F0;">•</span><span>'+(dl?dl+' downloads':escapeHtml(displayCat(app.category)))+'</span></div></div>'+freeBadge(app)+'</a>';
 }
 
 /* ════ BRAND HTML ════ */
@@ -1163,7 +1209,7 @@ function podiumHTML(list){
   let h='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;">';
   list.slice(0,3).forEach((a,i)=>{
     const medal=['#F59E0B','#94A3B8','#D97706'][i];
-    h+='<div onclick="openApp('+a.id+')" style="background:#fff;border:1.5px solid '+medal+'44;border-radius:18px;padding:14px 8px;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);"><div style="display:flex;justify-content:center;">'+appIconHTML(a,56,16)+'</div><p style="font-size:11px;font-weight:800;color:'+medal+';margin-top:8px;">#'+(i+1)+'</p><p style="font-size:11.5px;font-weight:800;color:#0F172A;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:10px;color:#94A3B8;font-weight:600;">⭐ '+a.rating+'</p></div>';
+    h+='<div onclick="openApp('+a.id+')" style="background:#fff;border:1.5px solid '+medal+'44;border-radius:18px;padding:14px 8px;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);"><div style="display:flex;justify-content:center;">'+appIconHTML(a,56,16)+'</div><p style="font-size:11px;font-weight:800;color:'+medal+';margin-top:8px;">#'+(i+1)+'</p><p style="font-size:11.5px;font-weight:800;color:#0F172A;line-height:1.3;">'+escapeHtml(displayName(shortAppName(a.name)))+'</p><p style="font-size:10.5px;color:#94A3B8;font-weight:600;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
   });
   return h+'</div>';
 }
@@ -1171,7 +1217,7 @@ function podiumHTML(list){
 /* Category grid rotation: 6 icons upar se aate hain, neeche ja kar ghayab,
    phir agle 6 — step by step, magic style. */
 function catGridHTML(list){
-  return list.map(a=>'<div onclick="openApp('+a.id+')" aria-label="'+escapeHtml(a.name)+'" style="background:#fff;border:1px solid #EEF2F7;border-radius:20px;padding:16px 8px;cursor:pointer;box-shadow:0 3px 12px rgba(15,23,42,.05);display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div>').join('');
+  return list.map(a=>'<div class="cat-grid-card media-pending" onclick="openApp('+a.id+')" aria-label="'+escapeHtml(displayName(a.name))+'" style="background:#fff;border:1px solid #EEF2F7;border-radius:20px;padding:16px 8px;cursor:pointer;box-shadow:0 3px 12px rgba(15,23,42,.05);display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div>').join('');
 }
 function setupCatRotation(appsList){
   setTimeout(()=>{
@@ -1226,12 +1272,12 @@ function setupHomeFeed(){
     const start=(batch*17)%Math.max(pool.length,1);
     const slice=[];for(let i=0;i<10;i++)slice.push(pool[(start+i)%pool.length]);
     const stripApps=pool.filter(a=>a.category===cat).slice(0,12);
-    let h='<div style="display:flex;justify-content:space-between;align-items:center;padding:16px 16px 10px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">'+escapeHtml(cat)+'</h3><button onclick="openCat(\''+escapeHtml(cat)+'\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
+    let h='<div style="display:flex;justify-content:space-between;align-items:center;padding:16px 16px 10px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">'+escapeHtml(displayCat(cat))+'</h3><button onclick="openCat(\''+escapeHtml(cat)+'\')" style="background:none;border:none;color:#1A73E8;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">See all →</button></div>';
     const rowApps=[stripApps.slice(0,6),stripApps.slice(6,12)];
     rowApps.forEach((row,ri)=>{
       h+='<div class="feedStrip'+ri+'" style="display:flex;gap:14px;overflow-x:auto;padding:2px 16px '+(ri===0?'10':'16')+'px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding-left:16px;">';
       row.concat(row).concat(row).concat(row).forEach(a=>{
-        h+='<div onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">⭐ '+a.rating+'</p></div>';
+        h+='<div class="strip-card media-pending" onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(displayName(shortAppName(a.name)))+'</p><p style="font-size:10px;color:#94A3B8;font-weight:600;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
       });
       h+='</div>';
     });
@@ -1268,9 +1314,9 @@ const VAPID_PUBLIC='BF2dfrff9Tp3o3sI0jRl8449_7OXVYhfjmshLuQKMXwNwPRdz3-k-9FWorj_
 function urlB64ToUint8(b64){const pad='='.repeat((4-b64.length%4)%4);const raw=atob((b64+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
 async function enablePushNotifications(){
   try{
-    if(!('serviceWorker' in navigator)||!('PushManager' in window)){notify('Is browser mein notifications support nahi');return;}
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)){notify('Notifications are not supported in this browser');return;}
     const perm=await Notification.requestPermission();
-    if(perm!=='granted'){notify('Browser setting se Notifications Allow karein, phir dobara try karein');return;}
+    if(perm!=='granted'){notify('Please allow notifications in your browser settings, then try again');return;}
     const reg=await navigator.serviceWorker.register('/sw.js');
     let sub=await reg.pushManager.getSubscription();
     const isNewSub=!sub;
@@ -1281,8 +1327,8 @@ async function enablePushNotifications(){
       if(pushErr)throw pushErr;
     }
     localStorage.setItem('ourapps_push','on');
-    notify('Notifications ON ho gayi hain 🔔');
-  }catch(e){notify('Notifications on nahi ho sakin');}
+    notify('Notifications are on');
+  }catch(e){notify('Could not turn on notifications');}
 }
 
 /* Notification allow banner: reject kare to kuch din baad dobara */
@@ -1295,14 +1341,27 @@ function maybeShowPushBanner(){
     if(document.getElementById('pushBanner'))return;
     var b=document.createElement('div');
     b.id='pushBanner';
-    b.style.cssText='position:fixed;left:14px;right:14px;bottom:84px;z-index:9998;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border:1px solid #E2E8F0;border-radius:20px;box-shadow:0 18px 44px rgba(15,23,42,.20);padding:16px 18px;display:flex;gap:12px;align-items:center;max-width:520px;margin:0 auto;';
-    b.innerHTML='<div style="flex:1;"><div style="font-weight:800;color:#0F172A;font-size:14px;">🔔 Notifications ON karein</div></div><button id="pushBannerYes" style="background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:800;">Allow</button><button id="pushBannerNo" style="background:#F1F5F9;color:#475569;border:0;border-radius:12px;padding:10px 12px;font-weight:700;">Baad mein</button>';
+    b.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:9998;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border:1px solid #E2E8F0;border-radius:20px;box-shadow:0 18px 44px rgba(15,23,42,.20);padding:14px;display:flex;gap:10px;align-items:center;width:calc(100vw - 24px);max-width:520px;margin:0 auto;box-sizing:border-box;';
+    b.innerHTML='<div style="width:40px;height:40px;border-radius:12px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div style="flex:1;min-width:0;"><div style="font-weight:800;color:#0F172A;font-size:14px;">Turn on notifications</div><div style="font-size:11.5px;color:#64748B;font-weight:600;margin-top:2px;">Get alerts for new apps and updates.</div></div><button id="pushBannerYes" style="background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:800;font-family:inherit;">Allow</button><button id="pushBannerNo" style="background:#F1F5F9;color:#475569;border:0;border-radius:12px;padding:11px 13px;min-height:44px;font-weight:700;font-family:inherit;">Later</button>';
     document.body.appendChild(b);
     document.getElementById('pushBannerYes').onclick=function(){b.remove();enablePushNotifications();};
     document.getElementById('pushBannerNo').onclick=function(){sessionStorage.setItem('ourapps_push_dismissed','1');b.remove();};
   }catch(e){}
 }
 setTimeout(maybeShowPushBanner,6000);
+
+function showNewAppToast(app){
+  try{
+    const old=document.getElementById('newAppToast');if(old)old.remove();
+    const t=document.createElement('div');t.id='newAppToast';
+    t.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:9997;width:calc(100vw - 24px);max-width:480px;margin:0 auto;box-sizing:border-box;background:rgba(255,255,255,.98);backdrop-filter:blur(14px);border:1px solid #E2E8F0;border-radius:18px;box-shadow:0 18px 44px rgba(15,23,42,.20);padding:12px;display:flex;gap:12px;align-items:center;cursor:pointer;animation:fadeUp .3s ease;';
+    t.innerHTML=appIconHTML(app,48,14)+'<div style="flex:1;min-width:0;"><div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#1A73E8;">NEW ON OURAPPS</div><div style="font-size:13.5px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(displayName(app.name))+'</div><div style="font-size:11.5px;color:#64748B;font-weight:600;">'+escapeHtml(displayCat(app.category))+' • '+starSvg(11)+' '+ratingFmt(app.rating)+'</div></div><span style="background:#EFF6FF;color:#1A73E8;border:1px solid #BFDBFE;padding:8px 14px;border-radius:99px;font-size:12px;font-weight:800;flex-shrink:0;">View</span><button aria-label="Dismiss" style="width:36px;height:36px;border-radius:50%;border:none;background:#F1F5F9;color:#64748B;font-size:15px;cursor:pointer;flex-shrink:0;">✕</button>';
+    t.onclick=function(e){if(e.target.closest('button')){t.remove();return;}t.remove();openApp(app.id);};
+    document.body.appendChild(t);
+    setTimeout(()=>{if(document.body.contains(t))t.remove();},6000);
+  }catch(e){}
+}
+
 function officialApps(){return apps.filter(a=>a.externalUrl&&a.iconUrl);}
 const POPULAR_PKGS=['com.lemon.lvoverseas','com.dts.freefireth','com.tencent.ig','com.openai.chatgpt','com.canva.editor','com.camerasideas.instashot','com.adobe.lrmobile','com.picsart.studio','com.roblox.client','com.kiloo.subwaysurf','com.king.candycrushsaga','com.spotify.music','com.netflix.mediaclient','com.duolingo','com.einnovation.temu','com.instagram.android','com.zhiliaoapp.musically','com.supercell.clashofclans','com.activision.callofduty.shooter','org.telegram.messenger'];
 function popularApps(n,skip){
@@ -1329,7 +1388,7 @@ function renderHome(){
   if(searchQ){
     html+='<div style="padding:0 16px;"><p style="font-size:12px;color:#94A3B8;margin-bottom:12px;font-weight:600;">'+filtered.length+' results found</p>';
     if(filtered.length===0){
-      html+='<div class="empty-state-box"><div class="empty-state-icon">🔍</div><div class="empty-state-title">Koi result nahi mila</div><div class="empty-state-sub">"'+searchQ+'" se koi app match nahi hui.<br/>Koi doosra naam try karein.</div><button class="empty-state-btn" onclick="closeSearch()">Search Band Karein</button></div>';
+      html+='<div class="empty-state-box"><div class="empty-state-icon"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></div><div class="empty-state-title">No results found</div><div class="empty-state-sub">"'+searchQ+'" did not match any app.<br/>Please try another name.</div><button class="empty-state-btn" onclick="closeSearch()">Clear Search</button></div>';
     }else{filtered.forEach(a=>{html+=appRowHTML(a);});}
     html+='</div>';
   }else{
@@ -1340,13 +1399,13 @@ function renderHome(){
     html+='<div id="heroCarousel" style="background:#FFFFFF;display:flex;gap:12px;overflow-x:auto;padding:4px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
     heroApps.forEach((a,hi)=>{
       const grads=(promoBanners[hi]&&heroThemes[promoBanners[hi].theme])||['linear-gradient(135deg,#1A73E8,#7C3AED)','linear-gradient(135deg,#EA580C,#DB2777)','linear-gradient(135deg,#059669,#0891B2)'][hi%3];
-      html+='<div onclick="openApp('+a.id+')" style="scroll-snap-align:start;flex:0 0 88%;background:'+grads+';border-radius:24px;padding:22px;color:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 12px 28px rgba(26,115,232,.28);">'
-        +'<div style="position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.14);"></div>'
-        +'<div style="display:flex;align-items:center;gap:14px;position:relative;">'+appIconHTML(a,64,18)
+      html+='<div class="hero-cardx media-pending" onclick="openApp('+a.id+')" style="scroll-snap-align:start;flex:0 0 88%;background:'+grads+';border-radius:24px;padding:22px;color:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 12px 28px rgba(26,115,232,.28);">'
+        +'<div style="position:absolute;right:-34px;top:-34px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.14);"></div><div style="position:absolute;right:18px;bottom:-24px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.10);"></div>'+(a.iconUrl?'<img src="'+a.iconUrl+'" alt="" loading="lazy" onload="mediaLoaded(this)" onerror="this.remove()" style="position:absolute;right:20px;top:50%;transform:translateY(-50%) rotate(6deg);width:104px;height:104px;border-radius:28px;object-fit:cover;opacity:.28;filter:saturate(1.2);"/>':'')
+        +'<div style="display:flex;align-items:center;gap:16px;position:relative;max-width:calc(100% - 70px);">'+appIconHTML(a,76,22)
         +'<div style="min-width:0;"><p style="font-size:11px;font-weight:800;letter-spacing:1.5px;opacity:.85;">'+(promoBanners.length?'DOWNLOAD FREE':'#'+(hi+1)+' TRENDING')+'</p>'
-        +'<p style="font-size:20px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(shortAppName(a.name))+'</p>'
-        +'<p style="font-size:12px;opacity:.9;font-weight:600;">⭐ '+a.rating+' • '+escapeHtml(a.category)+'</p></div></div>'
-        +'<button style="margin-top:16px;background:#fff;color:#1A73E8;border:none;padding:10px 22px;border-radius:99px;font-size:13px;font-weight:800;cursor:pointer;position:relative;">Install — Free</button></div>';
+        +'<p style="font-size:20px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(displayName(shortAppName(a.name)))+'</p>'
+        +'<p style="font-size:12px;opacity:.92;font-weight:600;">'+starSvg(12)+' '+ratingFmt(a.rating)+' • '+escapeHtml(displayCat(a.category))+'</p></div></div>'
+        +'<button style="margin-top:18px;background:#fff;color:#1A73E8;border:none;padding:11px 24px;min-height:44px;border-radius:99px;font-size:13px;font-weight:800;cursor:pointer;position:relative;">Install — Free</button></div>';
     });
     html+='</div>';
 setupStepScroll('heroCarousel',2500);
@@ -1356,8 +1415,8 @@ setupStepScroll('heroCarousel',2500);
     /* Recommended: is_recommended flag se ya fallback to first 6 */
     const recList=recommendedApps(10);
     recList.concat(recList).forEach(a=>{
-      const icon=a.iconUrl?'<div style="width:68px;height:68px;border-radius:20px;overflow:hidden;margin:0 auto 6px;box-shadow:0 4px 14px rgba(0,0,0,.12);background:#E8EDF5;"><img src="'+a.iconUrl+'" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.style.background=\''+a.color+'15\';this.outerHTML=\'<div style=&quot;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:36px;&quot;>'+a.icon+'</div>\'"/></div>':'<div class="rec-icon" style="background:'+a.color+'15;border:1px solid '+a.color+'20;">'+a.icon+'</div>';
-      html+='<div class="rec-card" onclick="openApp('+a.id+')">'+icon+'<p style="font-size:10px;color:#374151;font-weight:700;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9px;color:#94A3B8;font-weight:500;">⭐ '+a.rating+'</p></div>';
+      const icon=appIconHTML(a,68,20);
+      html+='<div class="rec-card media-pending" onclick="openApp('+a.id+')"><div style="display:flex;justify-content:center;margin-bottom:6px;">'+icon+'</div><p style="font-size:10.5px;color:#374151;font-weight:700;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9px;color:#94A3B8;font-weight:500;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
     });
     html+='</div>';
     /* HOME BANNERS — height (width-from-top-to-bottom) fixed at 130px,
@@ -1401,9 +1460,9 @@ setupStepScroll('heroCarousel',2500);
     const featured=rotatingApps(24);
     if(featured.length>0){
       html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Featured Free</h3><span style="font-size:10px;background:#EFF6FF;color:#1A73E8;padding:3px 10px;border-radius:99px;font-weight:700;">FREE</span></div>';
-      html+='<div id="featuredScroll" style="display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-auto-columns:86%;gap:10px 12px;overflow-x:auto;padding:2px 16px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
+      html+='<div id="featuredScroll" style="display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-auto-columns:min(84%,360px);gap:10px 12px;overflow-x:auto;padding:2px 16px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
       featured.forEach((a,idx)=>{
-        html+='<div onclick="openApp('+a.id+')" style="scroll-snap-align:start;background:linear-gradient(135deg,'+a.color+'12,'+a.color+'06);border:1px solid '+a.color+'20;border-radius:18px;padding:12px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;">'+appIconHTML(a,48,14)+'<div style="flex:1;min-width:0;"><p style="font-size:13px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(a.name)+'</p><p style="font-size:11px;color:#64748B;margin:2px 0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(a.developer)+'</p><p style="font-size:10px;color:#94A3B8;">⭐ '+a.rating+' • '+escapeHtml(a.category)+'</p></div><span style="background:'+a.color+'18;color:'+a.color+';padding:4px 10px;border-radius:99px;font-size:9px;font-weight:800;">'+escapeHtml(a.badge||'FREE')+'</span></div>';
+        html+='<div class="feat-card media-pending" onclick="openApp('+a.id+')" style="scroll-snap-align:start;background:linear-gradient(135deg,'+a.color+'12,'+a.color+'06);border:1px solid '+a.color+'20;border-radius:18px;padding:12px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;">'+appIconHTML(a,48,14)+'<div style="flex:1;min-width:0;"><p style="font-size:13px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(displayName(a.name))+'</p>'+(displayDev(a)?'<p style="font-size:11px;color:#64748B;margin:2px 0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(displayDev(a))+'</p>':'')+'<p style="font-size:10.5px;color:#94A3B8;">'+starSvg(11)+' '+ratingFmt(a.rating)+' • '+escapeHtml(displayCat(a.category))+'</p></div>'+freeBadge(a)+'</div>';
       });
       html+='</div>';
       setupStepScroll('featuredScroll');
@@ -1451,17 +1510,17 @@ function renderCategories(){
   html+='<div style="display:flex;gap:8px;padding:2px 16px 14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;">';
   const chip=(name,label,iconHtml)=>{
     const on=active===name;
-    return '<button onclick="selCat='+(name==='All'?'null':"'"+name+"'")+';trackCategoryInterest(\''+name+'\',1);renderCategories()" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:99px;border:1.5px solid '+(on?'#1A73E8':'#E2E8F0')+';background:'+(on?'linear-gradient(135deg,#1A73E8,#2563EB)':'#fff')+';color:'+(on?'#fff':'#334155')+';font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:'+(on?'0 4px 14px rgba(26,115,232,.35)':'0 2px 8px rgba(15,23,42,.05)')+';">'+iconHtml+label+'</button>';
+    return '<button onclick="selCat='+(name==='All'?'null':"'"+name+"'")+';trackCategoryInterest(\''+name+'\',1);renderCategories()" style="flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:10px 15px;min-height:42px;border-radius:99px;border:1.5px solid '+(on?'#1A73E8':'#E2E8F0')+';background:'+(on?'linear-gradient(135deg,#1A73E8,#2563EB)':'#fff')+';color:'+(on?'#fff':'#334155')+';font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:'+(on?'0 4px 14px rgba(26,115,232,.35)':'0 2px 8px rgba(15,23,42,.05)')+';">'+iconHtml+label+'</button>';
   };
   html+=chip('All','All','');
-  CATEGORIES.forEach(cat=>{html+=chip(cat.name,cat.name,catIconSVG(cat.name,active===cat.name?'#fff':cat.color,16));});
+  CATEGORIES.forEach(cat=>{html+=chip(cat.name,displayCat(cat.name),catIconSVG(cat.name,active===cat.name?'#fff':cat.color,16));});
   html+='</div></div>';
   /* Neeche apps */
   let list=(active==='All'?officialApps():apps.filter(a=>a.category===active));
   list=list.slice().sort((a,b)=>((b.externalUrl?1:0)-(a.externalUrl?1:0))||((b.rating||0)-(a.rating||0)));
-  html+='<div style="padding:0 16px 10px;display:flex;align-items:baseline;gap:8px;"><h3 style="font-size:16px;font-weight:800;color:#0F172A;">'+escapeHtml(active==='All'?'All Apps':active)+'</h3><span style="font-size:11px;color:#94A3B8;font-weight:600;">'+list.length+' apps</span></div>';
+  html+='<div style="padding:0 16px 10px;display:flex;align-items:baseline;gap:8px;"><h3 style="font-size:16px;font-weight:800;color:#0F172A;">'+escapeHtml(active==='All'?'All Apps':displayCat(active))+'</h3><span style="font-size:11px;color:#94A3B8;font-weight:600;">'+list.length+' apps</span></div>';
   if(list.length===0){
-    html+='<div class="empty-state"><span class="empty-icon">📭</span><p class="empty-title">No Apps Yet</p><p class="empty-sub">Is category mein abhi apps nahi hain</p></div>';
+    html+='<div class="empty-state"><p class="empty-title">No Apps Yet</p><p class="empty-sub">There are no apps in this category yet.</p></div>';
     el.innerHTML=html;return;
   }
   /* All mein: sirf 1 row, right side scroll, sirf icon. Baqi categories: 3 rows x 3 */
@@ -1469,7 +1528,7 @@ function renderCategories(){
     const rowApps=list.slice(0,18);
     html+='<div id="allRowScroll" style="display:flex;gap:12px;overflow-x:auto;padding:2px 16px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding-left:16px;">';
     rowApps.concat(rowApps).forEach(a=>{
-      html+='<div onclick="openApp('+a.id+')" aria-label="'+escapeHtml(a.name)+'" style="flex:0 0 auto;scroll-snap-align:start;background:#fff;border:1px solid #EEF2F7;border-radius:20px;padding:16px 18px;cursor:pointer;box-shadow:0 3px 12px rgba(15,23,42,.05);display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div>';
+      html+='<div class="icon-tile media-pending" onclick="openApp('+a.id+')" aria-label="'+escapeHtml(displayName(a.name))+'" style="flex:0 0 auto;scroll-snap-align:start;background:#fff;border:1px solid #EEF2F7;border-radius:20px;padding:16px 18px;cursor:pointer;box-shadow:0 3px 12px rgba(15,23,42,.05);display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div>';
     });
     html+='</div>';
   }else{
@@ -1480,7 +1539,7 @@ function renderCategories(){
   const scrollApps=list.slice(active==='All'?18:6,(active==='All'?18:6)+24);
   if(scrollApps.length>0){
     html+='<div style="padding:0 16px 10px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">More to Explore</h3></div>';
-    html+='<div id="exploreMoreScroll" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:78%;gap:2px 14px;overflow-x:auto;padding:0 16px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
+    html+='<div id="exploreMoreScroll" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:min(82%,360px);gap:2px 14px;overflow-x:auto;padding:0 16px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
     scrollApps.forEach(a=>{html+='<div style="scroll-snap-align:start;">'+appRowHTML(a)+'</div>';});
     html+='</div>';
   }
@@ -1492,7 +1551,7 @@ function renderCategories(){
     html+='<div style="padding:16px 16px 10px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">You May Like</h3></div>';
     html+='<div id="catMidStrip" style="display:flex;gap:14px;overflow-x:auto;padding:2px 16px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding-left:16px;">';
     midApps.concat(midApps).forEach(a=>{
-      html+='<div onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">⭐ '+a.rating+'</p></div>';
+      html+='<div class="strip-card media-pending" onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
     });
     html+='</div><div style="padding:0 16px;">'+appRowsHTML(restApps.slice(10),false)+'</div>';
   }
@@ -1511,7 +1570,7 @@ function renderCharts(){
   // ── header + main tabs ──
   let html='<div style="position:sticky;top:0;z-index:50;background:#FFFFFF;border-bottom:1px solid #F1F5F9;padding:14px 16px 0;">'+BRAND_HTML;
   html+='<div style="display:flex;gap:6px;margin:12px 0;padding-bottom:2px;">';
-  [['free','Top Free'],['grossing','Top Grossing'],['trending','Trending']].forEach(([k,l])=>{
+  [['free','Top Free'],['grossing','Top Rated'],['trending','Trending']].forEach(([k,l])=>{
     html+='<button class="chart-tab '+(chartTab===k?'active':'')+'" style="flex:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 4px;" onclick="chartTab=\''+k+'\';renderCharts()">'+chartSvg(k,13)+'<span>'+l+'</span></button>';
   });
   html+='</div></div>';
@@ -1521,25 +1580,25 @@ function renderCharts(){
     const freeApps=popularApps(100,0);
     html+='<div style="padding:0 16px 8px;">';
     html+='<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:16px;padding:12px 14px;margin-bottom:14px;border:1px solid #BFDBFE;display:flex;align-items:center;gap:10px;">';
-    html+='<span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#1A73E822;flex-shrink:0;">'+chartSvg('free',20,'#1A73E8')+'</span><div><div style="font-size:13px;font-weight:800;color:#1E40AF;">Top Free Apps</div><div style="font-size:11px;color:#3B82F6;font-weight:500;margin-top:1px;">سب سے زیادہ ڈاؤنلوڈ ہونے والی مفت ایپس</div></div></div>';
+    html+='<span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#1A73E822;flex-shrink:0;">'+chartSvg('free',20,'#1A73E8')+'</span><div><div style="font-size:13px;font-weight:800;color:#1E40AF;">Top Free Apps</div><div style="font-size:11px;color:#3B82F6;font-weight:500;margin-top:1px;">The most popular free apps</div></div></div>';
     html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;">';
     freeApps.slice(0,3).forEach((a,i)=>{
       const medal=['#F59E0B','#94A3B8','#D97706'][i];
-      html+='<div onclick="openApp('+a.id+')" style="background:#fff;border:1.5px solid '+medal+'44;border-radius:18px;padding:14px 8px;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);"><div style="display:flex;justify-content:center;">'+appIconHTML(a,56,16)+'</div><p style="font-size:11px;font-weight:800;color:'+medal+';margin-top:8px;">#'+(i+1)+'</p><p style="font-size:11.5px;font-weight:800;color:#0F172A;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:10px;color:#94A3B8;font-weight:600;">⭐ '+a.rating+'</p></div>';
+      html+='<div onclick="openApp('+a.id+')" style="background:#fff;border:1.5px solid '+medal+'44;border-radius:18px;padding:14px 8px;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);"><div style="display:flex;justify-content:center;">'+appIconHTML(a,56,16)+'</div><p style="font-size:11px;font-weight:800;color:'+medal+';margin-top:8px;">#'+(i+1)+'</p><p style="font-size:11.5px;font-weight:800;color:#0F172A;line-height:1.3;">'+escapeHtml(displayName(shortAppName(a.name)))+'</p><p style="font-size:10.5px;color:#94A3B8;font-weight:600;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
     });
     html+='</div>';
     freeApps.slice(3,10).forEach((a,i)=>{html+=appRowHTML(a,i+4);});
     html+='<div style="margin:14px 0 6px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Discover More</h3></div>';
     html+='<div id="chartsDiscover" style="display:flex;gap:14px;overflow-x:auto;padding:2px 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;">';
     rotatingApps(12).concat(rotatingApps(12)).forEach(a=>{
-      html+='<div onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">⭐ '+a.rating+'</p></div>';
+      html+='<div class="strip-card media-pending" onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
     });
     html+='</div>';
     freeApps.slice(10,20).forEach((a,i)=>{html+=appRowHTML(a,i+11);});
     html+='<div style="margin:14px 0 6px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Trending Now</h3></div>';
     html+='<div id="chartsTrending" style="display:flex;gap:14px;overflow-x:auto;padding:2px 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;">';
     rotatingApps(12).concat(rotatingApps(12)).forEach(a=>{
-      html+='<div onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">⭐ '+a.rating+'</p></div>';
+      html+='<div class="strip-card media-pending" onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
     });
     html+='</div>';
     freeApps.slice(20).forEach((a,i)=>{html+=appRowHTML(a,i+21);});
@@ -1553,7 +1612,7 @@ function renderCharts(){
     const grossApps=popularApps(100,0).slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
     html+='<div style="padding:0 16px 8px;">';
     html+='<div style="background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border-radius:16px;padding:12px 14px;margin-bottom:14px;border:1px solid #FED7AA;display:flex;align-items:center;gap:10px;">';
-    html+='<span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#EA580C22;flex-shrink:0;">'+chartSvg('grossing',20,'#EA580C')+'</span><div><div style="font-size:13px;font-weight:800;color:#9A3412;">Top Grossing</div><div style="font-size:11px;color:#EA580C;font-weight:500;margin-top:1px;">سب سے مقبول اور زیادہ استعمال ہونے والی ایپس</div></div></div>';
+    html+='<span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#EA580C22;flex-shrink:0;">'+chartSvg('grossing',20,'#EA580C')+'</span><div><div style="font-size:13px;font-weight:800;color:#9A3412;">Top Rated</div><div style="font-size:11px;color:#EA580C;font-weight:500;margin-top:1px;">Highest rated apps by users</div></div></div>';
     html+=podiumHTML(grossApps);grossApps.slice(3).forEach((a,i)=>{html+=appRowHTML(a,i+4);});
     html+='</div>';
   }
@@ -1576,9 +1635,9 @@ function renderCharts(){
 
     // info banner per sub-tab
     const banners={
-      today:['#F0FDF4','#DCFCE7','#BBF7D0','#15803D','#16A34A','today','آج سب سے زیادہ ڈاؤنلوڈ کی گئی ایپس','Today\'s Hot Downloads'],
-      weekly:['#EFF6FF','#DBEAFE','#BFDBFE','#1E40AF','#2563EB','weekly','اس ہفتے کی سب سے مقبول ایپس','This Week\'s Top Picks'],
-      monthly:['#FFF7ED','#FFEDD5','#FED7AA','#9A3412','#EA580C','monthly','اس مہینے کی سب سے زیادہ ڈاؤنلوڈ ایپس','Monthly Top Charts'],
+      today:['#F0FDF4','#DCFCE7','#BBF7D0','#15803D','#16A34A','today','Most popular apps today','Today\'s Hot Downloads'],
+      weekly:['#EFF6FF','#DBEAFE','#BFDBFE','#1E40AF','#2563EB','weekly','Most popular apps this week','This Week\'s Top Picks'],
+      monthly:['#FFF7ED','#FFEDD5','#FED7AA','#9A3412','#EA580C','monthly','Most popular apps this month','Monthly Top Charts'],
     };
     const [bg1,bg2,border,titleC,subC,ico,urduLabel,engLabel]=banners[trendTab];
     html+='<div style="background:linear-gradient(135deg,'+bg1+','+bg2+');border-radius:16px;padding:12px 14px;margin-bottom:14px;border:1px solid '+border+';display:flex;align-items:center;gap:10px;">';
@@ -1638,6 +1697,7 @@ function clearSearchTab(){
 }
 let searchMinRating=0,searchSort='popular',searchFilterOpen=false;
 function toggleSearchFilter(){searchFilterOpen=!searchFilterOpen;renderSearch();}
+function clearSearchFilters(){searchMinRating=0;searchSort='popular';searchCat='All';renderSearch();}
 function setSearchRating(r){searchMinRating=r;renderSearch();}
 function setSearchSort(v){searchSort=v;renderSearch();}
 function getSearchResults(){
@@ -1668,7 +1728,7 @@ function renderSearchResults(){
   const results=getSearchResults();
   let html='<div style="padding:0 16px;"><p style="font-size:12px;color:#94A3B8;margin-bottom:12px;font-weight:600;">'+results.length+' result'+(results.length===1?'':'s')+' for "'+q+'"</p>';
   if(results.length===0){
-    html+='<div class="empty-state-box"><div class="empty-state-icon">🔍</div><div class="empty-state-title">Koi result nahi mila</div><div class="empty-state-sub">"'+q+'" se koi app match nahi hui.<br/>Koi doosra naam ya category try karein.</div><button class="empty-state-btn" onclick="clearSearchTab()">Search Band Karein</button></div>';
+    html+='<div class="empty-state-box"><div class="empty-state-icon"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></div><div class="empty-state-title">No results found</div><div class="empty-state-sub">"'+q+'" did not match any app.<br/>Please try another name or category.</div><button class="empty-state-btn" onclick="clearSearchTab()">Clear Search</button></div>';
   }else{
     html+=appRowsHTML(results,false);
   }
@@ -1688,7 +1748,10 @@ function searchIdleHTML(){
   }
   html+='<h3 style="font-size:13px;font-weight:800;color:#0F172A;margin-bottom:12px;">Trending now</h3>';
   html+='<div style="padding-bottom:4px;">';
-  apps.slice(0,6).forEach((a,i)=>{html+=appRowHTML(a,i+1);});
+  popularApps(6,0).forEach((a,i)=>{html+=appRowHTML(a,i+1);});
+  html+='</div>';
+  html+='<h3 style="font-size:13px;font-weight:800;color:#0F172A;margin:22px 0 12px;">Browse categories</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:18px;">';
+  CATEGORIES.forEach(cat=>{html+='<button onclick="openCat(\''+cat.name+'\')" style="display:flex;align-items:center;gap:10px;min-height:52px;padding:12px;border-radius:16px;border:1px solid #EEF2F7;background:#fff;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 2px 8px rgba(15,23,42,.04);"><span style="width:36px;height:36px;border-radius:11px;background:'+cat.bg+';display:flex;align-items:center;justify-content:center;flex-shrink:0;">'+catIconSVG(cat.name,cat.color,19)+'</span><span style="font-size:12.5px;font-weight:800;color:#0F172A;">'+escapeHtml(displayCat(cat.name))+'</span></button>';});
   html+='</div></div>';
   return html;
 }
@@ -1709,19 +1772,22 @@ function renderSearch(){
   if(searchFilterOpen){
     html+='<div style="margin-top:12px;background:#fff;border:1px solid #EEF2F7;border-radius:18px;padding:14px;box-shadow:0 8px 24px rgba(15,23,42,.08);animation:fadeUp .2s ease;">';
     html+='<p style="font-size:12px;font-weight:800;color:#0F172A;margin-bottom:8px;">Rating</p><div style="display:flex;gap:6px;flex-wrap:wrap;">';
-    [[0,'All'],[4,'4.0+ ⭐'],[4.5,'4.5+ ⭐'],[4.8,'4.8+ ⭐']].forEach(([r,l])=>{
+    [[0,'All ratings'],[4,'4.0+'],[4.5,'4.5+'],[4.8,'4.8+']].forEach(([r,l])=>{
       html+='<button class="chart-tab '+(searchMinRating===r?'active':'')+'" onclick="setSearchRating('+r+')">'+l+'</button>';
     });
     html+='</div><p style="font-size:12px;font-weight:800;color:#0F172A;margin:14px 0 8px;">Sort by</p><div style="display:flex;gap:6px;flex-wrap:wrap;">';
     [['popular','Popular'],['rating','Top Rated'],['downloads','Most Downloaded'],['az','A to Z']].forEach(([v,l])=>{
       html+='<button class="chart-tab '+(searchSort===v?'active':'')+'" onclick="setSearchSort(\''+v+'\')">'+l+'</button>';
     });
-    html+='</div></div>';
+    html+='</div><p style="font-size:12px;font-weight:800;color:#0F172A;margin:14px 0 8px;">Category</p><div style="display:flex;gap:6px;flex-wrap:wrap;">';
+    html+='<button class="chart-tab '+(searchCat==='All'?'active':'')+'" onclick="setSearchCat(\'All\')">All categories</button>';
+    CATEGORIES.forEach(cat=>{html+='<button class="chart-tab '+(searchCat===cat.name?'active':'')+'" onclick="setSearchCat(\''+cat.name+'\')">'+catIconSVG(cat.name,searchCat===cat.name?'#fff':cat.color,15)+escapeHtml(displayCat(cat.name))+'</button>';});
+    html+='</div><div style="display:flex;gap:8px;margin-top:16px;"><button onclick="clearSearchFilters()" style="flex:1;min-height:44px;border-radius:12px;border:1.5px solid #E2E8F0;background:#fff;color:#475569;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Clear</button><button onclick="toggleSearchFilter()" style="flex:1;min-height:44px;border-radius:12px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;">Apply</button></div></div>';
   }
   html+='<div style="display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none;">';
   html+='<button class="chart-tab '+(searchCat==='All'?'active':'')+'" data-cat="All" onclick="setSearchCat(\'All\')" style="white-space:nowrap;">All</button>';
   CATEGORIES.forEach(cat=>{
-    html+='<button class="chart-tab '+(searchCat===cat.name?'active':'')+'" data-cat="'+cat.name+'" onclick="setSearchCat(\''+cat.name+'\')" style="white-space:nowrap;">'+cat.icon+' '+cat.name+'</button>';
+    html+='<button class="chart-tab '+(searchCat===cat.name?'active':'')+'" data-cat="'+cat.name+'" onclick="setSearchCat(\''+cat.name+'\')" style="white-space:nowrap;">'+catIconSVG(cat.name,searchCat===cat.name?'#fff':cat.color,15)+escapeHtml(displayCat(cat.name))+'</button>';
   });
   html+='</div>';
   html+='</div>';
@@ -1775,11 +1841,12 @@ function openSubPanel(sectionId){
         return h;
       }
     },
-    lang:{title:'Language / زبان',sub:lang==='en'?'English':'اردو',icon:PIC.lang,iconBg:'#ECFDF5',
+    lang:{title:'Language',sub:'English',icon:PIC.lang,iconBg:'#ECFDF5',
       body:()=>{
-        let h='<div class="settings-section"><div style="padding:14px 16px;display:flex;gap:10px;">';
-        h+='<button class="lang-btn '+(lang==='en'?'active':'')+'" onclick="setLanguage(\'en\');renderLeagueSettings();closeSubPanel()" style="flex:1;">🇺🇸 English</button>';
-        h+='<button class="lang-btn '+(lang==='ur'?'active':'')+'" onclick="setLanguage(\'ur\');renderLeagueSettings();closeSubPanel()" style="flex:1;">🇵🇰 اردو</button>';
+        let h='<div class="settings-section"><div style="padding:16px;">';
+        h+='<p style="font-size:12.5px;color:#475569;line-height:1.7;font-weight:600;margin-bottom:14px;">The OurApps interface is in English. Choose your preferred language for app descriptions and the Privacy Policy.</p>';
+        h+='<label style="font-size:11px;font-weight:800;color:#64748B;display:block;margin-bottom:7px;">CONTENT LANGUAGE</label>';
+        h+='<select class="lang-select" style="width:100%;" onchange="setContentLang(this.value)">'+langOptionsHTML(contentLang())+'</select>';
         h+='</div></div>';
         return h;
       }
@@ -1789,7 +1856,7 @@ function openSubPanel(sectionId){
         let h='<div class="settings-section">';
         h+='<div class="settings-row"><div style="flex:1;"><div class="srow-title">'+t.dl_history+'</div><div class="srow-sub">'+t.dl_history_sub+'</div></div>'+toggleBtn('privacy_history')+'</div>';
         h+='<div class="settings-row"><div style="flex:1;"><div class="srow-title">'+t.analytics+'</div><div class="srow-sub">'+t.analytics_sub+'</div></div>'+toggleBtn('privacy_analytics')+'</div>';
-        h+='<div class="settings-row danger-row" onclick="clearAllData()" style="background:#FEF2F2;border-top:1px solid #FEE2E2;cursor:pointer;border-radius:0 0 18px 18px;"><div style="flex:1;"><div class="srow-title" style="color:#DC2626;">⚠️ '+t.clear_data+'</div><div class="srow-sub">'+t.clear_data_sub+'</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FCA5A5" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></div>';
+        h+='<div class="settings-row danger-row" onclick="clearAllData()" style="background:#FEF2F2;border-top:1px solid #FEE2E2;cursor:pointer;border-radius:0 0 18px 18px;"><div style="flex:1;"><div class="srow-title" style="color:#DC2626;">'+t.clear_data+'</div><div class="srow-sub">'+t.clear_data_sub+'</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FCA5A5" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg></div>';
         h+='</div>';
         return h;
       }
@@ -1797,8 +1864,8 @@ function openSubPanel(sectionId){
     about:{title:t.about_title,sub:'Terms & policies',icon:PIC.about,iconBg:'#FFF7ED',
       body:()=>{
         let h='<div class="settings-section">';
-        h+='<div class="settings-row" onclick="openTerms()" style="cursor:pointer;"><div style="flex:1;"><div class="srow-title">📄 '+t.terms+'</div></div><span class="sett-chevron">›</span></div>';
-        h+='<div class="settings-row" onclick="openPrivacy()" style="cursor:pointer;"><div style="flex:1;"><div class="srow-title">🔐 '+t.policy+'</div></div><span class="sett-chevron">›</span></div>';
+        h+='<div class="settings-row" onclick="openTerms()" style="cursor:pointer;"><div style="flex:1;"><div class="srow-title">'+t.terms+'</div></div><span class="sett-chevron">›</span></div>';
+        h+='<div class="settings-row" onclick="openPrivacy()" style="cursor:pointer;"><div style="flex:1;"><div class="srow-title">'+t.policy+'</div></div><span class="sett-chevron">›</span></div>';
         h+='</div>';
         return h;
       }
@@ -1806,42 +1873,43 @@ function openSubPanel(sectionId){
     rate:{title:t.rate_title,sub:'Share & review',icon:PIC.rate,iconBg:'#FEFCE8',
       body:()=>{
         let h='<div class="settings-section">';
-        h+='<div class="settings-row" onclick="notify(\'⭐ شکریہ! Thanks! ⭐⭐⭐⭐⭐\')" style="cursor:pointer;"><div style="flex:1;"><div class="srow-title">'+t.rate_us+'</div><div class="srow-sub">'+t.rate_sub+'</div></div><span class="sett-chevron">›</span></div>';
+        h+='<div class="settings-row" onclick="notify(\'Thank you for rating OurApps\')" style="cursor:pointer;"><div style="flex:1;"><div class="srow-title">'+t.rate_us+'</div><div class="srow-sub">'+t.rate_sub+'</div></div><span class="sett-chevron">›</span></div>';
         h+='<div class="settings-row" onclick="shareApp()" style="cursor:pointer;"><div style="flex:1;"><div class="srow-title">'+t.share+'</div><div class="srow-sub">'+t.share_sub+'</div></div><span class="sett-chevron">›</span></div>';
         h+='</div>';
         return h;
       }
     },
-    contact:{title:lang==='en'?'Contact Us':'ہم سے رابطہ کریں',sub:lang==='en'?'Get in touch':'منسلک رہیں',icon:PIC.contact,iconBg:'#EFF6FF',
+    contact:{title:'Contact Us',sub:'Get in touch',icon:PIC.contact,iconBg:'#EFF6FF',
       body:()=>{
         const waIcon='<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.558 4.118 1.532 5.848L0 24l6.335-1.51A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.006-1.374l-.36-.214-3.727.978.995-3.636-.234-.374A9.818 9.818 0 1112 21.818z"/></svg>';
         const ytIcon='<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>';
         const tgIcon='<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>';
         const xIcon='<span style="font-size:22px;font-weight:900;color:#fff;font-family:serif;">𝕏</span>';
         
-        let h='<p style="font-size:12px;color:#64748B;margin-bottom:14px;font-weight:600;">'+(lang==='en'?'Stay connected with OurApps':'OurApps کے ساتھ منسلک رہیں')+'</p>';
+        let h='<p style="font-size:12px;color:#64748B;margin-bottom:14px;font-weight:600;">Stay connected with OurApps</p>';
+        h+='<a href="mailto:omazy.official@gmail.com" style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;border:1.5px solid #BFDBFE;background:linear-gradient(135deg,#EFF6FF,#fff);text-decoration:none;margin-bottom:10px;"><span style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#1A73E8,#2563EB);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><span style="flex:1;min-width:0;"><span style="display:block;font-size:13px;font-weight:800;color:#0F172A;">Email us</span><span style="display:block;font-size:12px;color:#1A73E8;font-weight:700;word-break:break-all;">omazy.official@gmail.com</span></span><span style="color:#94A3B8;font-size:18px;">›</span></a>';
         h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">';
         h+='<button onclick="window.open(\''+contactLinksData.whatsapp+'\',\'_blank\')" style="padding:14px;border-radius:14px;border:1.5px solid #25D366;background:linear-gradient(135deg,#25D36608,#25D36615);cursor:pointer;transition:all .3s;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;">';
         h+='<div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#25D366,#20BA5A);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(37,211,102,.3);">'+waIcon+'</div>';
-        h+='<div style="font-size:12px;font-weight:700;color:#0F172A;">'+(lang==='en'?'WhatsApp':'واٹس ایپ')+'</div>';
-        h+='<div style="font-size:10px;color:#94A3B8;">'+(lang==='en'?'Message Us':'ہمیں پیغام بھیجیں')+'</div>';
+        h+='<div style="font-size:12px;font-weight:700;color:#0F172A;">'+'WhatsApp'+'</div>';
+        h+='<div style="font-size:10px;color:#94A3B8;">'+'Message Us'+'</div>';
         h+='</button>';
         h+='<button onclick="window.open(\''+contactLinksData.youtube+'\',\'_blank\')" style="padding:14px;border-radius:14px;border:1.5px solid #FF0000;background:linear-gradient(135deg,#FF000008,#FF000015);cursor:pointer;transition:all .3s;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;">';
         h+='<div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#FF0000,#CC0000);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(255,0,0,.3);">'+ytIcon+'</div>';
         h+='<div style="font-size:12px;font-weight:700;color:#0F172A;">YouTube</div>';
-        h+='<div style="font-size:10px;color:#94A3B8;">'+(lang==='en'?'Subscribe':'سبسکرائب کریں')+'</div>';
+        h+='<div style="font-size:10px;color:#94A3B8;">'+'Subscribe'+'</div>';
         h+='</button>';
         h+='</div>';
         h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">';
         h+='<button onclick="window.open(\''+contactLinksData.telegram+'\',\'_blank\')" style="padding:14px;border-radius:14px;border:1.5px solid #0088cc;background:linear-gradient(135deg,#0088cc08,#0088cc15);cursor:pointer;transition:all .3s;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;">';
         h+='<div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#0088cc,#006fa3);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,136,204,.3);">'+tgIcon+'</div>';
         h+='<div style="font-size:12px;font-weight:700;color:#0F172A;">Telegram</div>';
-        h+='<div style="font-size:10px;color:#94A3B8;">'+(lang==='en'?'Join Group':'گروپ میں شامل ہوں')+'</div>';
+        h+='<div style="font-size:10px;color:#94A3B8;">'+'Join Group'+'</div>';
         h+='</button>';
         h+='<button onclick="window.open(\''+contactLinksData.twitter+'\',\'_blank\')" style="padding:14px;border-radius:14px;border:1.5px solid #000;background:linear-gradient(135deg,#00000008,#00000015);cursor:pointer;transition:all .3s;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;">';
         h+='<div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#000,#333);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.3);">'+xIcon+'</div>';
         h+='<div style="font-size:12px;font-weight:700;color:#0F172A;">X</div>';
-        h+='<div style="font-size:10px;color:#94A3B8;">'+(lang==='en'?'Follow Us':'ہمیں فالو کریں')+'</div>';
+        h+='<div style="font-size:10px;color:#94A3B8;">'+'Follow Us'+'</div>';
         h+='</button>';
         h+='</div>';
         return h;
@@ -1906,7 +1974,7 @@ function renderLeagueSettings(){
   
   // Language
   html+='<div class="settings-section" style="animation-delay:.1s;"><div class="settings-row" style="cursor:pointer;" onclick="openSubPanel(\'lang\')">';
-  html+='<div style="display:flex;align-items:center;gap:12px;flex:1;">'+iconBox(IC.lang,'#ECFDF5')+'<div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#0F172A;">Language</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">'+(lang==='en'?'English':'اردو')+'</div></div></div><span class="sett-chevron">›</span></div></div>';
+  html+='<div style="display:flex;align-items:center;gap:12px;flex:1;">'+iconBox(IC.lang,'#ECFDF5')+'<div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#0F172A;">Language</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">'+'English'+'</div></div></div><span class="sett-chevron">›</span></div></div>';
   
   // Privacy
   html+='<div class="settings-section" style="animation-delay:.15s;"><div class="settings-row" style="cursor:pointer;" onclick="openSubPanel(\'privacy\')">';
@@ -1922,15 +1990,15 @@ function renderLeagueSettings(){
   
   // Contact Us
   html+='<div class="settings-section" style="animation-delay:.3s;"><div class="settings-row" style="cursor:pointer;" onclick="openSubPanel(\'contact\')">';
-  html+='<div style="display:flex;align-items:center;gap:12px;flex:1;">'+iconBox(IC.contact,'#EFF6FF')+'<div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#0F172A;">'+(lang==='en'?'Contact Us':'ہم سے رابطہ کریں')+'</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">'+(lang==='en'?'Get in touch':'منسلک رہیں')+'</div></div></div><span class="sett-chevron">›</span></div></div>';
+  html+='<div style="display:flex;align-items:center;gap:12px;flex:1;">'+iconBox(IC.contact,'#EFF6FF')+'<div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#0F172A;">'+'Contact Us'+'</div><div style="font-size:11px;color:#94A3B8;margin-top:1px;">'+'Get in touch'+'</div></div></div><span class="sett-chevron">›</span></div></div>';
   
   // Footer
-  html+='<div style="text-align:center;padding:18px 0 6px;margin-top:16px;animation:fadeUp .4s ease both;"><div style="display:inline-flex;align-items:center;gap:8px;background:#F1F5F9;border-radius:99px;padding:8px 18px;"><span class="brand-our" style="font-size:13px;">Our</span><span class="brand-store" style="font-size:13px;">apps</span><span style="font-size:11px;color:#94A3B8;font-weight:600;">v2.0 • Made with ❤️</span></div></div>';
+  html+='<div style="text-align:center;padding:18px 0 6px;margin-top:16px;animation:fadeUp .4s ease both;"><div style="display:inline-flex;align-items:center;gap:8px;background:#F1F5F9;border-radius:99px;padding:8px 18px;"><span class="brand-our" style="font-size:13px;">Our</span><span class="brand-store" style="font-size:13px;">apps</span><span style="font-size:11px;color:#94A3B8;font-weight:600;">v2.3.0</span></div></div>';
   
   el.innerHTML=html;
 }
-function clearAllData(){installed=[];wishlist=[];settingsState={notif_updates:true,notif_newreleases:true,notif_offers:false,language:'en',privacy_history:true,privacy_analytics:false};saveSettings();notify('Sab data clear ✨');renderLeagueSettings();}
-function shareApp(){if(navigator.share){navigator.share({title:'OurApps',text:'Discover free apps and games!',url:window.location.href});}else{notify('Link: ourstore.app 📋');}}
+function clearAllData(){installed=[];wishlist=[];settingsState={notif_updates:true,notif_newreleases:true,notif_offers:false,language:'en',privacy_history:true,privacy_analytics:false};saveSettings();notify('All data cleared');renderLeagueSettings();}
+function shareApp(){if(navigator.share){navigator.share({title:'OurApps',text:'Discover free apps and games!',url:window.location.href});}else{notify('Link: our-apps.pages.dev');}}
 
 /* ════ REFRESH ════ */
 function refreshApp(){
@@ -1950,7 +2018,7 @@ function refreshApp(){
       svg.style.color='';
     },900);
   }
-  notify('ریفریش ہو رہا ہے...');
+  notify('Refreshing...');
   apps=[];firebaseLoaded=false;
   renderHome();
   loadAppsFromSupabase();
@@ -2021,17 +2089,17 @@ function maybeOpenDeepLinkedApp(){
 }
 function shareAppLink(){
   closeDotMenu();
-  if(!currentApp){notify('Koi app select nahi hai');return;}
+  if(!currentApp){notify('No app selected');return;}
   const link=getAppLink(currentApp.id);
   if(navigator.share){
     navigator.share({title:currentApp.name+' — OurApps',text:currentApp.name+' — FREE Download!',url:link}).catch(()=>{});
   }else if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(link).then(()=>{
-      notify('Link copy ho gaya! 📋');
-    }).catch(()=>{notify('Link copy nahi ho saka','err');});
+      notify('Link copied');
+    }).catch(()=>{notify('Could not copy the link','err');});
   }else{
     const t=document.getElementById('toast');
-    t.textContent='🔗 '+link;t.style.background='#1A73E8';t.style.display='block';t.style.whiteSpace='normal';t.style.maxWidth='85%';t.style.textAlign='center';
+    t.textContent=link;t.style.background='#1A73E8';t.style.display='block';t.style.whiteSpace='normal';t.style.maxWidth='85%';t.style.textAlign='center';
     setTimeout(()=>{t.style.display='none';t.style.whiteSpace='nowrap';t.style.maxWidth='';t.style.background='#111827';},4000);
   }
 }
@@ -2074,7 +2142,7 @@ async function openApp(id,options){
 function renderDetail(){
   const app=currentApp;if(!app)return;
   const inst=installed.includes(app.id),instg=installing===app.id,wishlisted=wishlist.includes(app.id);
-  const iconLg=app.iconUrl?'<div style="width:88px;height:88px;border-radius:24px;overflow:hidden;box-shadow:0 8px 24px '+app.color+'44;background:#E8EDF5;flex-shrink:0;"><img src="'+app.iconUrl+'" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.style.background=\''+app.color+'18\';this.outerHTML=\'<div style=&quot;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:46px;&quot;>'+app.icon+'</div>\'"/></div>':'<div style="width:88px;height:88px;border-radius:24px;background:'+app.color+'18;border:1px solid '+app.color+'22;display:flex;align-items:center;justify-content:center;font-size:46px;flex-shrink:0;box-shadow:0 8px 24px '+app.color+'22;">'+app.icon+'</div>';
+  const iconLg=appIconHTML(app,88,24);
     // Screenshots: YouTube banner first (custom width), then real screenshots (custom width) — height fixed 160px for both
   let ssHtml='';
   const hasRealSS=app.screenshotUrls&&app.screenshotUrls.length>0;
@@ -2083,23 +2151,24 @@ function renderDetail(){
     let parts=[];
     if(hasYT){
       // Height fixed at 160px; width is custom — derived from the real image's own aspect ratio on load
-      parts.push('<div style="min-width:120px;height:160px;border-radius:14px;overflow:hidden;flex-shrink:0;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,.1);"><img src="'+app.ytBanner+'" style="height:100%;width:auto;display:block;object-fit:contain;" onload="this.parentElement.style.width=(this.naturalWidth/this.naturalHeight*160)+\'px\'" onerror="this.parentElement.style.display=\'none\'"/></div>');
+      parts.push('<div class="ss-box" style="min-width:120px;height:160px;border-radius:14px;overflow:hidden;flex-shrink:0;border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,.1);"><img src="'+app.ytBanner+'" style="height:100%;width:auto;display:block;object-fit:contain;" onload="this.parentElement.style.width=(this.naturalWidth/this.naturalHeight*160)+\'px\'" onerror="this.parentElement.style.display=\'none\'"/></div>');
     }
     if(hasRealSS){
       // Height fixed at 160px; width is custom — derived from each screenshot's own aspect ratio on load
-      parts=parts.concat(app.screenshotUrls.map((u,si)=>'<div onclick="openScreenshotViewer('+app.id+','+si+')" style="cursor:pointer;width:148px;height:264px;border-radius:16px;overflow:hidden;flex-shrink:0;border:1px solid #E2E8F0;box-shadow:0 6px 18px rgba(15,23,42,.12);background:#F8FAFF;"><img src="'+hiResImg(u,720)+'" style="width:100%;height:100%;display:block;object-fit:cover;object-position:center;" loading="lazy" onload="fitScreenshot(this)" onerror="this.parentElement.style.display=\'none\'"/></div>'));
+      parts=parts.concat(app.screenshotUrls.map((u,si)=>'<div class="ss-box media-pending" onclick="openScreenshotViewer('+app.id+','+si+')" style="cursor:pointer;width:148px;height:264px;border-radius:16px;overflow:hidden;flex-shrink:0;border:1px solid #E2E8F0;box-shadow:0 6px 18px rgba(15,23,42,.12);"><img src="'+hiResImg(u,720)+'" alt="" style="width:100%;height:100%;display:block;object-fit:cover;object-position:center;" loading="lazy" onload="fitScreenshot(this);this.parentElement.classList.add(\'ss-loaded\');mediaLoaded(this)" onerror="this.parentElement.style.display=\'none\'"/></div>'));
     }
     ssHtml=parts.join('');
   }else{
-    ssHtml=app.externalUrl?'<div class="img-loading" style="width:148px;height:264px;border-radius:16px;flex-shrink:0;"></div><div class="img-loading" style="width:148px;height:264px;border-radius:16px;flex-shrink:0;"></div><div class="img-loading" style="width:148px;height:264px;border-radius:16px;flex-shrink:0;"></div>':(app.screenshots||[]).map(s=>'<div style="min-width:90px;height:160px;border-radius:14px;background:'+app.color+'10;border:1px solid '+app.color+'20;display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;box-shadow:0 4px 14px rgba(15,23,42,.06);">'+s+'</div>').join('');
+    ssHtml='<div class="img-loading" style="width:148px;height:264px;border-radius:16px;flex-shrink:0;"></div><div class="img-loading" style="width:148px;height:264px;border-radius:16px;flex-shrink:0;"></div><div class="img-loading" style="width:148px;height:264px;border-radius:16px;flex-shrink:0;"></div>';
   }
   let html='<div style="padding:16px 16px 0;animation:fadeUp .35s ease;">';
-  html+='<div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:18px;">'+iconLg+'<div style="flex:1;padding-top:2px;"><h2 style="font-size:19px;font-weight:800;color:#0F172A;line-height:1.25;margin-bottom:4px;">'+escapeHtml(app.name)+'</h2><p style="font-size:13px;color:'+app.color+';font-weight:700;margin-bottom:8px;">'+escapeHtml(app.developer)+'</p><div style="display:flex;gap:5px;flex-wrap:wrap;">'+(app.badge?'<span class="chip" style="background:'+app.color+'18;color:'+app.color+';border:1px solid '+app.color+'30;">'+app.badge+'</span>':'')+'<span class="chip" style="background:#F0FDF4;color:#16A34A;">Verified ✓</span></div></div></div>';
+  html+='<div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:18px;">'+iconLg+'<div style="flex:1;padding-top:2px;"><h2 style="font-size:19px;font-weight:800;color:#0F172A;line-height:1.25;margin-bottom:4px;">'+escapeHtml(displayName(app.name))+'</h2>'+(displayDev(app)?'<p style="font-size:13px;color:#1A73E8;font-weight:700;margin-bottom:8px;">'+escapeHtml(displayDev(app))+'</p>':'')+'<div style="display:flex;gap:5px;flex-wrap:wrap;">'+freeBadge(app)+'<span class="chip" style="background:#F0FDF4;color:#16A34A;">Verified</span></div></div></div>';
   {
-    const ratingVal=(app.rating!==undefined&&app.rating!==null&&app.rating!=='')?Number(app.rating).toFixed(1):'4.5';
-    html+='<div class="detail-stats"><div class="detail-stat"><div class="detail-stat-val">'+app.downloads+'</div><div class="detail-stat-lbl">Downloads</div></div><div class="detail-stat"><div class="detail-stat-val">'+ratingVal+' <span style="color:#F59E0B;">⭐</span></div><div class="detail-stat-lbl">Rating</div></div><div class="detail-stat"><div class="detail-stat-val">'+escapeHtml(app.category)+'</div><div class="detail-stat-lbl">Category</div></div></div>';
+    const ratingVal=ratingFmt(app.rating);
+    const dlReal=formatRealDownloads(app.downloadsRaw);
+    html+='<div class="detail-stats"><div class="detail-stat"><div class="detail-stat-val">'+(dlReal||escapeHtml(displayCat(app.category)))+'</div><div class="detail-stat-lbl">'+(dlReal?'Downloads':'Category')+'</div></div><div class="detail-stat"><div class="detail-stat-val">'+ratingVal+' '+starSvg(13)+'</div><div class="detail-stat-lbl">Rating</div></div><div class="detail-stat"><div class="detail-stat-val">'+escapeHtml(displayCat(app.category))+'</div><div class="detail-stat-lbl">Category</div></div></div>';
   }
-  html+='<button id="big-install-'+app.id+'" class="big-install-btn" style="background:'+(inst?'linear-gradient(135deg,#16A34A,#15803D)':'linear-gradient(135deg,#1A73E8,#2563EB)')+';color:#fff;box-shadow:'+(inst?'0 6px 20px rgba(22,163,74,.35)':'0 6px 20px rgba(26,115,232,.4)')+';letter-spacing:.2px;" onclick="doInstall('+app.id+',event);renderDetail();">'+(inst?'✅  Open':instg?'Installing '+installProgress+'%':'Install — Free')+'</button>';
+  html+='<button id="big-install-'+app.id+'" class="big-install-btn" style="background:'+(inst?'linear-gradient(135deg,#16A34A,#15803D)':'linear-gradient(135deg,#1A73E8,#2563EB)')+';color:#fff;box-shadow:'+(inst?'0 6px 20px rgba(22,163,74,.35)':'0 6px 20px rgba(26,115,232,.4)')+';letter-spacing:.2px;" onclick="doInstall('+app.id+',event);renderDetail();">'+(inst?'Open':instg?'Installing '+installProgress+'%':'Install — Free')+'</button>';
   html+='<div class="prog-wrap" id="prog-wrap-'+app.id+'" style="display:'+(instg?'block':'none')+'"><div class="prog-bar" id="prog-bar-'+app.id+'" style="width:'+installProgress+'%;"></div></div>';
   html+='</div>';
   html+='<div style="padding:16px 0 0 16px;"><div style="display:flex;gap:10px;overflow-x:auto;padding-right:16px;scrollbar-width:none;align-items:center;">'+ssHtml+'</div></div>';
@@ -2129,27 +2198,27 @@ function renderDetail(){
     }
     // Note سب سے آخر میں الگ بلاک میں
     if(noteText){
-      html += '<div style="margin-top:12px;display:flex;align-items:flex-start;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;"><span style="font-size:14px;flex-shrink:0;">📝</span><span style="font-size:12px;color:#92400E;font-weight:700;line-height:1.6;"><span style="color:#D97706;font-weight:800;">Note: </span>'+escapeHtml(noteText)+'</span></div>';
+      html += '<div style="margin-top:12px;display:flex;align-items:flex-start;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;"><span style="flex-shrink:0;display:flex;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-width="3"/></svg></span><span style="font-size:12px;color:#92400E;font-weight:700;line-height:1.6;"><span style="color:#D97706;font-weight:800;">Note: </span>'+escapeHtml(noteText)+'</span></div>';
     }
     return html;
   }
   html+='<div style="padding:16px;background:#fff;margin:12px 16px;border-radius:18px;border:1px solid #E8F0FE;box-shadow:0 2px 12px rgba(26,115,232,.07);">';
   html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;"><div style="width:28px;height:28px;border-radius:8px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-width="3"/></svg></div><h3 style="font-size:14px;font-weight:800;color:#0F172A;">About this app</h3></div>';
-  html+='<div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;padding:8px 10px;background:linear-gradient(135deg,#EFF6FF,#F0FDF4);border:1px solid #DBEAFE;border-radius:14px;flex-wrap:nowrap;"><span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#1D4ED8;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Language</span><select id="about-lang-'+app.id+'" style="flex:1;min-width:0;padding:9px 10px;border:1.5px solid #BFDBFE;border-radius:99px;font-size:12.5px;font-weight:700;color:#0F172A;background:#fff;font-family:inherit;outline:none;box-shadow:0 2px 8px rgba(26,115,232,.08);"><option value="en">English</option><option value="ur">Urdu</option><option value="hi">Hindi</option><option value="ar">Arabic</option><option value="zh-CN">Chinese</option><option value="es">Spanish</option><option value="fr">French</option><option value="pt">Portuguese</option><option value="ru">Russian</option><option value="de">German</option><option value="ja">Japanese</option><option value="ps">Pashto</option></select><button id="about-tr-btn-'+app.id+'" onclick="translateAbout('+app.id+')" style="padding:9px 16px;border-radius:99px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);white-space:nowrap;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(26,115,232,.35);letter-spacing:.2px;">Translate</button><button id="about-orig-'+app.id+'" onclick="restoreAbout('+app.id+')" style="display:none;padding:9px 16px;border-radius:99px;border:1.5px solid #E2E8F0;background:#fff;color:#475569;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Original</button></div>';
-  html+='<div id="about-desc-'+app.id+'">'+formatDescription(app.description)+'</div>';
+  html+='<div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;padding:8px 10px;background:linear-gradient(135deg,#EFF6FF,#F0FDF4);border:1px solid #DBEAFE;border-radius:14px;flex-wrap:nowrap;"><span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#1D4ED8;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Language</span><select id="about-lang-'+app.id+'" class="lang-select" aria-label="Description language">'+langOptionsHTML(contentLang())+'</select><button id="about-tr-btn-'+app.id+'" onclick="translateAbout('+app.id+')" style="padding:10px 18px;min-height:42px;border-radius:12px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);white-space:nowrap;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(26,115,232,.35);letter-spacing:.2px;">Translate</button><button id="about-orig-'+app.id+'" onclick="restoreAbout('+app.id+')" style="display:none;padding:10px 16px;min-height:42px;border-radius:12px;border:1.5px solid #E2E8F0;background:#fff;color:#475569;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Original</button></div>';
+  html+='<div id="about-desc-'+app.id+'">'+(app.description?formatDescription(app.description):'<div class="about-skel"><div class="img-loading" style="width:92%;"></div><div class="img-loading" style="width:78%;"></div><div class="img-loading" style="width:85%;"></div><div class="img-loading" style="width:60%;"></div></div>')+'</div>';
   // New on OurApps — اپنی row میں
   html+='<div style="margin-top:14px;padding-top:12px;border-top:1px solid #F1F5F9;">';
-  html+='<div style="margin-bottom:10px;"><div style="display:inline-block;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);color:#1D4ED8;padding:5px 14px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid #BFDBFE;">🏆 '+app.rankLabel+'</div></div>';
+  html+='<div style="margin-bottom:10px;"><div style="display:inline-block;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);color:#1D4ED8;padding:5px 14px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid #BFDBFE;">'+escapeHtml(app.rankLabel||'New on OurApps')+'</div></div>';
   // ہیش ٹیگز — اپنی rows میں (New on OurApps کے نیچے)
-  html+='<div style="display:flex;gap:6px;flex-wrap:wrap;">'+(app.tags||[]).map(tag=>'<span style="background:#F8FAFF;color:#475569;padding:4px 12px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid #E2E8F0;">#'+tag+'</span>').join('')+'</div>';
+  html+='<div style="display:flex;gap:6px;flex-wrap:wrap;">'+(app.tags||[]).map(tag=>'<span style="background:#F8FAFF;color:#475569;padding:4px 12px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid #E2E8F0;">#'+escapeHtml(String(tag).replace(/[^A-Za-z0-9]/g,''))+'</span>').join('')+'</div>';
   html+='</div>';
   html+='</div>';
   /* ── REVIEWS ── */
-  const appRevs=(reviews[app.id]||[]);
+  const appRevsAll=(reviews[app.id]||[]);const appRevs=appRevsAll.filter(r=>r.guestId===guestId||String(r.text||'').replace(/[^A-Za-z0-9]/g,'').length>=3);
   const userRev=appRevs.find(r=>r.guestId===guestId);
   const editing=(window._editingReviewApp===app.id);
   const weighted=computeWeightedRating(appRevs);
-  html+='<div style="padding:0 16px 16px;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><h3 style="font-size:14px;font-weight:800;color:#0F172A;">⭐ Reviews & Ratings</h3>'+(weighted!==null?'<span style="font-size:12px;font-weight:800;color:#0F172A;">'+weighted.toFixed(1)+' ★ <span style="color:#94A3B8;font-weight:600;">('+appRevs.length+')</span></span>':'')+'</div>';
+  html+='<div style="padding:0 16px 16px;"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><h3 style="font-size:14px;font-weight:800;color:#0F172A;">Reviews & Ratings</h3>'+(weighted!==null?'<span style="font-size:12px;font-weight:800;color:#0F172A;">'+weighted.toFixed(1)+' ★ <span style="color:#94A3B8;font-weight:600;">('+appRevs.length+')</span></span>':'')+'</div>';
   if(!userRev || editing){
     const preset = editing && userRev ? userRev : null;
     html+='<div id="review-form-'+app.id+'" style="background:#F8FAFF;border:1px solid #E2E8F0;border-radius:16px;padding:14px;margin-bottom:12px;">';
@@ -2158,12 +2227,12 @@ function renderDetail(){
     for(let s=1;s<=5;s++) html+='<span style="font-size:24px;cursor:pointer;" onclick="setStarRating('+app.id+','+s+')" id="star-'+s+'" data-appid="'+app.id+'">'+(preset&&s<=preset.rating?'★':'☆')+'</span>';
     html+='</div>';
     pendingStarRating = preset?preset.rating:0;
-    html+='<textarea id="rev-text-'+app.id+'" placeholder="Apna review likhein..." style="width:100%;padding:10px;border:1.5px solid #E2E8F0;border-radius:12px;font-size:13px;outline:none;resize:none;min-height:60px;font-family:inherit;color:#0F172A;background:#fff;">'+(preset?escapeHtml(preset.text):'')+'</textarea>';
-    html+='<button onclick="submitReview('+app.id+')" style="margin-top:8px;width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">'+(preset?'Update Review':'Review Submit Karein')+'</button>';
+    html+='<textarea id="rev-text-'+app.id+'" placeholder="Write your review..." style="width:100%;padding:10px;border:1.5px solid #E2E8F0;border-radius:12px;font-size:13px;outline:none;resize:none;min-height:60px;font-family:inherit;color:#0F172A;background:#fff;">'+(preset?escapeHtml(preset.text):'')+'</textarea>';
+    html+='<button onclick="submitReview('+app.id+')" style="margin-top:8px;width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">'+(preset?'Update Review':'Submit Review')+'</button>';
     if(editing) html+='<button onclick="cancelEditReview('+app.id+')" style="margin-top:6px;width:100%;padding:10px;border-radius:12px;border:none;background:transparent;color:#64748B;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Cancel</button>';
     html+='</div>';
   }else{
-    html+='<div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:12px;margin-bottom:12px;"><div style="display:flex;align-items:center;justify-content:space-between;"><p style="font-size:12px;font-weight:700;color:#166534;">✅ Aap ne review de diya hai</p><span style="font-size:12px;font-weight:800;color:#1A73E8;cursor:pointer;" onclick="editMyReview('+app.id+')">Edit</span></div><div style="font-size:16px;margin-top:4px;">'+'★'.repeat(userRev.rating)+'☆'.repeat(5-userRev.rating)+'</div><p style="font-size:12px;color:#374151;margin-top:4px;">'+escapeHtml(userRev.text)+'</p></div>';
+    html+='<div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:12px;margin-bottom:12px;"><div style="display:flex;align-items:center;justify-content:space-between;"><p style="font-size:12px;font-weight:700;color:#166534;">You have reviewed this app</p><span style="font-size:12px;font-weight:800;color:#1A73E8;cursor:pointer;" onclick="editMyReview('+app.id+')">Edit</span></div><div style="font-size:16px;margin-top:4px;">'+'★'.repeat(userRev.rating)+'☆'.repeat(5-userRev.rating)+'</div><p style="font-size:12px;color:#374151;margin-top:4px;">'+escapeHtml(userRev.text)+'</p></div>';
   }
   if(appRevs.length>0){
     let voted={}; try{voted=JSON.parse(localStorage.getItem('ourstore_review_votes')||'{}');}catch(e){}
@@ -2173,7 +2242,7 @@ function renderDetail(){
       const myVote=voted[r.id];
       const yes=r.yes||0, no=r.no||0;
       html+='<div style="background:#fff;border:1px solid #F1F5F9;border-radius:14px;padding:12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(15,23,42,.05);">';
-      html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><div style="width:32px;height:32px;border-radius:50%;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#1A73E8;">'+r.name.charAt(0).toUpperCase()+'</div><div style="flex:1;"><p style="font-size:12px;font-weight:700;color:#0F172A;">'+escapeHtml(r.name)+'</p><div style="font-size:13px;color:#FBBF24;">'+'★'.repeat(r.rating)+'<span style="color:#E2E8F0;">'+'★'.repeat(5-r.rating)+'</span></div></div>'+(r.guestId===guestId?'<button onclick="editMyReview('+app.id+')" style="padding:4px 12px;border-radius:99px;border:1.5px solid #1A73E8;background:#EFF6FF;color:#1A73E8;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">✏️ Edit</button>':'')+'</div>';
+      html+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><div style="width:32px;height:32px;border-radius:50%;background:#EFF6FF;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#1A73E8;">'+r.name.charAt(0).toUpperCase()+'</div><div style="flex:1;"><p style="font-size:12px;font-weight:700;color:#0F172A;">'+escapeHtml(r.name)+(r.date?' <span style="color:#94A3B8;font-weight:600;font-size:10.5px;">• '+escapeHtml(r.date)+'</span>':'')+'</p><div style="font-size:13px;color:#FBBF24;">'+'★'.repeat(r.rating)+'<span style="color:#E2E8F0;">'+'★'.repeat(5-r.rating)+'</span></div></div>'+(r.guestId===guestId?'<button onclick="editMyReview('+app.id+')" style="padding:4px 12px;border-radius:99px;border:1.5px solid #1A73E8;background:#EFF6FF;color:#1A73E8;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">Edit</button>':'')+'</div>';
       html+='<p style="font-size:12px;color:#475569;line-height:1.6;">'+escapeHtml(r.text)+'</p>';
       html+='<div style="display:flex;align-items:center;gap:10px;margin-top:10px;"><span style="font-size:11px;color:#94A3B8;font-weight:600;">Was this review helpful?</span>';
       html+='<button onclick="voteHelpful('+app.id+',\''+r.id+'\',true)" style="border:1.5px solid '+(myVote==='yes'?'#16A34A':'#E2E8F0')+';background:'+(myVote==='yes'?'#F0FDF4':'#fff')+';color:'+(myVote==='yes'?'#16A34A':'#475569')+';font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;cursor:pointer;font-family:inherit;">Yes ('+yes+')</button>';
@@ -2182,10 +2251,10 @@ function renderDetail(){
     });
     // "See More Reviews" button — صرف تب جب 3 سے زیادہ ہوں اور ابھی سب نہ دکھائے ہوں
     if(appRevs.length>3 && window._reviewShowAll!==app.id){
-      html+='<button onclick="window._reviewShowAll='+app.id+';renderDetail()" style="width:100%;padding:11px;border-radius:12px;border:1.5px solid #E2E8F0;background:#fff;color:#1A73E8;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;">🔽 See More Reviews ('+(appRevs.length-3)+' more)</button>';
+      html+='<button onclick="window._reviewShowAll='+app.id+';renderDetail()" style="width:100%;padding:11px;border-radius:12px;border:1.5px solid #E2E8F0;background:#fff;color:#1A73E8;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:4px;">See More Reviews ('+(appRevs.length-3)+' more)</button>';
     }
   }else{
-    html+='<div style="text-align:center;padding:20px;color:#94A3B8;"><p style="font-size:13px;font-weight:600;">Abhi koi review nahi — pehle review likhein!</p></div>';
+    html+='<div style="text-align:center;padding:20px;color:#94A3B8;"><p style="font-size:13px;font-weight:600;">No reviews yet — be the first to review this app.</p></div>';
   }
   html+='</div>';
   const simApps=similarApps(app,6);
@@ -2200,7 +2269,7 @@ function renderDetail(){
       const pb=document.getElementById('prog-bar-'+app.id);
       const bb=document.getElementById('big-install-'+app.id);
       if(!pb||!bb){clearInterval(lvl);return;}
-      if(!installing){clearInterval(lvl);const ni=installed.includes(app.id);bb.textContent=ni?'✅  Open':'Install — Free';bb.style.background=ni?'linear-gradient(135deg,#16A34A,#15803D)':'linear-gradient(135deg,#1A73E8,#2563EB)';document.getElementById('prog-wrap-'+app.id).style.display='none';return;}
+      if(!installing){clearInterval(lvl);const ni=installed.includes(app.id);bb.textContent=ni?'Open':'Install — Free';bb.style.background=ni?'linear-gradient(135deg,#16A34A,#15803D)':'linear-gradient(135deg,#1A73E8,#2563EB)';document.getElementById('prog-wrap-'+app.id).style.display='none';return;}
       pb.style.width=installProgress+'%';bb.textContent='Installing '+installProgress+'%';
     },100);
   }
@@ -2228,9 +2297,9 @@ async function loadAppsFromSupabase(){
         downloadsRaw:a.downloads||0,
         rating:parseFloat(a.rating)||4.5,
         color:a.color||'#1A73E8',
-        icon:a.icon||'📱',
+        icon:a.icon||'',
         tags:typeof a.tags==='string'?a.tags.split(',').map(t=>t.trim()).filter(Boolean):(Array.isArray(a.tags)?a.tags:[a.category]),
-        screenshots:Array.isArray(a.screenshots)?a.screenshots:['📱','✨','🚀','⭐'],
+        screenshots:Array.isArray(a.screenshots)?a.screenshots:[],
         isFeatured:a.is_featured||false,
         isRecommended:a.is_recommended||false,
       }));
@@ -2255,7 +2324,7 @@ async function loadCategoriesFromSupabase(){
     if(vis.length===0) return;
     CATEGORIES=vis.map(c=>({
       name:c.name,
-      icon:c.icon||'📱',
+      icon:c.icon||'',
       color:c.color||'#7C3AED',
       bg:c.color?(c.color+'15'):'#F5F3FF',
       sub:c.subtitle||c.sub||c.name,
@@ -2294,7 +2363,7 @@ function subscribeRealtimeApps(){
       apps.push(a);
       apps.sort((x,y)=>x.id-y.id);
       renderCurrentTab();
-      notify('🆕 '+a.name+' OurApps mein add ho gaya!');
+      showNewAppToast(a);
     })
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'apps'},payload=>{
       const a=normalizeAppRow(payload.new);
@@ -2316,7 +2385,7 @@ function subscribeRealtimeApps(){
         const removed=apps[idx];
         apps.splice(idx,1);
         renderCurrentTab();
-        notify('🗑️ '+removed.name+' OurApps se hata diya gaya');
+        notify(displayName(removed.name)+' was removed from OurApps');
         if(currentApp&&currentApp.id===oldId){goBack();}
       }
     })
@@ -2348,7 +2417,7 @@ function subscribeRealtimeApps(){
       notifList.unshift({id:n.id,title:n.icon?(n.icon+' '+n.title):n.title,msg:n.message,time:n.created_at});
       notifCount++;
       updateNotifBadge();
-      notify((n.icon||'🔔')+' '+n.title);
+      notify(n.title);
     })
     .subscribe();
 
@@ -2397,9 +2466,9 @@ function normalizeAppRow(a){
     downloadsRaw:a.downloads||0,
     rating:parseFloat(a.rating)||4.5,
     color:a.color||'#1A73E8',
-    icon:a.icon||'📱',
+    icon:a.icon||'',
     tags:typeof a.tags==='string'?a.tags.split(',').map(t=>t.trim()).filter(Boolean):(Array.isArray(a.tags)?a.tags:[a.category]),
-    screenshots:Array.isArray(a.screenshots)?a.screenshots:['📱','✨','🚀','⭐'],
+    screenshots:Array.isArray(a.screenshots)?a.screenshots:[],
     isFeatured:a.is_featured||a.isFeatured||false,
     isRecommended:a.is_recommended||a.isRecommended||false,
   };
@@ -2426,7 +2495,7 @@ async function bumpDownloadCount(appId){
       if(hit){
         shownMilestones[key]=hit;
         saveMilestones();
-        showMilestoneNotif(data.icon||'📱',data.name,hit);
+        showMilestoneNotif('',data.name,hit);
       }
     }
   }catch(e){
@@ -2450,10 +2519,10 @@ function showMilestoneNotif(icon,appName,count){
     +'font-family:\'Plus Jakarta Sans\',system-ui,sans-serif;';
   box.innerHTML=
     '<div style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);'
-    +'display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">'+icon+'</div>'
+    +'display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg></div>'
     +'<div style="flex:1;min-width:0;">'
-    +'<div style="font-size:12px;font-weight:800;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🎉 '+appName+'</div>'
-    +'<div style="font-size:11px;color:#1A73E8;font-weight:600;margin-top:2px;">'+fmt+' لوگوں نے ڈاؤنلوڈ کر لیا! 🔥</div>'
+    +'<div style="font-size:12px;font-weight:800;color:#0F172A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+escapeHtml(displayName(appName))+'</div>'
+    +'<div style="font-size:11px;color:#1A73E8;font-weight:600;margin-top:2px;">'+fmt+' downloads reached</div>'
     +'</div>'
     +'<button onclick="this.parentElement.remove()" style="background:none;border:none;color:#94A3B8;font-size:16px;cursor:pointer;padding:4px;flex-shrink:0;">✕</button>';
 
@@ -2517,12 +2586,12 @@ function setStarRating(appId,val){
   }
 }
 function submitReview(appId){
-  if(!pendingStarRating){notify('⭐ Pehle rating select karein','err');return;}
+  if(!pendingStarRating){notify('Please select a rating first','err');return;}
   const txtEl=document.getElementById('rev-text-'+appId);
   const txt=(txtEl?txtEl.value.trim():'');
   if(!reviews[appId])reviews[appId]=[];
   const existingIdx=reviews[appId].findIndex(r=>r.guestId===guestId);
-  const rev={guestId,name:guestName,rating:pendingStarRating,text:txt||'👍',date:new Date().toLocaleDateString()};
+  const rev={guestId,name:guestName,rating:pendingStarRating,text:txt||'',date:new Date().toLocaleDateString()};
   if(existingIdx>=0){
     rev.id=reviews[appId][existingIdx].id;
     rev.yes=reviews[appId][existingIdx].yes||0;
@@ -2535,7 +2604,7 @@ function submitReview(appId){
   window._editingReviewApp=null;
   // also save to Supabase (fire and forget) — upsert prevents duplicate reviews per guest
   submitReviewToSupabase(appId,rev.rating,rev.text||'');
-  notify(existingIdx>=0?'Review update ho gaya! ✅':'Review submit ho gaya! ✅');
+  notify(existingIdx>=0?'Review updated':'Review submitted');
   renderDetail();
 }
 function editMyReview(appId){
@@ -2562,7 +2631,7 @@ function computeWeightedRating(appRevs){
 }
 function voteHelpful(appId,reviewId,isYes){
   let voted={}; try{voted=JSON.parse(localStorage.getItem('ourstore_review_votes')||'{}');}catch(e){}
-  if(voted[reviewId]){notify('Aap pehle hi vote kar chuke hain','err');return;}
+  if(voted[reviewId]){notify('You have already voted','err');return;}
   voted[reviewId]=isYes?'yes':'no';
   try{localStorage.setItem('ourstore_review_votes',JSON.stringify(voted));}catch(e){}
   const list=reviews[appId]||[];
@@ -2577,11 +2646,11 @@ function updateGuestName(){
   const inp=document.getElementById('guest-name-input');
   if(!inp)return;
   const val=inp.value.trim();
-  if(!val){notify('Naam khali nahi ho sakta','err');return;}
+  if(!val){notify('Name cannot be empty','err');return;}
   guestName=val;saveGuest();
   const el=document.getElementById('guest-display');
   if(el)el.textContent=guestName;
-  notify('Naam update ho gaya ✅');
+  notify('Name updated');
 }
 
 async function loadNotificationsFromSupabase(){
@@ -2608,8 +2677,8 @@ function toggleNotifPanel(){
   notifCount=0;updateNotifBadge();
   const panel=document.createElement('div');
   panel.id='notif-panel';
-  panel.style.cssText='position:absolute;top:56px;right:12px;width:260px;max-height:340px;overflow-y:auto;background:#fff;border-radius:18px;border:1px solid #E2E8F0;box-shadow:0 8px 32px rgba(15,23,42,.15);z-index:200;animation:scaleIn .2s ease;';
-  panel.innerHTML='<div style="padding:14px 16px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;"><p style="font-size:13px;font-weight:800;color:#0F172A;">🔔 Notifications</p><button onclick="document.getElementById(\'notif-panel\').remove()" style="background:none;border:none;color:#94A3B8;font-size:18px;cursor:pointer;line-height:1;">×</button></div>'+(notifList.length>0?notifList.map(n=>'<div style="padding:12px 16px;border-bottom:1px solid #F8FAFF;"><p style="font-size:12px;font-weight:700;color:#0F172A;">'+n.title+'</p><p style="font-size:11px;color:#64748B;margin-top:2px;">'+n.msg+'</p></div>').join(''):'<div style="padding:24px 16px;text-align:center;"><p style="font-size:13px;color:#94A3B8;font-weight:600;">Koi notification nahi</p></div>');
+  panel.style.cssText='position:absolute;top:56px;right:12px;width:min(300px,calc(100vw - 24px));max-height:340px;overflow-y:auto;background:#fff;border-radius:18px;border:1px solid #E2E8F0;box-shadow:0 8px 32px rgba(15,23,42,.15);z-index:200;animation:scaleIn .2s ease;';
+  panel.innerHTML='<div style="padding:14px 16px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;"><p style="font-size:13px;font-weight:800;color:#0F172A;">Notifications</p><button onclick="document.getElementById(\'notif-panel\').remove()" style="background:none;border:none;color:#94A3B8;font-size:18px;cursor:pointer;line-height:1;">×</button></div>'+(notifList.length>0?notifList.map(n=>'<div style="padding:12px 16px;border-bottom:1px solid #F8FAFF;"><p style="font-size:12px;font-weight:700;color:#0F172A;">'+n.title+'</p><p style="font-size:11px;color:#64748B;margin-top:2px;">'+n.msg+'</p></div>').join(''):'<div style="padding:24px 16px;text-align:center;"><p style="font-size:13px;color:#94A3B8;font-weight:600;">No notifications yet</p></div>');
   document.getElementById('phone').appendChild(panel);
 }
 
@@ -2621,7 +2690,7 @@ function handleInstallClick(appId) {
   const downloadLink = app.downloadLink || app.url || '';
   
   if (!downloadLink || !downloadLink.trim()) {
-    notify('Download link دستیاب نہیں ہے', 'err');
+    notify('Download link is not available', 'err');
     return;
   }
   
@@ -2645,15 +2714,44 @@ function openModal(title,content){
   const m=document.createElement('div');
   m.id='policy-modal';
   m.style.cssText='position:absolute;inset:0;background:#fff;z-index:400;display:flex;flex-direction:column;animation:fadeIn .25s ease;';
-  m.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #F1F5F9;flex-shrink:0;"><button onclick="document.getElementById(\'policy-modal\').remove()" style="background:#F1F5F9;border:none;border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;">←</button><h2 style="font-size:15px;font-weight:800;color:#0F172A;">'+title+'</h2></div><div style="flex:1;overflow-y:auto;padding:20px 16px;font-size:13px;color:#374151;line-height:1.9;font-weight:400;">'+content+'</div>';
+  m.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #F1F5F9;flex-shrink:0;"><button aria-label="Back" onclick="document.getElementById(\'policy-modal\').remove()" style="background:#F1F5F9;border:none;border-radius:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><h2 style="font-size:15px;font-weight:800;color:#0F172A;">'+title+'</h2></div><div style="flex:1;overflow-y:auto;padding:20px 16px;font-size:13px;color:#374151;line-height:1.9;font-weight:400;">'+content+'</div>';
   document.getElementById('phone').appendChild(m);
 }
-function openPrivacy(){
-  openModal('🔐 Privacy Policy','<p><strong>OurApps Privacy Policy</strong></p><p style="margin-top:10px;"><strong>Last Updated:</strong> 10 December 2026</p><p style="margin-top:14px;"><strong>1. Information We Collect</strong><br/>OurApps stores data locally on your device including app preferences, download history, and guest user ID. No personal account or registration is required.</p><p style="margin-top:12px;"><strong>2. Guest User</strong><br/>A unique Guest User ID is automatically assigned to each device for review purposes. You may change your display name anytime in Settings.</p><p style="margin-top:12px;"><strong>3. Reviews</strong><br/>Reviews you submit are stored locally. Each guest user may submit one review per application to prevent spam or fake reviews.</p><p style="margin-top:12px;"><strong>4. Third-Party Apps</strong><br/>OurApps provides links and downloads for third-party applications. We are not responsible for the content or privacy practices of those apps.</p><p style="margin-top:12px;"><strong>5. Data Storage</strong><br/>App data is stored via Supabase (cloud) for app listings. Your personal preferences are stored locally on your device only.</p><p style="margin-top:12px;"><strong>6. Official Downloads</strong><br/>OurApps lists officially available free apps and games. Installs happen through the official Google Play Store or the developer official link. We do not host cracked or modified applications.</p><p style="margin-top:12px;"><strong>7. Contact</strong><br/>For privacy-related queries, please contact us through the support options in Settings.</p><p style="margin-top:18px;padding-top:14px;border-top:1px solid #EEF2F7;text-align:center;"><strong>Created &amp; Developed by Abdul Majid</strong><br/><span style="color:#64748B;">from Upper Dir</span></p>');
+const POLICY_TEXTS={
+privacy:{title:'Privacy Policy',lines:[
+'OurApps Privacy Policy','Last Updated: 10 December 2026',
+'1. Information We Collect','OurApps stores data locally on your device including app preferences, download history, and guest user ID. No personal account or registration is required.',
+'2. Guest User','A unique Guest User ID is automatically assigned to each device for review purposes. You may change your display name anytime in Settings.',
+'3. Reviews','Reviews you submit are stored to display them with the app. Each guest user may submit one review per application to prevent spam or fake reviews.',
+'4. Third-Party Apps','OurApps provides links to third-party applications. We are not responsible for the content or privacy practices of those apps.',
+'5. Data Storage','App listings are stored via Supabase (cloud). Your personal preferences are stored locally on your device only.',
+'6. Official Downloads','OurApps lists officially available free apps and games. Installs happen through the official Google Play Store or the developer official link. We do not host cracked or modified applications.',
+'7. Contact','For privacy-related queries, please contact us at omazy.official@gmail.com.',
+'Created & Developed by Abdul Majid, from Upper Dir']},
+terms:{title:'Terms of Service',lines:[
+'OurApps Terms of Service','Last Updated: 10 December 2026',
+'1. Acceptance','By using OurApps, you agree to these Terms of Service. If you do not agree, please discontinue use immediately.',
+'2. App Downloads','All apps available on OurApps are provided for educational and personal use. You are responsible for complying with the original app developer terms of service.',
+'3. Reviews','By submitting a review, you grant OurApps the right to display your review. Reviews must be honest and relevant. Fake or abusive reviews will be removed.',
+'4. Guest User','Each device receives one Guest User ID. Attempting to create multiple fake reviews by circumventing this system is prohibited.',
+'5. Prohibited Use','You may not use OurApps to distribute malware, engage in illegal activities, or violate the rights of third parties.',
+'6. Disclaimer','OurApps is provided "as is" without warranties. We are not liable for any damages arising from use of the app or its downloads.',
+'7. Changes','We reserve the right to modify these terms at any time. Continued use of OurApps constitutes acceptance of updated terms.']}
+};
+function policyBodyHTML(lines){
+  return lines.map((l,i)=>{
+    if(i===0)return '<p style="font-size:16px;font-weight:900;color:#0F172A;margin-bottom:6px;">'+escapeHtml(l)+'</p>';
+    if(/^\d+\./.test(l))return '<p style="margin-top:16px;font-weight:800;color:#0F172A;">'+escapeHtml(l)+'</p>';
+    return '<p style="margin-top:6px;">'+escapeHtml(l)+'</p>';
+  }).join('');
 }
-function openTerms(){
-  openModal('📄 Terms of Service','<p><strong>OurApps Terms of Service</strong></p><p style="margin-top:10px;"><strong>Last Updated:</strong> 10 December 2026</p><p style="margin-top:14px;"><strong>1. Acceptance</strong><br/>By using OurApps, you agree to these Terms of Service. If you do not agree, please discontinue use immediately.</p><p style="margin-top:12px;"><strong>2. App Downloads</strong><br/>All apps available on OurApps are provided for educational and personal use. You are responsible for complying with the original app developers\' terms of service.</p><p style="margin-top:12px;"><strong>3. Reviews</strong><br/>By submitting a review, you grant OurApps the right to display your review. Reviews must be honest and relevant. Fake or abusive reviews will be removed.</p><p style="margin-top:12px;"><strong>4. Guest User</strong><br/>Each device receives one Guest User ID. Attempting to create multiple fake reviews by circumventing this system is prohibited.</p><p style="margin-top:12px;"><strong>5. Prohibited Use</strong><br/>You may not use OurApps to distribute malware, engage in illegal activities, or violate the rights of third parties.</p><p style="margin-top:12px;"><strong>6. Disclaimer</strong><br/>OurApps is provided "as is" without warranties. We are not liable for any damages arising from use of the app or its downloads.</p><p style="margin-top:12px;"><strong>7. Changes</strong><br/>We reserve the right to modify these terms at any time. Continued use of OurApps constitutes acceptance of updated terms.</p>');
+function openPolicy(key){
+  const pol=POLICY_TEXTS[key];if(!pol)return;
+  const bar='<div style="display:flex;gap:8px;align-items:center;margin-bottom:16px;padding:10px;background:linear-gradient(135deg,#EFF6FF,#F0FDF4);border:1px solid #DBEAFE;border-radius:14px;"><span style="font-size:12px;font-weight:800;color:#1D4ED8;white-space:nowrap;">Language</span><select id="policy-lang" class="lang-select" aria-label="Policy language">'+langOptionsHTML(contentLang())+'</select><button id="policy-tr-btn" onclick="translatePolicy(\''+key+'\')" style="padding:10px 18px;min-height:42px;border-radius:12px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;">Translate</button><button id="policy-orig-btn" onclick="restorePolicy(\''+key+'\')" style="display:none;padding:10px 16px;min-height:42px;border-radius:12px;border:1.5px solid #E2E8F0;background:#fff;color:#475569;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">Original</button></div>';
+  openModal(pol.title,bar+'<div id="policy-body">'+policyBodyHTML(pol.lines)+'</div>');
 }
+function openPrivacy(){openPolicy('privacy');}
+function openTerms(){openPolicy('terms');}
 
 /* ════ REVIEWS → SUPABASE ════ */
 async function loadReviewsFromSupabase(appId){
@@ -2714,10 +2812,10 @@ function showOfflineScreen(){
   el.innerHTML=`
     <div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:#FFFFFF;border-bottom:1px solid #F1F5F9;">${BRAND_HTML}</div>
     <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px;text-align:center;animation:fadeInUp .4s ease;height:60%;">
-      <div style="font-size:68px;margin-bottom:18px;filter:grayscale(.1);animation:floatBob 3s ease-in-out infinite;">📡</div>
-      <div style="font-size:18px;font-weight:800;color:#0F172A;margin-bottom:8px;">انٹرنیٹ نہیں ہے</div>
-      <div style="font-size:13px;color:#64748B;line-height:1.7;font-weight:500;margin-bottom:24px;">آپ کا انٹرنیٹ کنیکشن بند ہے۔<br/>براہ کرم اپنا Wi-Fi یا ڈیٹا چیک کریں۔</div>
-      <button onclick="retryConnection()" style="padding:13px 32px;border-radius:14px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(26,115,232,.35);">🔄 دوبارہ کوشش کریں</button>
+      <div style="margin-bottom:18px;animation:floatBob 3s ease-in-out infinite;"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01M2 8.82a15 15 0 0 1 20 0"/><line x1="2" y1="2" x2="22" y2="22" stroke="#EF4444"/></svg></div>
+      <div style="font-size:18px;font-weight:800;color:#0F172A;margin-bottom:8px;">No Internet Connection</div>
+      <div style="font-size:13px;color:#64748B;line-height:1.7;font-weight:500;margin-bottom:24px;">Your internet connection is off.<br/>Please check your Wi-Fi or mobile data.</div>
+      <button onclick="retryConnection()" style="padding:13px 32px;border-radius:14px;border:none;background:linear-gradient(135deg,#1A73E8,#2563EB);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(26,115,232,.35);">Try Again</button>
     </div>`;
 }
 function retryConnection(){
@@ -2727,17 +2825,17 @@ function retryConnection(){
     loadAppsFromSupabase();
   }else{
     showOfflineScreen();
-    notify('ابھی بھی آف لائن ہیں 📡','err');
+    notify('You are still offline','err');
   }
 }
 window.addEventListener('online',()=>{
   firebaseLoaded=false;
   loadAppsFromSupabase();
-  notify('انٹرنیٹ واپس آ گیا! 🌐');
+  notify('Back online');
 });
 window.addEventListener('offline',()=>{
   showOfflineScreen();
-  notify('انٹرنیٹ نہیں ہے 📡','err');
+  notify('No internet connection','err');
 });
 
 /* ════ SHAREABLE APP DEEP-LINK ════ */
@@ -2874,9 +2972,51 @@ async function translateAbout(appId){
   }catch(e){
     box.innerHTML=prev;
     if(trBtn){trBtn.disabled=false;trBtn.textContent='Translate';trBtn.style.opacity='1';}
-    alert('Translation abhi nahi ho saki. Internet check kar ke dobara try karein.');
+    alert('Translation could not be completed. Please check your internet connection and try again.');
   }
 }
+
+async function translateChunkText(text,lang){
+  const chunks=[];let rest=text;
+  while(rest.length>450){let cut=rest.lastIndexOf(' ',450);if(cut<100)cut=450;chunks.push(rest.slice(0,cut));rest=rest.slice(cut).trim();}
+  chunks.push(rest);let out='';
+  for(const c of chunks){
+    let t='';
+    try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+lang+'&dt=t&q='+encodeURIComponent(c));const j=await r.json();t=(j&&j[0])?j[0].map(x=>x[0]).join(''):'';}catch(e){}
+    if(!t){try{const r2=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(c)+'&langpair=autodetect|'+lang);const j2=await r2.json();t=(j2&&j2.responseData&&j2.responseData.translatedText)||'';if(t.indexOf('MYMEMORY WARNING')===0)t='';}catch(e){}}
+    out+=(out?' ':'')+(t||c);
+  }
+  return out;
+}
+async function translatePolicy(key){
+  const pol=POLICY_TEXTS[key];const body=document.getElementById('policy-body');const sel=document.getElementById('policy-lang');
+  if(!pol||!body||!sel)return;
+  const lang=sel.value;setContentLang(lang);
+  const rtl=['ur','ar','ps','fa'].includes(lang);body.dir=rtl?'rtl':'ltr';body.style.textAlign=rtl?'right':'left';
+  const btn=document.getElementById('policy-tr-btn');const orig=document.getElementById('policy-orig-btn');
+  if(lang==='en'){body.innerHTML=policyBodyHTML(pol.lines);if(orig)orig.style.display='none';return;}
+  const cacheKey='ourapps_policy_'+key+'_'+lang;
+  try{const cached=localStorage.getItem(cacheKey);if(cached){body.innerHTML=cached;if(orig)orig.style.display='inline-block';return;}}catch(e){}
+  if(btn){btn.disabled=true;btn.textContent='Translating…';btn.style.opacity='.7';}
+  body.innerHTML='<p style="font-size:13px;color:#64748B;font-weight:600;">Translating…</p>';
+  try{
+    const out=[];
+    for(const line of pol.lines)out.push(await translateChunkText(line,lang));
+    const html=policyBodyHTML(out);body.innerHTML=html;
+    try{localStorage.setItem(cacheKey,html);}catch(e){}
+    if(orig)orig.style.display='inline-block';
+  }catch(e){
+    body.innerHTML=policyBodyHTML(pol.lines);
+    alert('Translation could not be completed. Please check your internet connection and try again.');
+  }
+  if(btn){btn.disabled=false;btn.textContent='Translate';btn.style.opacity='1';}
+}
+function restorePolicy(key){
+  const pol=POLICY_TEXTS[key];const body=document.getElementById('policy-body');const orig=document.getElementById('policy-orig-btn');
+  if(pol&&body){body.dir='ltr';body.style.textAlign='left';body.innerHTML=policyBodyHTML(pol.lines);}
+  if(orig)orig.style.display='none';
+}
+
 function restoreAbout(appId){
   const app=apps.find(a=>a.id===appId);
   const box=document.getElementById('about-desc-'+appId);
@@ -2900,7 +3040,7 @@ function formatDescriptionGlobal(desc){
     bullets.forEach(b=>{html+='<div style="display:flex;align-items:flex-start;gap:8px;"><span style="width:20px;height:20px;border-radius:50%;background:#EFF6FF;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span style="font-size:13px;color:#1E293B;line-height:1.7;font-weight:600;">'+escapeHtml(b)+'</span></div>';});
     html+='</div>';
   }
-  if(noteText)html+='<div style="margin-top:12px;display:flex;align-items:flex-start;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;"><span style="font-size:14px;flex-shrink:0;">📝</span><span style="font-size:12px;color:#92400E;font-weight:700;line-height:1.6;"><span style="color:#D97706;font-weight:800;">Note: </span>'+escapeHtml(noteText)+'</span></div>';
+  if(noteText)html+='<div style="margin-top:12px;display:flex;align-items:flex-start;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;"><span style="flex-shrink:0;display:flex;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-width="3"/></svg></span><span style="font-size:12px;color:#92400E;font-weight:700;line-height:1.6;"><span style="color:#D97706;font-weight:800;">Note: </span>'+escapeHtml(noteText)+'</span></div>';
   return html;
 }
 
