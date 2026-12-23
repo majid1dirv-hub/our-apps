@@ -613,6 +613,24 @@ select{appearance:none;}
 .about-skel div{height:13px;border-radius:7px;margin-bottom:10px;}
 .lang-select{flex:1;min-width:0;min-height:42px;padding:9px 12px;border:1.5px solid #BFDBFE;border-radius:12px;font-size:13px;font-weight:700;color:#0F172A;background:#fff;font-family:inherit;outline:none;}
 @media (max-width:480px){.chart-tab{font-size:11.5px;}}
+
+/* Professional motion 2026-12-23 */
+@keyframes tabEnter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.tab-enter{animation:tabEnter .38s cubic-bezier(.22,.8,.32,1) both;}
+.screen.active{animation:fadeIn .3s ease both;}
+.rec-card,.feat-card,.strip-card,.icon-tile,.cat-grid-card,.hero-cardx{animation:cardIn .45s cubic-bezier(.22,.8,.32,1) both;transition:transform .2s ease,box-shadow .2s ease;}
+.rec-card:active,.feat-card:active,.strip-card:active,.icon-tile:active,.cat-grid-card:active{transform:scale(.97);}
+.hero-cardx{transition:transform .25s ease;}
+.settings-section{animation:cardIn .4s cubic-bezier(.22,.8,.32,1) both;}
+.chart-tab,.nav-btn,.icon-btn{transition:all .22s ease;}
+.nav-btn.active svg{animation:navPop .35s ease;}
+#detail-content{animation:tabEnter .38s cubic-bezier(.22,.8,.32,1) both;}
+.ss-box{transition:transform .2s ease;}
+.ss-box:active{transform:scale(.98);}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+}
 </style>
 </head>
 <body>
@@ -992,6 +1010,8 @@ function switchTab(tab){
     if(btn)btn.classList.toggle('active',t===tab);
   });
   renderCurrentTab();
+  const tabEl=document.getElementById('tab-'+tab);
+  if(tabEl){tabEl.classList.remove('tab-enter');void tabEl.offsetWidth;tabEl.classList.add('tab-enter');}
 }
 function renderCurrentTab(){
   if(activeTab==='home')renderHome();
