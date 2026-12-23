@@ -808,8 +808,8 @@ function toggleSetting(key){settingsState[key]=!settingsState[key];saveSettings(
 function setLanguage(lang){settingsState.language=lang;saveSettings();renderLeagueSettings();}
 
 const L={
-  en:{league_settings:'League Settings',league_sub:'Your apps preferences',notif_title:'Notifications',notif_updates:'App Updates',notif_updates_sub:'Notify when installed apps update',notif_new:'New Releases',notif_new_sub:'Alert when new apps are added',notif_offers:'Offers & Promotions',notif_offers_sub:'Special deals and free apps alerts',lang_title:'Language / زبان',privacy_title:'Privacy',dl_history:'Download History',dl_history_sub:'Save your download activity',analytics:'Usage Analytics',analytics_sub:'Help us improve OurApps',clear_data:'Clear All Data',clear_data_sub:'Remove history, wishlist & settings',about_title:'About OurApps',version:'Version 2.3.0',version_sub:'Latest stable release',terms:'Terms of Service',policy:'Privacy Policy',rate_title:'Rate & Share',rate_us:'⭐  Rate OurApps',rate_sub:'Love it? Give us 5 stars!',share:'📤  Share with Friends',share_sub:'Tell your friends about OurApps'},
-  ur:{league_settings:'لیگ سیٹنگز',league_sub:'آپ کی store ترجیحات',notif_title:'اطلاعات',notif_updates:'ایپ اپڈیٹس',notif_updates_sub:'نصب شدہ ایپس کی اپڈیٹ پر اطلاع',notif_new:'نئی ریلیزز',notif_new_sub:'نئی ایپس شامل ہونے پر الرٹ',notif_offers:'آفرز',notif_offers_sub:'خصوصی ڈیلز کی اطلاع',lang_title:'Language / زبان',privacy_title:'پرائیویسی',dl_history:'ڈاؤنلوڈ ہسٹری',dl_history_sub:'آپ کی ڈاؤنلوڈ سرگرمی',analytics:'تجزیہ',analytics_sub:'OurApps کو بہتر بنانے میں مدد',clear_data:'سب ڈیٹا صاف کریں',clear_data_sub:'ہسٹری اور سیٹنگز ہٹائیں',about_title:'OurApps کے بارے میں',version:'ورژن 2.3.0',version_sub:'تازہ ترین اپڈیٹ',terms:'سروس کی شرائط',policy:'پرائیویسی پالیسی',rate_title:'ریٹ اور شیئر',rate_us:'⭐  OurApps کو ریٹ کریں',rate_sub:'OurApps پسند آئی؟ 5 ستارے دیں!',share:'📤  دوستوں سے شیئر کریں',share_sub:'اپنے دوستوں کو OurApps کے بارے میں بتائیں'},
+  en:{league_settings:'Settings',league_sub:'Your apps preferences',notif_title:'Notifications',notif_updates:'App Updates',notif_updates_sub:'Notify when installed apps update',notif_new:'New Releases',notif_new_sub:'Alert when new apps are added',notif_offers:'Offers & Promotions',notif_offers_sub:'Special deals and free apps alerts',lang_title:'Language / زبان',privacy_title:'Privacy',dl_history:'Download History',dl_history_sub:'Save your download activity',analytics:'Usage Analytics',analytics_sub:'Help us improve OurApps',clear_data:'Clear All Data',clear_data_sub:'Remove history, wishlist & settings',about_title:'About OurApps',version:'Version 2.3.0',version_sub:'Latest stable release',terms:'Terms of Service',policy:'Privacy Policy',rate_title:'Rate & Share',rate_us:'⭐  Rate OurApps',rate_sub:'Love it? Give us 5 stars!',share:'📤  Share with Friends',share_sub:'Tell your friends about OurApps'},
+  ur:{league_settings:'سیٹنگز',league_sub:'آپ کی store ترجیحات',notif_title:'اطلاعات',notif_updates:'ایپ اپڈیٹس',notif_updates_sub:'نصب شدہ ایپس کی اپڈیٹ پر اطلاع',notif_new:'نئی ریلیزز',notif_new_sub:'نئی ایپس شامل ہونے پر الرٹ',notif_offers:'آفرز',notif_offers_sub:'خصوصی ڈیلز کی اطلاع',lang_title:'Language / زبان',privacy_title:'پرائیویسی',dl_history:'ڈاؤنلوڈ ہسٹری',dl_history_sub:'آپ کی ڈاؤنلوڈ سرگرمی',analytics:'تجزیہ',analytics_sub:'OurApps کو بہتر بنانے میں مدد',clear_data:'سب ڈیٹا صاف کریں',clear_data_sub:'ہسٹری اور سیٹنگز ہٹائیں',about_title:'OurApps کے بارے میں',version:'ورژن 2.3.0',version_sub:'تازہ ترین اپڈیٹ',terms:'سروس کی شرائط',policy:'پرائیویسی پالیسی',rate_title:'ریٹ اور شیئر',rate_us:'⭐  OurApps کو ریٹ کریں',rate_sub:'OurApps پسند آئی؟ 5 ستارے دیں!',share:'📤  دوستوں سے شیئر کریں',share_sub:'اپنے دوستوں کو OurApps کے بارے میں بتائیں'},
 };
 
 /* ════ APP STATE ════ */
@@ -1026,8 +1026,10 @@ function appIconHTML(app,size,radius){
 /* ════ APP ROW ════ */
 function escapeHtml(v){return String(v??'').replace(/[&<>\"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[m]));}
 
+function appSlug(app){return String(app.name||'app').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'app';}
+function appPath(app){return '/app/'+app.id+'-'+appSlug(app);}
 function appRowHTML(app,rank){
-  const href='?app='+encodeURIComponent(app.id);
+  const href=appPath(app);
   return '<a class="app-row" href="'+href+'" aria-label="View '+escapeHtml(app.name)+' details" onclick="event.preventDefault();openApp('+app.id+')">'+(rank?'<span style="font-size:13px;font-weight:800;color:#CBD5E1;min-width:22px;text-align:center;">'+rank+'</span>':'')+appIconHTML(app,54,16)+'<div class="app-row-info"><div class="app-row-name">'+escapeHtml(app.name)+'</div><div class="app-row-dev">'+escapeHtml(app.developer)+'</div><div class="app-row-meta"><span>⭐ '+app.rating+'</span><span style="color:#E2E8F0;">•</span><span>'+(formatRealDownloads(app.downloadsRaw)?formatRealDownloads(app.downloadsRaw)+' downloads':escapeHtml(app.category))+'</span></div></div>'+(((app.badge||(app.externalUrl?'FREE':'')))?'<span style="background:'+app.color+'18;color:'+app.color+';padding:2px 8px;border-radius:99px;font-size:9px;font-weight:800;margin-right:6px;">'+escapeHtml(app.badge||'FREE')+'</span>':'')+'</a>';
 }
 
@@ -1988,20 +1990,20 @@ function getBaseAppUrl(){
   try{const u=new URL(window.location.href);u.search='';u.hash='';return u.href;}catch(e){return (window.location.origin||'')+(window.location.pathname||'/');}
 }
 function getAppLink(id){
-  try{const u=new URL(getBaseAppUrl());u.searchParams.set('app',String(id));return u.href;}catch(e){return getBaseAppUrl()+'?app='+encodeURIComponent(id);}
+  const app=apps.find(a=>String(a.id)===String(id));
+  return 'https://our-apps.pages.dev'+(app?appPath(app):'/app/'+id);
 }
 function getDeepLinkedAppId(){
-  try{const id=new URLSearchParams(window.location.search).get('app');return id&&/^\d+$/.test(id)?id:null;}catch(e){return null;}
+  try{const m=window.location.pathname.match(/^\/app\/(\d+)/);if(m)return m[1];const id=new URLSearchParams(window.location.search).get('app');return id&&/^\d+$/.test(id)?id:null;}catch(e){return null;}
 }
 function syncAppUrl(id,replace){
   try{
-    const u=new URL(getBaseAppUrl());u.searchParams.set('app',String(id));
     const state={ourstore:'app',appId:String(id)};
-    if(replace)history.replaceState(state,'',u.href);else history.pushState(state,'',u.href);
+    if(replace)history.replaceState(state,'',getAppLink(id));else history.pushState(state,'',getAppLink(id));
   }catch(e){}
 }
 function clearAppUrl(){
-  try{history.replaceState({ourstore:'main'},'',getBaseAppUrl());}catch(e){}
+  try{history.replaceState({ourstore:'main'},'','https://our-apps.pages.dev/');}catch(e){}
 }
 let __deepLinkHandled=false;
 function maybeOpenDeepLinkedApp(){
@@ -2012,7 +2014,7 @@ function maybeOpenDeepLinkedApp(){
   if(!app)return;
   __deepLinkHandled=true;
   try{
-    history.replaceState({ourstore:'main'},'',getBaseAppUrl());
+    history.replaceState({ourstore:'main'},'','https://our-apps.pages.dev/');
     history.pushState({ourstore:'app',appId:String(id)},'',getAppLink(id));
   }catch(e){}
   openApp(id,{fromUrl:true});
