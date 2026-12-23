@@ -602,7 +602,7 @@ select{appearance:none;}
 .icon-btn{min-width:40px;min-height:40px;padding:8px;}
 .chart-tab{min-height:40px;padding:9px 14px;display:inline-flex;align-items:center;gap:6px;}
 .nav-btn .nlabel{font-size:10.5px;}
-.free-badge{background:#EFF6FF!important;color:#1A73E8!important;border:1px solid #BFDBFE;padding:3px 9px;border-radius:99px;font-size:9px;font-weight:800;flex-shrink:0;letter-spacing:.4px;}
+.free-badge{display:inline-flex;align-items:center;justify-content:center;width:auto;align-self:center;background:#EFF6FF!important;color:#1A73E8!important;border:1px solid #BFDBFE;padding:3px 9px;border-radius:99px;font-size:9px;font-weight:800;flex-shrink:0;letter-spacing:.4px;}
 .star-ico{display:inline-flex;vertical-align:-2px;}
 .media-pending{order:2!important;}
 .media-loaded{order:1;}
@@ -768,7 +768,7 @@ select{appearance:none;}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
       </button>
       <div class="brand brand-sm">
-        <span class="brand-our">Our</span><span class="brand-store">apps</span><span class="brand-dot"></span>
+        <span class="brand-our">Our</span><span class="brand-store">Apps</span><span class="brand-dot"></span>
       </div>
       <button class="icon-btn" onclick="toggleDotMenu()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     </div>
@@ -1073,10 +1073,11 @@ function appIconHTML(app,size,radius){
   size=size||56;radius=radius||16;
   const init=escapeHtml(String(app.name||'A').trim().charAt(0).toUpperCase()||'A');
   const fallback='<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:'+Math.round(size*.42)+'px;font-weight:900;color:'+(app.color||'#1A73E8')+';background:'+(app.color||'#1A73E8')+'15;">'+init+'</div>';
-  if(app.iconUrl)return '<div class="img-loading" style="width:'+size+'px;height:'+size+'px;border-radius:'+radius+'px;overflow:hidden;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.12);"><img src="'+app.iconUrl+'" alt="" loading="lazy" onload="this.parentElement.classList.remove(\'img-loading\');this.parentElement.classList.add(\'img-loaded\');mediaLoaded(this)" onerror="mediaLoaded(this);this.outerHTML=\''+fallback.replace(/'/g,"\'")+'\'" style="width:100%;height:100%;object-fit:cover;display:block;"/></div>';
+  if(app.iconUrl)return '<div class="img-loading" data-init="'+init+'" data-color="'+(app.color||'#1A73E8')+'" style="width:'+size+'px;height:'+size+'px;border-radius:'+radius+'px;overflow:hidden;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.12);"><img src="'+escapeHtml(app.iconUrl)+'" alt="" loading="lazy" onload="this.parentElement.classList.remove(\'img-loading\');this.parentElement.classList.add(\'img-loaded\');mediaLoaded(this)" onerror="iconError(this)" style="width:100%;height:100%;object-fit:cover;display:block;"/></div>';
   return '<div style="width:'+size+'px;height:'+size+'px;border-radius:'+radius+'px;overflow:hidden;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.10);">'+fallback+'</div>';
 }
 
+function iconError(img){try{mediaLoaded(img);var w=img.parentElement;if(!w)return;w.classList.remove('img-loading');var d=document.createElement('div');var c=w.getAttribute('data-color')||'#1A73E8';d.style.cssText='width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:900;color:'+c+';background:'+c+'15;font-size:22px;';d.textContent=w.getAttribute('data-init')||'A';w.innerHTML='';w.appendChild(d);}catch(e){}}
 /* ════ APP ROW ════ */
 function escapeHtml(v){return String(v??'').replace(/[&<>\"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[m]));}
 
@@ -1100,7 +1101,7 @@ function appRowHTML(app,rank){
 }
 
 /* ════ BRAND HTML ════ */
-const BRAND_HTML='<div class="brand"><span class="brand-our">Our</span><span class="brand-store">apps</span><span class="brand-dot"></span></div>';
+const BRAND_HTML='<div class="brand"><span class="brand-our">Our</span><span class="brand-store">Apps</span><span class="brand-dot"></span></div>';
 
 /* App rows ki list render */
 function appRowsHTML(list,withRank){
@@ -1362,10 +1363,10 @@ function maybeShowPushBanner(){
     var b=document.createElement('div');
     b.id='pushBanner';
     b.style.cssText='position:fixed;left:12px;right:12px;bottom:92px;z-index:9998;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border:1px solid #E2E8F0;border-radius:20px;box-shadow:0 18px 44px rgba(15,23,42,.20);padding:14px;display:flex;gap:10px;align-items:center;width:calc(100vw - 24px);max-width:520px;margin:0 auto;box-sizing:border-box;';
-    b.innerHTML='<div style="width:40px;height:40px;border-radius:12px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div style="flex:1;min-width:0;"><div style="font-weight:800;color:#0F172A;font-size:14px;">Turn on notifications</div><div style="font-size:11.5px;color:#64748B;font-weight:600;margin-top:2px;">Get alerts for new apps and updates.</div></div><button id="pushBannerYes" style="background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:800;font-family:inherit;">Allow</button><button id="pushBannerNo" style="background:#F1F5F9;color:#475569;border:0;border-radius:12px;padding:11px 13px;min-height:44px;font-weight:700;font-family:inherit;">Later</button>';
+    b.innerHTML='<div style="width:40px;height:40px;border-radius:12px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div style="flex:1;min-width:0;"><div style="font-weight:800;color:#0F172A;font-size:14px;">Turn on notifications</div><div style="font-size:11.5px;color:#64748B;font-weight:600;margin-top:2px;">Get alerts for new apps and updates.</div></div><button id="pushBannerYes" style="background:linear-gradient(135deg,#2563EB,#7C3AED);color:#fff;border:0;border-radius:12px;padding:11px 16px;min-height:44px;font-weight:800;font-family:inherit;">Allow</button><button id="pushBannerNo" style="background:#F1F5F9;color:#475569;border:0;border-radius:12px;padding:11px 13px;min-height:44px;font-weight:700;font-family:inherit;">Later</button><button id="pushBannerClose" aria-label="Close" style="position:absolute;top:6px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:#94A3B8;font-size:15px;cursor:pointer;line-height:1;">×</button>';
     document.body.appendChild(b);
     document.getElementById('pushBannerYes').onclick=function(){b.remove();enablePushNotifications();};
-    document.getElementById('pushBannerNo').onclick=function(){sessionStorage.setItem('ourapps_push_dismissed','1');b.remove();};
+    document.getElementById('pushBannerNo').onclick=function(){sessionStorage.setItem('ourapps_push_dismissed','1');b.remove();};var pc=document.getElementById('pushBannerClose');if(pc)pc.onclick=function(){sessionStorage.setItem('ourapps_push_dismissed','1');b.remove();};
   }catch(e){}
 }
 setTimeout(maybeShowPushBanner,6000);
@@ -1416,12 +1417,12 @@ function renderHome(){
     const promoBanners=(typeof HOME_BANNERS!=='undefined'?HOME_BANNERS:[]).filter(b=>b.app_id);
     const heroApps=promoBanners.length?promoBanners.map(b=>apps.find(a=>a.id===b.app_id)).filter(Boolean):popularApps(3,0);
     const heroThemes={blue:'linear-gradient(135deg,#1A73E8,#7C3AED)',orange:'linear-gradient(135deg,#EA580C,#DB2777)',green:'linear-gradient(135deg,#059669,#0891B2)',dark:'linear-gradient(135deg,#0F172A,#334155)',pink:'linear-gradient(135deg,#DB2777,#9333EA)',gold:'linear-gradient(135deg,#D97706,#B45309)'};
-    html+='<div id="heroCarousel" style="background:#FFFFFF;display:flex;gap:12px;overflow-x:auto;padding:4px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
+    html+='<div id="heroCarousel" style="background:#FFFFFF;display:flex;gap:12px;overflow-x:auto;padding:4px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;flex-wrap:nowrap;">';
     heroApps.forEach((a,hi)=>{
       const grads=(promoBanners[hi]&&heroThemes[promoBanners[hi].theme])||['linear-gradient(135deg,#1A73E8,#7C3AED)','linear-gradient(135deg,#EA580C,#DB2777)','linear-gradient(135deg,#059669,#0891B2)'][hi%3];
-      html+='<div class="hero-cardx media-pending" onclick="openApp('+a.id+')" style="scroll-snap-align:start;flex:0 0 88%;background:'+grads+';border-radius:24px;padding:22px;color:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 12px 28px rgba(26,115,232,.28);">'
-        +'<div style="position:absolute;right:-34px;top:-34px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.14);"></div><div style="position:absolute;right:18px;bottom:-24px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.10);"></div>'+(a.iconUrl?'<img src="'+a.iconUrl+'" alt="" loading="lazy" onload="mediaLoaded(this)" onerror="this.remove()" style="position:absolute;right:20px;top:50%;transform:translateY(-50%) rotate(6deg);width:104px;height:104px;border-radius:28px;object-fit:cover;opacity:.28;filter:saturate(1.2);"/>':'')
-        +'<div style="display:flex;align-items:center;gap:16px;position:relative;max-width:calc(100% - 70px);">'+appIconHTML(a,76,22)
+      html+='<div class="hero-cardx media-pending" onclick="openApp('+a.id+')" style="scroll-snap-align:start;flex:0 0 min(88%,560px);min-height:168px;display:flex;flex-direction:column;justify-content:center;background:'+grads+';border-radius:24px;padding:22px;color:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 12px 28px rgba(26,115,232,.28);">'
+        +'<div style="position:absolute;right:-34px;top:-34px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.14);"></div><div style="position:absolute;right:18px;bottom:-24px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.10);"></div>'+(a.iconUrl?'<img src="'+a.iconUrl+'" alt="" loading="lazy" onload="mediaLoaded(this)" onerror="this.remove()" style="position:absolute;right:20px;top:50%;transform:translateY(-50%) rotate(6deg);width:104px;height:104px;border-radius:28px;object-fit:cover;opacity:.45;filter:saturate(1.2);"/>':'')
+        +'<div style="display:flex;align-items:center;gap:16px;position:relative;max-width:calc(100% - 96px);">'+appIconHTML(a,76,22)
         +'<div style="min-width:0;"><p style="font-size:11px;font-weight:800;letter-spacing:1.5px;opacity:.85;">'+(promoBanners.length?'DOWNLOAD FREE':'#'+(hi+1)+' TRENDING')+'</p>'
         +'<p style="font-size:20px;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(displayName(shortAppName(a.name)))+'</p>'
         +'<p style="font-size:12px;opacity:.92;font-weight:600;">'+starSvg(12)+' '+ratingFmt(a.rating)+' • '+escapeHtml(displayCat(a.category))+'</p></div></div>'
@@ -1436,7 +1437,7 @@ setupStepScroll('heroCarousel',2500);
     const recList=recommendedApps(10);
     recList.concat(recList).forEach(a=>{
       const icon=appIconHTML(a,68,20);
-      html+='<div class="rec-card media-pending" onclick="openApp('+a.id+')"><div style="display:flex;justify-content:center;margin-bottom:6px;">'+icon+'</div><p style="font-size:10.5px;color:#374151;font-weight:700;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9px;color:#94A3B8;font-weight:500;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
+      html+='<div class="rec-card media-pending" onclick="openApp('+a.id+')"><div style="display:flex;justify-content:center;margin-bottom:6px;">'+icon+'</div><p style="font-size:10.5px;color:#374151;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:76px;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9px;color:#94A3B8;font-weight:500;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
     });
     html+='</div>';
     /* HOME BANNERS — height (width-from-top-to-bottom) fixed at 130px,
@@ -1480,7 +1481,7 @@ setupStepScroll('heroCarousel',2500);
     const featured=rotatingApps(24);
     if(featured.length>0){
       html+='<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Featured Free</h3><span style="font-size:10px;background:#EFF6FF;color:#1A73E8;padding:3px 10px;border-radius:99px;font-weight:700;">FREE</span></div>';
-      html+='<div id="featuredScroll" style="display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-auto-columns:min(84%,360px);gap:10px 12px;overflow-x:auto;padding:2px 16px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
+      html+='<div id="featuredScroll" style="display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-auto-columns:min(84%,360px);gap:10px 12px;overflow-x:auto;padding:2px 16px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;flex-wrap:nowrap;">';
       featured.forEach((a,idx)=>{
         html+='<div class="feat-card media-pending" onclick="openApp('+a.id+')" style="scroll-snap-align:start;background:linear-gradient(135deg,'+a.color+'12,'+a.color+'06);border:1px solid '+a.color+'20;border-radius:18px;padding:12px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;">'+appIconHTML(a,48,14)+'<div style="flex:1;min-width:0;"><p style="font-size:13px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(displayName(a.name))+'</p>'+(displayDev(a)?'<p style="font-size:11px;color:#64748B;margin:2px 0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(displayDev(a))+'</p>':'')+'<p style="font-size:10.5px;color:#94A3B8;">'+starSvg(11)+' '+ratingFmt(a.rating)+' • '+escapeHtml(displayCat(a.category))+'</p></div>'+freeBadge(a)+'</div>';
       });
@@ -1559,7 +1560,7 @@ function renderCategories(){
   const scrollApps=list.slice(active==='All'?18:6,(active==='All'?18:6)+24);
   if(scrollApps.length>0){
     html+='<div style="padding:0 16px 10px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">More to Explore</h3></div>';
-    html+='<div id="exploreMoreScroll" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:min(82%,360px);gap:2px 14px;overflow-x:auto;padding:0 16px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;">';
+    html+='<div id="exploreMoreScroll" style="display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:min(82%,360px);gap:2px 14px;overflow-x:auto;padding:0 16px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px;flex-wrap:nowrap;">';
     scrollApps.forEach(a=>{html+='<div style="scroll-snap-align:start;">'+appRowHTML(a)+'</div>';});
     html+='</div>';
   }
@@ -2186,7 +2187,7 @@ function renderDetail(){
   {
     const ratingVal=ratingFmt(app.rating);
     const dlReal=formatRealDownloads(app.downloadsRaw);
-    html+='<div class="detail-stats"><div class="detail-stat"><div class="detail-stat-val">'+(dlReal||escapeHtml(displayCat(app.category)))+'</div><div class="detail-stat-lbl">'+(dlReal?'Downloads':'Category')+'</div></div><div class="detail-stat"><div class="detail-stat-val">'+ratingVal+' '+starSvg(13)+'</div><div class="detail-stat-lbl">Rating</div></div><div class="detail-stat"><div class="detail-stat-val">'+escapeHtml(displayCat(app.category))+'</div><div class="detail-stat-lbl">Category</div></div></div>';
+    html+='<div class="detail-stats"><div class="detail-stat"><div class="detail-stat-val">'+ratingVal+' '+starSvg(13)+'</div><div class="detail-stat-lbl">Rating</div></div><div class="detail-stat"><div class="detail-stat-val">'+(dlReal||escapeHtml(displayCat(app.category)))+'</div><div class="detail-stat-lbl">'+(dlReal?'Downloads':'Category')+'</div></div><div class="detail-stat"><div class="detail-stat-val">'+escapeHtml(app.version_name||'Latest')+'</div><div class="detail-stat-lbl">Version</div></div></div>';
   }
   html+='<button id="big-install-'+app.id+'" class="big-install-btn" style="background:'+(inst?'linear-gradient(135deg,#16A34A,#15803D)':'linear-gradient(135deg,#1A73E8,#2563EB)')+';color:#fff;box-shadow:'+(inst?'0 6px 20px rgba(22,163,74,.35)':'0 6px 20px rgba(26,115,232,.4)')+';letter-spacing:.2px;" onclick="doInstall('+app.id+',event);renderDetail();">'+(inst?'Open':instg?'Installing '+installProgress+'%':'Install — Free')+'</button>';
   html+='<div class="prog-wrap" id="prog-wrap-'+app.id+'" style="display:'+(instg?'block':'none')+'"><div class="prog-bar" id="prog-bar-'+app.id+'" style="width:'+installProgress+'%;"></div></div>';
