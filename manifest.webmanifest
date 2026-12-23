@@ -1,1 +1,1 @@
-{"name":"OurApps","short_name":"OurApps","start_url":"/","display":"standalone","background_color":"#ffffff","theme_color":"#1A73E8","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{"name":"OurApps","short_name":"OurApps","start_url":"/","display":"standalone","background_color":"#ffffff","theme_color":"#1A73E8","icons":[{"src":"/icon-512.png","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
