@@ -1560,6 +1560,19 @@ tr.selected-row td{background:rgba(124,58,237,0.07) !important}
   padding:3px 10px;border-radius:20px;background:rgba(6,182,212,0.12);color:var(--cyan);
   border:1px solid rgba(6,182,212,0.25);
 }
+
+/* ===== PROFESSIONAL POLISH (hero/admin) ===== */
+.btn-primary{background:linear-gradient(120deg,#1A73E8 0%,#7C3AED 55%,#DB2777 115%);box-shadow:0 6px 22px rgba(124,58,237,.38),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn-primary:hover{box-shadow:0 10px 30px rgba(124,58,237,.48),inset 0 1px 0 rgba(255,255,255,.3)}
+.modal{border:1px solid rgba(167,139,250,.22)}
+.modal-header{background:linear-gradient(120deg,rgba(26,115,232,.14),rgba(124,58,237,.14) 55%,rgba(219,39,119,.10)),var(--bg-surface);border-bottom:1px solid rgba(167,139,250,.18)}
+.modal-title{background:linear-gradient(90deg,#F1F5FF,#C4B5FD);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.section-title{position:relative;padding-bottom:10px}
+.section-title::after{content:'';position:absolute;left:0;bottom:0;width:54px;height:4px;border-radius:99px;background:linear-gradient(90deg,#1A73E8,#7C3AED,#DB2777)}
+.stat-card{border-color:rgba(167,139,250,.14)}
+.field-input:focus,.field-select:focus,.field-textarea:focus{border-color:#7C3AED;box-shadow:0 0 0 3px rgba(124,58,237,.18),0 6px 18px rgba(26,115,232,.12)}
+#ban_preview{border:1px solid rgba(167,139,250,.35);box-shadow:0 10px 26px rgba(0,0,0,.4),0 0 0 3px rgba(124,58,237,.10);background:linear-gradient(135deg,rgba(26,115,232,.12),rgba(124,58,237,.12))}
+#ban_promo_preview{border-radius:24px}
 </style>
 </head>
 <body>
@@ -2528,7 +2541,7 @@ tr.selected-row td{background:rgba(124,58,237,0.07) !important}
           <span id="f_icon_upload_status" style="font-size:12px;color:var(--text-muted)"></span>
         </div>
         <div id="f_icon_preview" style="margin-top:10px;display:none;">
-          <img id="f_icon_preview_img" style="width:72px;height:72px;border-radius:16px;object-fit:cover;border:2px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.3);" />
+          <img id="f_icon_preview_img" style="width:76px;height:76px;border-radius:20px;object-fit:cover;border:2px solid rgba(167,139,250,.45);box-shadow:0 12px 28px rgba(0,0,0,.45),0 0 0 4px rgba(124,58,237,.12);" />
         </div>
       </div>
       <!-- APP SCREENSHOTS -->
@@ -3790,7 +3803,7 @@ function renderBanners(){
 }
 
 
-const PROMO_THEMES={blue:'linear-gradient(135deg,#1A73E8,#7C3AED)',orange:'linear-gradient(135deg,#EA580C,#DB2777)',green:'linear-gradient(135deg,#059669,#0891B2)',dark:'linear-gradient(135deg,#0F172A,#334155)',pink:'linear-gradient(135deg,#DB2777,#9333EA)',gold:'linear-gradient(135deg,#D97706,#B45309)'};
+const PROMO_THEMES={blue:'linear-gradient(120deg,#0B3B9E 0%,#1A73E8 38%,#6D28D9 78%,#9333EA 100%)',orange:'linear-gradient(120deg,#9A3412 0%,#EA580C 38%,#E11D48 78%,#DB2777 100%)',green:'linear-gradient(120deg,#065F46 0%,#059669 40%,#0D9488 75%,#0891B2 100%)',dark:'linear-gradient(120deg,#020617 0%,#0F172A 45%,#1E3A5F 80%,#334155 100%)',pink:'linear-gradient(120deg,#9D174D 0%,#DB2777 40%,#A21CAF 78%,#9333EA 100%)',gold:'linear-gradient(120deg,#92400E 0%,#D97706 42%,#F59E0B 78%,#B45309 100%)'};
 let promoApp=null;
 function searchPromoApp(q){
   const box=document.getElementById('ban_app_results');
@@ -3815,14 +3828,18 @@ function previewPromoBanner(){
   if(!promoApp){box.innerHTML='';return;}
   const theme=document.getElementById('ban_theme').value;
   const icon=promoApp.iconUrl||promoApp.icon_url||'';
-  box.innerHTML='<div style="background:'+PROMO_THEMES[theme]+';border-radius:20px;padding:18px;color:#fff;">'
-    +'<div style="display:flex;align-items:center;gap:12px;">'
-    +(icon?'<img src="'+icon+'" style="width:56px;height:56px;border-radius:16px;object-fit:cover;">':'')
-    +'<div><p style="font-size:10px;font-weight:800;letter-spacing:1.5px;opacity:.85;margin:0;">PROMOTED • DOWNLOAD FREE</p>'
-    +'<p style="font-size:19px;font-weight:900;margin:2px 0;">'+promoApp.name+'</p>'
-    +'<p style="font-size:12px;opacity:.9;margin:0;">⭐ '+(promoApp.rating||'')+' • '+(promoApp.category||'')+'</p></div></div>'
-    +'<button type="button" style="margin-top:14px;background:#fff;color:#1A73E8;border:none;padding:9px 20px;border-radius:99px;font-size:13px;font-weight:800;">Install — Free</button></div>'
-    +'<p style="font-size:11px;color:var(--text-muted);margin-top:6px;">Preview — website ke hero banner mein aisa dikhega</p>';
+  const star='<svg width="11" height="11" viewBox="0 0 24 24" fill="#F59E0B" style="vertical-align:-1px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  box.innerHTML='<div style="background:'+PROMO_THEMES[theme]+';border-radius:24px;padding:18px 20px;color:#fff;position:relative;overflow:hidden;min-height:146px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 16px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);">'
+    +'<div style="position:absolute;inset:0;background:radial-gradient(420px 200px at 88% -30%,rgba(255,255,255,.34),transparent 62%),radial-gradient(300px 180px at -10% 115%,rgba(255,255,255,.16),transparent 60%);pointer-events:none;"></div>'
+    +'<div style="position:absolute;right:-46px;top:-58px;width:190px;height:190px;border-radius:50%;border:26px solid rgba(255,255,255,.10);pointer-events:none;"></div><div style="position:absolute;right:34px;bottom:-64px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.10);pointer-events:none;"></div>'
+    +(icon?'<img src="'+icon+'" alt="" aria-hidden="true" style="position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(6deg);width:92px;height:92px;border-radius:26px;object-fit:cover;opacity:.34;filter:saturate(1.25);pointer-events:none;">':'')
+    +'<div style="display:flex;align-items:center;gap:14px;position:relative;max-width:calc(100% - 58px);">'
+    +(icon?'<img src="'+icon+'" style="width:64px;height:64px;border-radius:18px;object-fit:cover;box-shadow:0 10px 24px rgba(0,0,0,.30),0 0 0 2px rgba(255,255,255,.35);flex-shrink:0;">':'')
+    +'<div style="min-width:0;"><p style="display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:1.4px;white-space:nowrap;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:4px 10px;border-radius:99px;margin:0 0 7px;"><span style="width:6px;height:6px;border-radius:50%;background:#4ADE80;box-shadow:0 0 8px #4ADE80;display:inline-block;"></span>DOWNLOAD FREE</p>'
+    +'<p style="font-size:20px;font-weight:900;line-height:1.18;letter-spacing:-.3px;margin:0;text-shadow:0 2px 12px rgba(0,0,0,.28);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+promoApp.name+'</p>'
+    +'<p style="display:flex;gap:6px;margin:7px 0 0;"><span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);padding:3px 9px;border-radius:99px;white-space:nowrap;">'+star+' '+(promoApp.rating?Number(promoApp.rating).toFixed(1):'—')+'</span><span style="display:inline-flex;align-items:center;font-size:11px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);padding:3px 9px;border-radius:99px;white-space:nowrap;">'+(promoApp.category==='Ai'?'AI':(promoApp.category||''))+'</span></p></div></div>'
+    +'<button type="button" style="align-self:flex-start;margin-top:14px;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#FFFFFF,#E8F0FE);color:#1557B0;border:none;padding:10px 20px;min-height:42px;border-radius:99px;font-size:13px;font-weight:800;position:relative;box-shadow:0 8px 20px rgba(0,0,0,.24);font-family:inherit;cursor:pointer;">Install — Free <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg></button></div>'
+    +'<p style="font-size:11px;color:var(--text-muted);margin-top:8px;font-weight:600;">Live preview — website ke hero banner mein bilkul aisa dikhega</p>';
 }
 
 async function sendPushNotification(){
@@ -3948,7 +3965,7 @@ function addScreenshotSlot(prefillUrl){
   const id='ss_'+Date.now()+'_'+(++_ssCount);
   const div=document.createElement('div');
   div.id='ss_wrap_'+id;
-  div.style.cssText='display:flex;flex-direction:column;gap:6px;padding:10px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:10px;';
+  div.style.cssText='display:flex;flex-direction:column;gap:6px;padding:12px;background:linear-gradient(135deg,rgba(26,115,232,.07),rgba(124,58,237,.07));border:1px solid rgba(167,139,250,.22);border-radius:14px;';
   div.innerHTML=`
     <div style="display:flex;align-items:center;gap:8px;">
       <input class="field-input ss-url-input" type="url" id="${id}" placeholder="https://...screenshot.jpg" style="flex:1;" oninput="previewSs('${id}')">
@@ -3957,7 +3974,7 @@ function addScreenshotSlot(prefillUrl){
       <button type="button" class="btn btn-sm" style="background:rgba(239,68,68,0.15);color:var(--red);border-color:rgba(239,68,68,0.2);" onclick="removeSsSlot('ss_wrap_${id}')"><i class="fa fa-trash"></i></button>
     </div>
     <span id="status_${id}" style="font-size:11px;color:var(--text-muted)"></span>
-    <div id="prev_wrap_${id}" style="display:none;border-radius:8px;overflow:hidden;height:90px;border:1px solid var(--border);">
+    <div id="prev_wrap_${id}" style="display:none;border-radius:12px;overflow:hidden;height:96px;border:1px solid rgba(167,139,250,.4);box-shadow:0 10px 24px rgba(0,0,0,.4),0 0 0 3px rgba(124,58,237,.10);">
       <img id="prev_${id}" style="height:100%;width:auto;display:block;object-fit:contain;" onload="this.parentElement.style.width=(this.naturalWidth/this.naturalHeight*90)+'px'"/>
     </div>`;
   list.appendChild(div);
