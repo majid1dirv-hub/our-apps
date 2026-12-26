@@ -164,17 +164,17 @@ select{appearance:none;}
 /* ── BRAND LOGO ── */
 .brand{display:flex;align-items:center;gap:1px;line-height:1;}
 .brand-our{
-  font-size:22px;font-weight:900;
+  font-size:24px;font-weight:900;
   background:linear-gradient(120deg,#1A73E8,#4FA3F7);
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;
   background-clip:text;letter-spacing:-.3px;
 }
-.brand-store{font-size:22px;font-weight:900;color:#111827;letter-spacing:-.3px;}
+.brand-store{font-size:24px;font-weight:900;color:#111827;letter-spacing:-.3px;}
 .brand-dot{width:6px;height:6px;border-radius:50%;background:#1A73E8;margin-left:2px;margin-bottom:8px;display:inline-block;}
 
 /* brand small (nav, detail) */
-.brand-sm .brand-our{font-size:17px;}
-.brand-sm .brand-store{font-size:17px;}
+.brand-sm .brand-our{font-size:19px;}
+.brand-sm .brand-store{font-size:19px;}
 .brand-sm .brand-dot{width:4px;height:4px;margin-bottom:6px;}
 
 /* ── ICON BTN ── */
@@ -605,7 +605,7 @@ select{appearance:none;}
 }
 /* ── SMALL MOBILE ── */
 @media (max-width:380px){
-  .brand-our,.brand-store{font-size:19px;}
+  .brand-our,.brand-store{font-size:21px;}
 }
 
 /* Professional polish 2026-12-23 */
@@ -658,6 +658,24 @@ select{appearance:none;}
 .mq-second{display:none;}
 @media (min-width:768px){.mq-second{display:block;}.mq-track{animation-duration:52s;}}
 @media (prefers-reduced-motion:reduce){.mq-track{animation:none!important;}}
+/* Varied in-between strips 2026-12-26b */
+.mq-wrap.promo{background:linear-gradient(120deg,#0B3B9E,#6D28D9 60%,#DB2777);border:none;border-radius:22px;margin:18px 0 14px;padding:16px;box-shadow:0 16px 36px rgba(76,29,149,.30);}
+.mq-wrap.promo .mq-title{color:#fff;padding:0;}
+.mq-wrap.promo .mq-title::after{background:linear-gradient(90deg,rgba(255,255,255,.5),transparent);}
+.promo-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;padding:2px;}
+.promo-card{flex:0 0 min(78%,300px);scroll-snap-align:start;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;padding:13px;color:#fff;cursor:pointer;}
+.promo-card:active{transform:scale(.98);}
+.promo-name{font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.promo-meta{font-size:11px;font-weight:700;color:rgba(255,255,255,.85);margin-top:2px;}
+.promo-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:#fff;color:#1557B0;border-radius:99px;padding:8px 15px;font-size:12px;font-weight:900;}
+.mq-wrap.chips{background:linear-gradient(135deg,#FFF7ED,#FDF2F8 55%,#EFF6FF);border-color:#FDE68A;}
+.mq-chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #E2E8F0;border-radius:99px;padding:9px 15px;font-size:12.5px;font-weight:800;color:#0F172A;cursor:pointer;font-family:inherit;flex-shrink:0;box-shadow:0 3px 10px rgba(15,23,42,.06);min-height:42px;}
+.mq-wrap.big{background:linear-gradient(135deg,#ECFDF5,#EFF6FF 60%,#F5F3FF);border-color:#A7F3D0;}
+.mq-big{display:flex;flex-direction:column;align-items:center;gap:6px;width:92px;flex-shrink:0;cursor:pointer;text-align:center;}
+.mq-big .mq-name{max-width:92px;overflow:hidden;text-overflow:ellipsis;}
+@media (min-width:768px){.promo-card{flex:1 1 0;}}
+@media (prefers-reduced-motion:reduce){.mq-track{animation:none!important;}}
+
 /* Professional motion 2026-12-23 */
 @keyframes tabEnter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -809,7 +827,7 @@ select{appearance:none;}
   <div id="screen-detail" class="screen" style="background:#F8FAFF;">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 16px;border-bottom:1px solid #F1F5F9;background:#F8FAFF;flex-shrink:0;">
       <button class="back-btn" aria-label="Back" onclick="goBack()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-      <div class="brand brand-sm"><img src="/icon-512.png" alt="OurApps logo" width="34" height="34" style="margin-right:7px;flex-shrink:0;display:block;"/><span class="brand-our">Our</span><span class="brand-store">Apps</span><span class="brand-dot"></span>
+      <div class="brand brand-sm"><img src="/icon-transparent-512.png" alt="OurApps logo" width="34" height="34" style="margin-right:7px;flex-shrink:0;display:block;"/><span class="brand-our">Our</span><span class="brand-store">Apps</span><span class="brand-dot"></span>
       </div>
       <button class="icon-btn" onclick="toggleDotMenu()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     </div>
@@ -1142,7 +1160,7 @@ function appRowHTML(app,rank){
 }
 
 /* ════ BRAND HTML ════ */
-const BRAND_HTML='<div class="brand"><img src="/icon-512.png" alt="OurApps logo" width="40" height="40" style="margin-right:7px;flex-shrink:0;display:block;"/><span class="brand-our">Our</span><span class="brand-store">Apps</span><span class="brand-dot"></span></div>';
+const BRAND_HTML='<div class="brand"><img src="/icon-transparent-512.png" alt="OurApps logo" width="40" height="40" style="margin-right:7px;flex-shrink:0;display:block;"/><span class="brand-our">Our</span><span class="brand-store">Apps</span><span class="brand-dot"></span></div>';
 
 /* App rows ki list render */
 function appRowsHTML(list,withRank){
@@ -1288,6 +1306,45 @@ function marqueeStripHTML(title,offset,doubleLine){
   return '<div class="mq-wrap"><div class="mq-title">'+escapeHtml(title)+'</div>'+line(offset||0,false,'')+(doubleLine?line((offset||0)+14,true,'mq-second'):'')+'</div>';
 }
 
+
+function promoStripHTML(offset){
+  const pool=rotatingApps(24);if(!pool.length)return '';
+  const picks=[0,8,16].map(i=>pool[((offset||0)+i)%pool.length]);
+  let h='<div class="mq-wrap promo"><div class="mq-title">Recommended For You</div><div class="promo-row">';
+  picks.forEach(a=>{
+    h+='<div class="promo-card" onclick="openApp('+a.id+')" role="button" aria-label="View '+escapeHtml(displayName(a.name))+' details"><div style="display:flex;align-items:center;gap:11px;">'+appIconHTML(a,52,15)+'<div style="min-width:0;"><div class="promo-name">'+escapeHtml(displayName(shortAppName(a.name)))+'</div><div class="promo-meta">'+starSvg(11)+' '+ratingFmt(a.rating)+' \u00b7 '+escapeHtml(displayCat(a.category))+'</div></div></div><span class="promo-btn">Download Now</span></div>';
+  });
+  return h+'</div></div>';
+}
+function chipsStripHTML(rev){
+  if(!CATEGORIES.length)return '';
+  const one=CATEGORIES.map(cat=>'<button class="mq-chip" onclick="openCat(\''+escapeHtml(cat.name)+'\')">'+catIconSVG(cat.name,cat.color,16)+escapeHtml(displayCat(cat.name))+'</button>').join('');
+  return '<div class="mq-wrap chips"><div class="mq-title">Browse Categories</div><div class="mq-line"><div class="mq-track'+(rev?' rev':'')+'" style="animation-duration:36s;">'+one+'<span aria-hidden="true" style="display:contents;">'+one+'</span></div></div></div>';
+}
+function bigStripHTML(title,offset,rev){
+  const pool=rotatingApps(36);if(!pool.length)return '';
+  const items=[];for(let i=0;i<12;i++)items.push(pool[((offset||0)+i)%pool.length]);
+  const one=items.map(a=>'<div class="mq-big" onclick="openApp('+a.id+')" role="button" aria-label="View '+escapeHtml(displayName(a.name))+' details">'+appIconHTML(a,72,20)+'<div class="mq-name">'+escapeHtml(displayName(shortAppName(a.name)))+'</div><div class="mq-meta">'+starSvg(10)+' '+ratingFmt(a.rating)+'</div></div>').join('');
+  return '<div class="mq-wrap big"><div class="mq-title">'+escapeHtml(title)+'</div><div class="mq-line"><div class="mq-track'+(rev?' rev':'')+'" style="animation-duration:38s;">'+one+'<span aria-hidden="true" style="display:contents;">'+one+'</span></div></div></div>';
+}
+function variedStripHTML(style,title,offset){
+  if(style==='promo')return promoStripHTML(offset);
+  if(style==='chips')return chipsStripHTML((offset||0)%2===1);
+  if(style==='big')return bigStripHTML(title,offset,(offset||0)%2===1);
+  if(style==='double')return marqueeStripHTML(title,offset,true);
+  return marqueeStripHTML(title,offset,false);
+}
+function chartListHTML(list,startIdx,styles,titles){
+  let h='';let pos=startIdx;let si=0;
+  while(pos<list.length){
+    const chunk=list.slice(pos,pos+14);
+    h+='<div class="app-list">';chunk.forEach((a,i)=>{h+=appRowHTML(a,pos+i+1);});h+='</div>';
+    pos+=chunk.length;
+    if(pos<list.length){h+=variedStripHTML(styles[si%styles.length],titles[si%titles.length],si*7+3);si++;}
+  }
+  return h;
+}
+
 /* Category grid rotation: 6 icons upar se aate hain, neeche ja kar ghayab,
    phir agle 6 — step by step, magic style. */
 function catGridHTML(list){
@@ -1358,6 +1415,7 @@ function setupHomeFeed(){
     h+='<div class="app-list" style="padding:0 16px;">';
     slice.forEach(a=>{h+=appRowHTML(a);});
     h+='</div>';
+    if(batch%3===2){const styles=['promo','chips','big'];h+='<div style="padding:0 16px;">'+variedStripHTML(styles[Math.floor(batch/3)%3],'Recommended For You',batch*5)+'</div>';}
     const div=document.createElement('div');div.innerHTML=h;feed.appendChild(div);
     [0,1].forEach(ri=>{
       const strip=div.querySelector('.feedStrip'+ri);
@@ -1632,7 +1690,8 @@ function renderCategories(){
     midApps.concat(midApps).forEach(a=>{
       html+='<div class="strip-card media-pending" onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
     });
-    html+='</div><div style="padding:0 16px;">'+appRowsHTML(restApps.slice(10),false)+'</div>';
+    html+='</div><div style="padding:0 16px;">'+appRowsHTML(restApps.slice(10,20),false)+'</div>';
+    if(restApps.length>20){html+='<div style="padding:0 16px;">'+promoStripHTML(5)+'</div><div style="padding:0 16px;">'+appRowsHTML(restApps.slice(20),false)+'</div><div style="padding:0 16px;">'+chipsStripHTML(true)+'</div>';}
   }
   el.innerHTML=html;
   setupAutoScroll('allRowScroll');
@@ -1680,7 +1739,7 @@ function renderCharts(){
       html+='<div class="strip-card media-pending" onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
     });
     html+='</div>';
-    html+='<div class="app-list">';freeApps.slice(20,44).forEach((a,i)=>{html+=appRowHTML(a,i+21);});html+='</div>';html+=marqueeStripHTML('More Apps To Explore',0,false);html+='<div class="app-list">';freeApps.slice(44,68).forEach((a,i)=>{html+=appRowHTML(a,i+45);});html+='</div>';html+=marqueeStripHTML('Trending Picks For You',14,true);html+='<div class="app-list">';freeApps.slice(68).forEach((a,i)=>{html+=appRowHTML(a,i+69);});html+='</div>';
+    html+=chartListHTML(freeApps,20,['marquee','promo','chips','big','double','promo'],['More Apps To Explore','Recommended For You','Browse Categories','Popular Right Now','Trending Picks For You','Recommended For You']);
     setupAutoScroll('chartsDiscover');
     setupAutoScroll('chartsTrending',true);
     html+='</div>';
@@ -1692,7 +1751,7 @@ function renderCharts(){
     html+='<div style="padding:0 16px 8px;">';
     html+='<div style="background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border-radius:16px;padding:12px 14px;margin-bottom:14px;border:1px solid #FED7AA;display:flex;align-items:center;gap:10px;">';
     html+='<span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#EA580C22;flex-shrink:0;">'+chartSvg('grossing',20,'#EA580C')+'</span><div><div style="font-size:13px;font-weight:800;color:#9A3412;">Top Rated</div><div style="font-size:11px;color:#EA580C;font-weight:500;margin-top:1px;">Highest rated apps by users</div></div></div>';
-    html+=podiumHTML(grossApps);html+='<div class="app-list">';grossApps.slice(3,27).forEach((a,i)=>{html+=appRowHTML(a,i+4);});html+='</div>';html+=marqueeStripHTML('Highly Rated Picks',7,false);html+='<div class="app-list">';grossApps.slice(27,51).forEach((a,i)=>{html+=appRowHTML(a,i+28);});html+='</div>';html+=marqueeStripHTML('More Top Rated Apps',21,true);html+='<div class="app-list">';grossApps.slice(51).forEach((a,i)=>{html+=appRowHTML(a,i+52);});html+='</div>';
+    html+=podiumHTML(grossApps);html+=chartListHTML(grossApps,3,['marquee','promo','big','chips','double','promo','big'],['Highly Rated Picks','Recommended For You','Top Rated Icons','Browse Categories','More Top Rated Apps','Recommended For You','Loved By Users']);
     html+='</div>';
   }
 
@@ -1731,7 +1790,7 @@ function renderCharts(){
     } else {
       trendApps=popularApps(100,0).slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
     }
-    html+=podiumHTML(trendApps);html+='<div class="app-list">';trendApps.slice(3,27).forEach((a,i)=>{html+=appRowHTML(a,i+4);});html+='</div>';html+=marqueeStripHTML('Trending Right Now',10,false);html+='<div class="app-list">';trendApps.slice(27,51).forEach((a,i)=>{html+=appRowHTML(a,i+28);});html+='</div>';html+=marqueeStripHTML('Keep Exploring',24,true);html+='<div class="app-list">';trendApps.slice(51).forEach((a,i)=>{html+=appRowHTML(a,i+52);});html+='</div>';
+    html+=podiumHTML(trendApps);html+=chartListHTML(trendApps,3,['big','promo','marquee','chips','double','promo','marquee'],['Trending Icons','Recommended For You','Trending Right Now','Browse Categories','Keep Exploring','Recommended For You','More To Discover']);
     html+='</div>';
   }
 
