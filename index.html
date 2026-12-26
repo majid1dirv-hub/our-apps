@@ -190,10 +190,10 @@ select{appearance:none;}
   flex-shrink:0;padding:0 10px 10px;background:transparent;
 }
 .bottom-nav{
-  display:flex;background:rgba(255,255,255,.82);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border-radius:22px;
+  display:flex;background:linear-gradient(135deg,rgba(255,255,255,.58),rgba(255,255,255,.38));backdrop-filter:blur(26px) saturate(1.9);-webkit-backdrop-filter:blur(26px) saturate(1.9);border-radius:22px;
   padding:7px 4px;
-  box-shadow:0 10px 28px rgba(15,23,42,.12),0 2px 8px rgba(15,23,42,.06);
-  min-height:60px;border:1px solid rgba(226,232,240,.8);
+  box-shadow:0 16px 40px rgba(15,23,42,.18),0 2px 10px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35);
+  min-height:60px;border:1px solid rgba(255,255,255,.75);
 }
 .nav-btn{
   flex:1;background:none;border:none;cursor:pointer;
@@ -639,6 +639,25 @@ select{appearance:none;}
   .skel-rec{width:100%;max-width:84px;height:84px;}
 }
 .skel-rec-item{flex:1;}
+
+/* Scrolling marquee strips 2026-12-26 */
+@keyframes mqLeft{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes mqRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.mq-wrap{margin:18px -16px 14px;padding:14px 0 12px;background:linear-gradient(135deg,#EFF6FF,#F5F3FF 55%,#ECFDF5);border-top:1px solid #E0E7FF;border-bottom:1px solid #E0E7FF;overflow:hidden;}
+.mq-title{font-size:13px;font-weight:800;color:#0F172A;padding:0 16px;margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.mq-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#BFDBFE,transparent);}
+.mq-line{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);}
+.mq-line+.mq-line{margin-top:10px;}
+.mq-track{display:flex;gap:10px;width:max-content;padding:2px 5px;animation:mqLeft 42s linear infinite;will-change:transform;}
+.mq-track.rev{animation-name:mqRight;}
+.mq-wrap:hover .mq-track,.mq-wrap:active .mq-track{animation-play-state:paused;}
+.mq-item{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.88);border:1px solid rgba(226,232,240,.9);border-radius:16px;padding:7px 14px 7px 7px;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);flex-shrink:0;}
+.mq-item:active{transform:scale(.97);}
+.mq-name{font-size:12px;font-weight:800;color:#0F172A;white-space:nowrap;line-height:1.25;}
+.mq-meta{font-size:10px;font-weight:700;color:#94A3B8;white-space:nowrap;}
+.mq-second{display:none;}
+@media (min-width:768px){.mq-second{display:block;}.mq-track{animation-duration:52s;}}
+@media (prefers-reduced-motion:reduce){.mq-track{animation:none!important;}}
 /* Professional motion 2026-12-23 */
 @keyframes tabEnter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -1257,6 +1276,18 @@ function podiumHTML(list){
   return h+'</div>';
 }
 
+
+function marqueeStripHTML(title,offset,doubleLine){
+  const pool=rotatingApps(48);
+  if(!pool.length)return '';
+  const line=(off,rev,cls)=>{
+    const items=[];for(let i=0;i<14;i++)items.push(pool[(off+i)%pool.length]);
+    const one=items.map(a=>'<div class="mq-item" onclick="openApp('+a.id+')" role="button" aria-label="View '+escapeHtml(displayName(a.name))+' details">'+appIconHTML(a,40,12)+'<div><div class="mq-name">'+escapeHtml(displayName(shortAppName(a.name)))+'</div><div class="mq-meta">'+starSvg(10)+' '+ratingFmt(a.rating)+' \u00b7 '+escapeHtml(displayCat(a.category))+'</div></div></div>').join('');
+    return '<div class="mq-line'+(cls?' '+cls:'')+'"><div class="mq-track'+(rev?' rev':'')+'">'+one+one+'</div></div>';
+  };
+  return '<div class="mq-wrap"><div class="mq-title">'+escapeHtml(title)+'</div>'+line(offset||0,false,'')+(doubleLine?line((offset||0)+14,true,'mq-second'):'')+'</div>';
+}
+
 /* Category grid rotation: 6 icons upar se aate hain, neeche ja kar ghayab,
    phir agle 6 — step by step, magic style. */
 function catGridHTML(list){
@@ -1417,7 +1448,7 @@ function popularApps(n,skip){
 function renderHome(){
   const el=document.getElementById('tab-home');
   if(!firebaseLoaded){
-    el.innerHTML='<div style="padding:13px 16px 9px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.78);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid rgba(226,232,240,.7);box-shadow:0 6px 24px rgba(15,23,42,.05);">'+BRAND_HTML+'</div>'
+    el.innerHTML='<div style="padding:13px 16px 9px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);border-bottom:1px solid #EEF2F7;box-shadow:0 2px 10px rgba(15,23,42,.03);">'+BRAND_HTML+'</div>'
       +'<div class="skel-hero skeleton"></div>'
       +'<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><div class="skeleton skel-line med" style="width:110px;height:15px;"></div></div>'
       +'<div class="skel-rec-row">'+'<div class="skel-rec-item"><div class="skeleton skel-rec"></div><div class="skeleton skel-line short" style="width:70%;margin:0 auto;height:10px;"></div></div>'.repeat(6)+'</div>'
@@ -1425,7 +1456,7 @@ function renderHome(){
     return;
   }
   const filtered=apps.filter(a=>a.name.toLowerCase().includes(searchQ.toLowerCase())||a.developer.toLowerCase().includes(searchQ.toLowerCase())||a.category.toLowerCase().includes(searchQ.toLowerCase()));
-  let html='<div style="padding:13px 16px 9px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.78);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid rgba(226,232,240,.7);box-shadow:0 6px 24px rgba(15,23,42,.05);">'+BRAND_HTML+'<div style="display:flex;gap:6px;align-items:center;"><button class="icon-btn" onclick="switchTab(\'search\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button><button class="icon-btn" id="refresh-btn" onclick="refreshApp()" title="Refresh" style="transition:all .2s;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button><button class="icon-btn" style="position:relative;" onclick="if(localStorage.getItem(\'ourapps_push\')!==\'on\')enablePushNotifications();toggleNotifPanel()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span id="notif-badge" style="display:'+(notifCount>0?'flex':'none')+';position:absolute;top:-4px;right:-4px;background:#EF4444;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:99px;align-items:center;justify-content:center;padding:0 3px;">'+notifCount+'</span></button></div></div>';
+  let html='<div style="padding:13px 16px 9px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);border-bottom:1px solid #EEF2F7;box-shadow:0 2px 10px rgba(15,23,42,.03);">'+BRAND_HTML+'<div style="display:flex;gap:6px;align-items:center;"><button class="icon-btn" onclick="switchTab(\'search\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button><button class="icon-btn" id="refresh-btn" onclick="refreshApp()" title="Refresh" style="transition:all .2s;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button><button class="icon-btn" style="position:relative;" onclick="if(localStorage.getItem(\'ourapps_push\')!==\'on\')enablePushNotifications();toggleNotifPanel()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span id="notif-badge" style="display:'+(notifCount>0?'flex':'none')+';position:absolute;top:-4px;right:-4px;background:#EF4444;color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:99px;align-items:center;justify-content:center;padding:0 3px;">'+notifCount+'</span></button></div></div>';
   if(showSearch){
     html+='<div style="padding:0 16px 12px;display:flex;gap:8px;animation:fadeUp .25s ease;"><input id="search-input" placeholder="Search apps & games..." value="'+searchQ+'" oninput="onSearch(this.value)" style="flex:1;padding:11px 14px;background:#fff;border:1.5px solid #E2E8F0;border-radius:14px;font-size:14px;outline:none;color:#0F172A;font-family:inherit;box-shadow:0 2px 8px rgba(15,23,42,.06);"/><button class="icon-btn" onclick="closeSearch()">✕</button></div>';
   }
@@ -1553,7 +1584,7 @@ function renderCategories(){
   const el=document.getElementById('tab-categories');
   if(!firebaseLoaded){el.innerHTML=skeletonHTML();return;}
   const active=selCat||'All';
-  let html='<div style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,.78);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid rgba(226,232,240,.7);box-shadow:0 6px 24px rgba(15,23,42,.05);"><div style="padding:15px 16px 11px;display:flex;align-items:center;gap:10px;">'+BRAND_HTML+'<span style="flex:1;"></span><button class="icon-btn" onclick="switchTab(\'search\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button></div>';
+  let html='<div style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);border-bottom:1px solid #EEF2F7;box-shadow:0 2px 10px rgba(15,23,42,.03);"><div style="padding:15px 16px 11px;display:flex;align-items:center;gap:10px;">'+BRAND_HTML+'<span style="flex:1;"></span><button class="icon-btn" onclick="switchTab(\'search\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button></div>';
   /* Categories upar — left/right scroll */
   html+='<div style="display:flex;gap:8px;padding:2px 16px 14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;">';
   const chip=(name,label,iconHtml)=>{
@@ -1616,7 +1647,7 @@ function renderCharts(){
   if(!firebaseLoaded){el.innerHTML=skeletonHTML();return;}
 
   // ── header + main tabs ──
-  let html='<div style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,.78);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid rgba(226,232,240,.7);box-shadow:0 6px 24px rgba(15,23,42,.05);padding:14px 16px 0;">'+BRAND_HTML;
+  let html='<div style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);border-bottom:1px solid #EEF2F7;box-shadow:0 2px 10px rgba(15,23,42,.03);padding:14px 16px 0;">'+BRAND_HTML;
   html+='<div style="display:flex;gap:6px;margin:12px 0;padding-bottom:2px;">';
   [['free','Top Free'],['grossing','Top Rated'],['trending','Trending']].forEach(([k,l])=>{
     html+='<button class="chart-tab '+(chartTab===k?'active':'')+'" style="flex:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:7px 4px;" onclick="chartTab=\''+k+'\';renderCharts()">'+chartSvg(k,13)+'<span>'+l+'</span></button>';
@@ -1649,7 +1680,7 @@ function renderCharts(){
       html+='<div class="strip-card media-pending" onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
     });
     html+='</div>';
-    html+='<div class="app-list">';freeApps.slice(20).forEach((a,i)=>{html+=appRowHTML(a,i+21);});html+='</div>';
+    html+='<div class="app-list">';freeApps.slice(20,44).forEach((a,i)=>{html+=appRowHTML(a,i+21);});html+='</div>';html+=marqueeStripHTML('More Apps To Explore',0,false);html+='<div class="app-list">';freeApps.slice(44,68).forEach((a,i)=>{html+=appRowHTML(a,i+45);});html+='</div>';html+=marqueeStripHTML('Trending Picks For You',14,true);html+='<div class="app-list">';freeApps.slice(68).forEach((a,i)=>{html+=appRowHTML(a,i+69);});html+='</div>';
     setupAutoScroll('chartsDiscover');
     setupAutoScroll('chartsTrending',true);
     html+='</div>';
@@ -1661,7 +1692,7 @@ function renderCharts(){
     html+='<div style="padding:0 16px 8px;">';
     html+='<div style="background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border-radius:16px;padding:12px 14px;margin-bottom:14px;border:1px solid #FED7AA;display:flex;align-items:center;gap:10px;">';
     html+='<span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#EA580C22;flex-shrink:0;">'+chartSvg('grossing',20,'#EA580C')+'</span><div><div style="font-size:13px;font-weight:800;color:#9A3412;">Top Rated</div><div style="font-size:11px;color:#EA580C;font-weight:500;margin-top:1px;">Highest rated apps by users</div></div></div>';
-    html+=podiumHTML(grossApps);html+='<div class="app-list">';grossApps.slice(3).forEach((a,i)=>{html+=appRowHTML(a,i+4);});html+='</div>';
+    html+=podiumHTML(grossApps);html+='<div class="app-list">';grossApps.slice(3,27).forEach((a,i)=>{html+=appRowHTML(a,i+4);});html+='</div>';html+=marqueeStripHTML('Highly Rated Picks',7,false);html+='<div class="app-list">';grossApps.slice(27,51).forEach((a,i)=>{html+=appRowHTML(a,i+28);});html+='</div>';html+=marqueeStripHTML('More Top Rated Apps',21,true);html+='<div class="app-list">';grossApps.slice(51).forEach((a,i)=>{html+=appRowHTML(a,i+52);});html+='</div>';
     html+='</div>';
   }
 
@@ -1700,7 +1731,7 @@ function renderCharts(){
     } else {
       trendApps=popularApps(100,0).slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
     }
-    html+=podiumHTML(trendApps);html+='<div class="app-list">';trendApps.slice(3).forEach((a,i)=>{html+=appRowHTML(a,i+4);});html+='</div>';
+    html+=podiumHTML(trendApps);html+='<div class="app-list">';trendApps.slice(3,27).forEach((a,i)=>{html+=appRowHTML(a,i+4);});html+='</div>';html+=marqueeStripHTML('Trending Right Now',10,false);html+='<div class="app-list">';trendApps.slice(27,51).forEach((a,i)=>{html+=appRowHTML(a,i+28);});html+='</div>';html+=marqueeStripHTML('Keep Exploring',24,true);html+='<div class="app-list">';trendApps.slice(51).forEach((a,i)=>{html+=appRowHTML(a,i+52);});html+='</div>';
     html+='</div>';
   }
 
@@ -1806,7 +1837,7 @@ function searchIdleHTML(){
 function renderSearch(){
   const el=document.getElementById('tab-search');
   if(!firebaseLoaded){el.innerHTML=skeletonHTML();return;}
-  let html='<div style="padding:12px 16px 10px;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.78);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid rgba(226,232,240,.7);box-shadow:0 6px 24px rgba(15,23,42,.05);">';
+  let html='<div style="padding:12px 16px 10px;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);border-bottom:1px solid #EEF2F7;box-shadow:0 2px 10px rgba(15,23,42,.03);">';
   html+=BRAND_HTML;
   html+='<div style="display:flex;align-items:center;gap:8px;margin-top:12px;">';
   html+='<div style="flex:1;position:relative;display:flex;align-items:center;">';
@@ -2878,7 +2909,7 @@ function showOfflineScreen(){
   const el=document.getElementById('tab-home');
   if(!el)return;
   el.innerHTML=`
-    <div style="padding:13px 16px 9px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.78);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid rgba(226,232,240,.7);box-shadow:0 6px 24px rgba(15,23,42,.05);">${BRAND_HTML}</div>
+    <div style="padding:13px 16px 9px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);border-bottom:1px solid #EEF2F7;box-shadow:0 2px 10px rgba(15,23,42,.03);">${BRAND_HTML}</div>
     <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px;text-align:center;animation:fadeInUp .4s ease;height:60%;">
       <div style="margin-bottom:18px;animation:floatBob 3s ease-in-out infinite;"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01M2 8.82a15 15 0 0 1 20 0"/><line x1="2" y1="2" x2="22" y2="22" stroke="#EF4444"/></svg></div>
       <div style="font-size:18px;font-weight:800;color:#0F172A;margin-bottom:8px;">No Internet Connection</div>
