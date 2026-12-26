@@ -9,8 +9,8 @@
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/>
 <meta name="googlebot" content="index,follow"/>
 <link rel="canonical" href="https://our-apps.pages.dev/"/>
-<link rel="icon" type="image/svg+xml" href="/icon-512.png"/>
-<link rel="apple-touch-icon" href="/icon-512.png"/>
+<link rel="icon" type="image/png" href="/icon-512.png?v=20261226"/>
+<link rel="apple-touch-icon" href="/icon-512.png?v=20261226"/>
 <link rel="manifest" href="/manifest.webmanifest"/>
 <meta name="theme-color" content="#1A73E8"/>
 <meta name="application-name" content="OurApps"/>
@@ -19,12 +19,12 @@
 <meta property="og:title" content="OurApps — Discover Apps, Games &amp; Free Downloads"/>
 <meta property="og:description" content="Browse apps, games and useful tools by category, ratings and charts on OurApps."/>
 <meta property="og:url" content="https://our-apps.pages.dev/"/>
-<meta property="og:image" content="https://our-apps.pages.dev/icon-512.png"/>
+<meta property="og:image" content="https://our-apps.pages.dev/icon-512.png?v=20261226"/>
 <meta name="twitter:card" content="summary"/>
 <meta name="twitter:title" content="OurApps — Discover Apps, Games &amp; Free Downloads"/>
 <meta name="twitter:description" content="Browse apps, games and useful tools by category, ratings and charts on OurApps."/>
-<meta name="twitter:image" content="https://our-apps.pages.dev/icon-512.png"/>
-<script type="application/ld+json" id="site-schema">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://our-apps.pages.dev/#organization","name":"OurApps","url":"https://our-apps.pages.dev/","logo":"https://our-apps.pages.dev/icon-512.png"},{"@type":"WebSite","@id":"https://our-apps.pages.dev/#website","name":"OurApps","url":"https://our-apps.pages.dev/","description":"Discover apps, games and useful tools on OurApps.","publisher":{"@id":"https://our-apps.pages.dev/#organization"}}]}</script>
+<meta name="twitter:image" content="https://our-apps.pages.dev/icon-512.png?v=20261226"/>
+<script type="application/ld+json" id="site-schema">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://our-apps.pages.dev/#organization","name":"OurApps","url":"https://our-apps.pages.dev/","logo":"https://our-apps.pages.dev/icon-512.png?v=20261226"},{"@type":"WebSite","@id":"https://our-apps.pages.dev/#website","name":"OurApps","url":"https://our-apps.pages.dev/","description":"Discover apps, games and useful tools on OurApps.","publisher":{"@id":"https://our-apps.pages.dev/#organization"}}]}</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet"/>
@@ -624,6 +624,21 @@ select{appearance:none;}
 .lang-select{flex:1;min-width:0;min-height:42px;padding:9px 12px;border:1.5px solid #BFDBFE;border-radius:12px;font-size:13px;font-weight:700;color:#0F172A;background:#fff;font-family:inherit;outline:none;}
 @media (max-width:480px){.chart-tab{font-size:11.5px;}}
 
+
+/* Desktop professional 2026-12-26 */
+.app-list{display:block;}
+.skel-list{display:block;}
+@media (min-width:768px){
+  .app-list{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;}
+  .app-list .app-row{min-width:0;}
+  .skel-list{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;}
+  #featuredScroll{grid-auto-columns:calc((100% - 44px)/2)!important;}
+  .bottom-nav{max-width:560px;margin:0 auto;}
+  .skel-rec-row{gap:18px;}
+  .skel-rec-item{flex:1;min-width:0;}
+  .skel-rec{width:100%;max-width:84px;height:84px;}
+}
+.skel-rec-item{flex:1;}
 /* Professional motion 2026-12-23 */
 @keyframes tabEnter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -775,7 +790,7 @@ select{appearance:none;}
   <div id="screen-detail" class="screen" style="background:#F8FAFF;">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 16px;border-bottom:1px solid #F1F5F9;background:#F8FAFF;flex-shrink:0;">
       <button class="back-btn" aria-label="Back" onclick="goBack()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-      <div class="brand brand-sm"><img src="/icon-512.png" alt="OurApps logo" width="30" height="30" style="border-radius:8px;margin-right:7px;flex-shrink:0;"/><span class="brand-our">Our</span><span class="brand-store">Apps</span><span class="brand-dot"></span>
+      <div class="brand brand-sm"><img src="/icon-512.png" alt="OurApps logo" width="34" height="34" style="margin-right:7px;flex-shrink:0;display:block;"/><span class="brand-our">Our</span><span class="brand-store">Apps</span><span class="brand-dot"></span>
       </div>
       <button class="icon-btn" onclick="toggleDotMenu()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
     </div>
@@ -1112,9 +1127,9 @@ const BRAND_HTML='<div class="brand"><img src="/icon-512.png" alt="OurApps logo"
 
 /* App rows ki list render */
 function appRowsHTML(list,withRank){
-  let html='';
+  let html='<div class="app-list">';
   list.forEach((a,i)=>{html+=appRowHTML(a,withRank?(i+1):undefined);});
-  return html;
+  return html+'</div>';
 }
 
 /* ════ HOME ════ */
@@ -1309,7 +1324,7 @@ function setupHomeFeed(){
       });
       h+='</div>';
     });
-    h+='<div style="padding:0 16px;">';
+    h+='<div class="app-list" style="padding:0 16px;">';
     slice.forEach(a=>{h+=appRowHTML(a);});
     h+='</div>';
     const div=document.createElement('div');div.innerHTML=h;feed.appendChild(div);
@@ -1331,10 +1346,11 @@ function skeletonHTML(){
   h+='<div class="img-loading" style="height:170px;border-radius:24px;margin-bottom:18px;"></div>';
   h+='<div class="img-loading" style="height:22px;width:55%;border-radius:8px;margin-bottom:14px;"></div>';
   h+='<div style="display:flex;gap:14px;margin-bottom:22px;">';
-  for(let i=0;i<4;i++)h+='<div style="flex:1;"><div class="img-loading" style="height:72px;border-radius:20px;"></div><div class="img-loading" style="height:12px;border-radius:6px;margin-top:8px;"></div></div>';
+  for(let i=0;i<6;i++)h+='<div style="flex:1;min-width:0;"><div class="img-loading" style="height:72px;border-radius:20px;"></div><div class="img-loading" style="height:12px;border-radius:6px;margin-top:8px;"></div></div>';
   h+='</div><div class="img-loading" style="height:22px;width:45%;border-radius:8px;margin-bottom:14px;"></div>';
-  for(let i=0;i<4;i++)h+='<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;"><div class="img-loading" style="width:52px;height:52px;border-radius:15px;flex-shrink:0;"></div><div style="flex:1;"><div class="img-loading" style="height:14px;width:65%;border-radius:7px;margin-bottom:7px;"></div><div class="img-loading" style="height:11px;width:40%;border-radius:6px;"></div></div></div>';
-  return h+'</div>';
+  h+='<div class="skel-list">';
+  for(let i=0;i<8;i++)h+='<div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;min-width:0;"><div class="img-loading" style="width:52px;height:52px;border-radius:15px;flex-shrink:0;"></div><div style="flex:1;min-width:0;"><div class="img-loading" style="height:14px;width:88%;border-radius:7px;margin-bottom:7px;"></div><div class="img-loading" style="height:11px;width:58%;border-radius:6px;"></div></div></div>';
+  return h+'</div></div>';
 }
 
 /* Push notifications: visitor allow kare to real-time notification */
@@ -1404,8 +1420,8 @@ function renderHome(){
     el.innerHTML='<div style="padding:13px 16px 9px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.78);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid rgba(226,232,240,.7);box-shadow:0 6px 24px rgba(15,23,42,.05);">'+BRAND_HTML+'</div>'
       +'<div class="skel-hero skeleton"></div>'
       +'<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px;margin-bottom:12px;"><div class="skeleton skel-line med" style="width:110px;height:15px;"></div></div>'
-      +'<div class="skel-rec-row">'+'<div class="skel-rec-item"><div class="skeleton skel-rec"></div><div class="skeleton skel-line short" style="width:50px;margin:0 auto;height:10px;"></div></div>'.repeat(5)+'</div>'
-      +'<div style="padding:0 16px;">'+'<div class="skel-row"><div class="skeleton skel-icon"></div><div style="flex:1;"><div class="skeleton skel-line full"></div><div class="skeleton skel-line short"></div></div></div>'.repeat(4)+'</div>';
+      +'<div class="skel-rec-row">'+'<div class="skel-rec-item"><div class="skeleton skel-rec"></div><div class="skeleton skel-line short" style="width:70%;margin:0 auto;height:10px;"></div></div>'.repeat(6)+'</div>'
+      +'<div class="skel-list" style="padding:0 16px;">'+'<div class="skel-row"><div class="skeleton skel-icon"></div><div style="flex:1;min-width:0;"><div class="skeleton skel-line full"></div><div class="skeleton skel-line short"></div></div></div>'.repeat(8)+'</div>';
     return;
   }
   const filtered=apps.filter(a=>a.name.toLowerCase().includes(searchQ.toLowerCase())||a.developer.toLowerCase().includes(searchQ.toLowerCase())||a.category.toLowerCase().includes(searchQ.toLowerCase()));
@@ -1417,7 +1433,7 @@ function renderHome(){
     html+='<div style="padding:0 16px;"><p style="font-size:12px;color:#94A3B8;margin-bottom:12px;font-weight:600;">'+filtered.length+' results found</p>';
     if(filtered.length===0){
       html+='<div class="empty-state-box"><div class="empty-state-icon"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg></div><div class="empty-state-title">No results found</div><div class="empty-state-sub">"'+searchQ+'" did not match any app.<br/>Please try another name.</div><button class="empty-state-btn" onclick="closeSearch()">Clear Search</button></div>';
-    }else{filtered.forEach(a=>{html+=appRowHTML(a);});}
+    }else{html+='<div class="app-list">';filtered.forEach(a=>{html+=appRowHTML(a);});html+='</div>';}
     html+='</div>';
   }else{
     /* HERO */
@@ -1619,21 +1635,21 @@ function renderCharts(){
       html+='<div onclick="openApp('+a.id+')" style="background:#fff;border:1.5px solid '+medal+'44;border-radius:18px;padding:14px 8px;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.06);"><div style="display:flex;justify-content:center;">'+appIconHTML(a,56,16)+'</div><p style="font-size:11px;font-weight:800;color:'+medal+';margin-top:8px;">#'+(i+1)+'</p><p style="font-size:11.5px;font-weight:800;color:#0F172A;line-height:1.3;">'+escapeHtml(displayName(shortAppName(a.name)))+'</p><p style="font-size:10.5px;color:#94A3B8;font-weight:600;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
     });
     html+='</div>';
-    freeApps.slice(3,10).forEach((a,i)=>{html+=appRowHTML(a,i+4);});
+    html+='<div class="app-list">';freeApps.slice(3,10).forEach((a,i)=>{html+=appRowHTML(a,i+4);});html+='</div>';
     html+='<div style="margin:14px 0 6px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Discover More</h3></div>';
     html+='<div id="chartsDiscover" style="display:flex;gap:14px;overflow-x:auto;padding:2px 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;">';
     rotatingApps(12).concat(rotatingApps(12)).forEach(a=>{
       html+='<div class="strip-card media-pending" onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
     });
     html+='</div>';
-    freeApps.slice(10,20).forEach((a,i)=>{html+=appRowHTML(a,i+11);});
+    html+='<div class="app-list">';freeApps.slice(10,20).forEach((a,i)=>{html+=appRowHTML(a,i+11);});html+='</div>';
     html+='<div style="margin:14px 0 6px;"><h3 style="font-size:15px;font-weight:800;color:#0F172A;">Trending Now</h3></div>';
     html+='<div id="chartsTrending" style="display:flex;gap:14px;overflow-x:auto;padding:2px 2px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;">';
     rotatingApps(12).concat(rotatingApps(12)).forEach(a=>{
       html+='<div class="strip-card media-pending" onclick="openApp('+a.id+')" style="flex:0 0 auto;text-align:center;width:76px;cursor:pointer;"><div style="display:flex;justify-content:center;">'+appIconHTML(a,64,18)+'</div><p style="font-size:10.5px;font-weight:700;color:#374151;margin-top:6px;line-height:1.3;">'+escapeHtml(shortAppName(a.name))+'</p><p style="font-size:9.5px;color:#94A3B8;font-weight:600;">'+starSvg(11)+' '+ratingFmt(a.rating)+'</p></div>';
     });
     html+='</div>';
-    freeApps.slice(20).forEach((a,i)=>{html+=appRowHTML(a,i+21);});
+    html+='<div class="app-list">';freeApps.slice(20).forEach((a,i)=>{html+=appRowHTML(a,i+21);});html+='</div>';
     setupAutoScroll('chartsDiscover');
     setupAutoScroll('chartsTrending',true);
     html+='</div>';
@@ -1645,7 +1661,7 @@ function renderCharts(){
     html+='<div style="padding:0 16px 8px;">';
     html+='<div style="background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border-radius:16px;padding:12px 14px;margin-bottom:14px;border:1px solid #FED7AA;display:flex;align-items:center;gap:10px;">';
     html+='<span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#EA580C22;flex-shrink:0;">'+chartSvg('grossing',20,'#EA580C')+'</span><div><div style="font-size:13px;font-weight:800;color:#9A3412;">Top Rated</div><div style="font-size:11px;color:#EA580C;font-weight:500;margin-top:1px;">Highest rated apps by users</div></div></div>';
-    html+=podiumHTML(grossApps);grossApps.slice(3).forEach((a,i)=>{html+=appRowHTML(a,i+4);});
+    html+=podiumHTML(grossApps);html+='<div class="app-list">';grossApps.slice(3).forEach((a,i)=>{html+=appRowHTML(a,i+4);});html+='</div>';
     html+='</div>';
   }
 
@@ -1684,7 +1700,7 @@ function renderCharts(){
     } else {
       trendApps=popularApps(100,0).slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
     }
-    html+=podiumHTML(trendApps);trendApps.slice(3).forEach((a,i)=>{html+=appRowHTML(a,i+4);});
+    html+=podiumHTML(trendApps);html+='<div class="app-list">';trendApps.slice(3).forEach((a,i)=>{html+=appRowHTML(a,i+4);});html+='</div>';
     html+='</div>';
   }
 
@@ -1779,7 +1795,7 @@ function searchIdleHTML(){
     html+='</div>';
   }
   html+='<h3 style="font-size:13px;font-weight:800;color:#0F172A;margin-bottom:12px;">Trending now</h3>';
-  html+='<div style="padding-bottom:4px;">';
+  html+='<div class="app-list" style="padding-bottom:4px;">';
   popularApps(6,0).forEach((a,i)=>{html+=appRowHTML(a,i+1);});
   html+='</div>';
   html+='<h3 style="font-size:13px;font-weight:800;color:#0F172A;margin:22px 0 12px;">Browse categories</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:18px;">';
@@ -2292,7 +2308,7 @@ function renderDetail(){
   const simApps=similarApps(app,6);
   if(simApps.length>0){
     html+='<div style="padding:4px 16px 20px;"><h3 style="font-size:14px;font-weight:800;color:#0F172A;margin-bottom:12px;">You May Also Like</h3>';
-    simApps.forEach(a=>{html+=appRowHTML(a);});
+    html+='<div class="app-list">';simApps.forEach(a=>{html+=appRowHTML(a);});html+='</div>';
     html+='</div>';
   }
   document.getElementById('detail-content').innerHTML=html;
