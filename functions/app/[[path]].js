@@ -137,7 +137,7 @@ export async function onRequest(context) {
     .on('meta[name="twitter:description"]', { element(el) { el.setAttribute('content', desc); } })
     .on('meta[name="twitter:image"]', { element(el) { el.setAttribute('content', icon); } })
     .on('meta[property="og:image:alt"]', { element(el) { el.setAttribute('content', clean(app.name) + ' icon'); } })
-    .on('#seo-h1', { element(el) { el.remove(); } })
+    .on('#seo-home-noscript', { element(el) { el.remove(); } })
     .on('head', {
       element(el) {
         const crumb = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
