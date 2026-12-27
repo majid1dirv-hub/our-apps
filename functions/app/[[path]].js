@@ -34,6 +34,9 @@ function titleFor(app) {
     while ((n + s).length > 60 && n.includes(' ')) n = n.replace(/\s+\S+$/, '');
     cands.push(n + s);
     for (const pad of [' for Android', ' App Details', ' Screenshots', ' Official Link', ' Download', ' App', ' Details', ' Guide']) {
+      const base = (n + s).toLowerCase();
+      const padWords = pad.trim().toLowerCase().split(' ').filter(w => w !== 'for');
+      if (padWords.some(w => base.includes(w))) continue; // avoid repeated words like "Music App — Music App"
       if ((n + pad + s).length <= 60) cands.push(n + pad + s);
     }
   }
@@ -133,9 +136,16 @@ export async function onRequest(context) {
     .on('meta[name="twitter:title"]', { element(el) { el.setAttribute('content', title); } })
     .on('meta[name="twitter:description"]', { element(el) { el.setAttribute('content', desc); } })
     .on('meta[name="twitter:image"]', { element(el) { el.setAttribute('content', icon); } })
+    .on('meta[property="og:image:alt"]', { element(el) { el.setAttribute('content', clean(app.name) + ' icon'); } })
+    .on('#seo-h1', { element(el) { el.remove(); } })
     .on('head', {
       element(el) {
-        el.append(`<script type="application/ld+json" id="app-schema">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`, { html: true });
+        const crumb = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'OurApps', item: SITE + '/' },
+          { '@type': 'ListItem', position: 2, name: clean(app.category) || 'Apps', item: SITE + '/' },
+          { '@type': 'ListItem', position: 3, name: clean(app.name), item: canonical },
+        ] };
+        el.append(`<script type="application/ld+json" id="app-schema">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script><script type="application/ld+json" id="crumb-schema">${JSON.stringify(crumb).replace(/</g, '\\u003c')}</script>`, { html: true });
       },
     })
     .on('body', {
