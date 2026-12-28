@@ -1,5 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /admin.html
-Disallow: /admin
 Sitemap: https://our-apps.pages.dev/sitemap.xml
